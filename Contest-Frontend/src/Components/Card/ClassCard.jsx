@@ -6,15 +6,20 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import { getClasses } from "../../features/classRoutine/serviceApi";
 import LoaderHub from "../Loader/LoaderHub";
+import { sameName } from "../../helpers/sameName";
 const ClassCard = () => {
-  const { data, isLoading } = useSelector((state) => state?.classRoutine);
+  const { data: allClasses } = useSelector((state) => state?.classRoutine);
+  const { currentUser } = useSelector((state) => state?.auth);
   const dispatch = useDispatch();
   useEffect(() => {
     getClasses(dispatch);
   }, [dispatch]);
-  if (!isLoading) {
-    <LoaderHub type={"classes"} />;
-  }
+  // Show only the student's batch. If the routine has nothing under that batch
+  // name, show every class with its batch label instead of hiding them all.
+  const ownClasses = allClasses?.filter(
+    (classItem) => sameName(classItem?.batch, currentUser?.batch)
+  );
+  const data = ownClasses?.length ? ownClasses : allClasses;
   const todayClasses = (data) => {
     const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
     return data?.filter((classItem) => classItem?.day === today);
@@ -34,6 +39,11 @@ const ClassCard = () => {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
 
+  const todayDate = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+  });
   const tomorrowDate = tomorrow.toLocaleDateString("en-US", {
     weekday: "long",
     day: "numeric",
@@ -105,7 +115,7 @@ const ClassCard = () => {
                         background: "#ffffffc5",
                       }}
                     >
-                      {classItem?.day}, {tomorrowDate}
+                      {todayDate}
                     </p>
                   </Div>
                   <Div1>
@@ -121,10 +131,10 @@ const ClassCard = () => {
                         background: "#ffffffc5",
                       }}
                     >
-                      {classItem?.courses[0].period}
+                      {classItem?.courses?.[0]?.period}
                     </p>
                     <p style={{ color: "gray", marginTop: "10px" }}>
-                      {classItem?.courses[0].courseName}
+                      {classItem?.courses?.[0]?.courseName} ({classItem?.batch})
                     </p>
                   </Div1>
                 </CardContainer>
@@ -187,11 +197,7 @@ const ClassCard = () => {
                         background: "#ffffffc5",
                       }}
                     >
-                      {classItem?.day},{" "}
-                      {new Date().toLocaleDateString("en-US", {
-                        day: "numeric",
-                        month: "short",
-                      })}
+                      {tomorrowDate}
                     </p>
                   </Div>
                   <Div1>
@@ -207,10 +213,10 @@ const ClassCard = () => {
                         background: "#ffffffc5",
                       }}
                     >
-                      {classItem?.courses[0].period}
+                      {classItem?.courses?.[0]?.period}
                     </p>
                     <p style={{ color: "gray", marginTop: "10px" }}>
-                      {classItem?.courses[0].courseName}
+                      {classItem?.courses?.[0]?.courseName} ({classItem?.batch})
                     </p>
                   </Div1>
                 </CardContainer>

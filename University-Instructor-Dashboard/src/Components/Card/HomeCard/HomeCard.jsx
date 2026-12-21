@@ -9,9 +9,10 @@ import { getFaculty } from "../../../features/Faculty/serviceApi";
 import LoaderHub from "../../Loader/LoaderHub";
 import { Link } from "react-router-dom";
 import { getTeacherslist } from "../../../features/Teachers/serviceApi";
+import { useMyFaculty } from "../../../hooks/useMyFaculty";
 const HomeCard = () => {
   const { totalUser, isLoading } = useSelector((state) => state?.user);
-  const { totalFaculty } = useSelector((state) => state?.facultyList);
+  const totalFaculty = useMyFaculty();
   const { data } = useSelector((state) => state?.teachersList);
   const dispatch = useDispatch();
   useEffect(() => {
@@ -20,7 +21,7 @@ const HomeCard = () => {
     getTeacherslist(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalUser) {
     return <LoaderHub type={"faculty"} />;
   }
   const processBatchData = (data) => {

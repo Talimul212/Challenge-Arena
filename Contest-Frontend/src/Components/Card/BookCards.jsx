@@ -1,7 +1,13 @@
 /* eslint-disable react/prop-types */
+/* eslint-disable react-refresh/only-export-components */
 import styled from "styled-components";
 import { primaryColor, secondaryColor } from "../Color/Color";
 import { Link } from "react-router-dom";
+import { imageUrl } from "../../helpers/imageUrl";
+import { shortDate } from "../../helpers/format";
+
+export const adPrice = ({ option, price }) =>
+  option === "Sell" ? `৳ ${price}` : option;
 
 const BookCards = ({ department, books }) => {
   return (
@@ -9,13 +15,15 @@ const BookCards = ({ department, books }) => {
       <DepartmentTitle>Department of {department}</DepartmentTitle>
       <BooksContainer>
         {books.map((book) => (
-          <BookCard key={book.id}>
-            <Link to={`/booksDetalis/${book.id}`}>
-              <BookImage src={book.image_url} alt={book.title} />
-              <BookAuthor>{book.author}</BookAuthor>
+          <BookCard key={book._id}>
+            <Link to={`/booksDetalis/${book._id}`}>
+              <BookImage src={imageUrl(book.photoURL)} alt={book.title} loading="lazy" />
+              <BookAuthor>{book.author?.name || "Former student"}</BookAuthor>
               <BookDetails>
                 <BookTitle title={`${book.title}`}>
-                  {book.title.slice(0, 15)}..
+                  {book.title.length > 15
+                    ? `${book.title.slice(0, 15)}..`
+                    : book.title}
                 </BookTitle>
 
                 <div
@@ -25,8 +33,8 @@ const BookCards = ({ department, books }) => {
                     justifyContent: "space-between",
                   }}
                 >
-                  <BookPrice>${book.price}</BookPrice>
-                  <BookDate>{book.date}</BookDate>
+                  <BookPrice>{adPrice(book)}</BookPrice>
+                  <BookDate>{shortDate(book.createdAt)}</BookDate>
                 </div>
               </BookDetails>
             </Link>
@@ -55,7 +63,7 @@ const DepartmentTitle = styled.h2`
 
 const BooksContainer = styled.div`
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   gap: 15px;
 `;
 
@@ -67,7 +75,7 @@ const BookCard = styled.div`
   align-items: center;
   border-radius: 10px;
   overflow: hidden;
-  width: 100%;
+  width: calc(50% - 7.5px); /* two in a row */
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 `;
 
@@ -102,6 +110,10 @@ const BookAuthor = styled.p`
   z-index: 10;
   position: relative;
   width: 150px;
+  max-width: 90%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   text-align: center;
   padding: 2px 10px 2px 10px;
   background: ${primaryColor};

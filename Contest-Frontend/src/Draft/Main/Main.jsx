@@ -1,10 +1,13 @@
+import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import NavBar from "../../Components/NavBar/Navbar/NavBar";
 import Footer from "../../Components/Footer/Footer";
 import BottomBar from "../../Components/BottomBar/BottomBar";
 import styled from "styled-components";
+import { useRealtime } from "../../hooks/useRealtime";
 
 const Main = () => {
+  useRealtime();
   const location = useLocation();
   const path = location.pathname.split("/")[1];
   const excludeRoute = [
@@ -18,7 +21,9 @@ const Main = () => {
   return (
     <div>
       {!excludeRoute.includes(path) && <NavBar />}
-      <Outlet />
+      <Suspense fallback={null}>
+        <Outlet />
+      </Suspense>
 
       {!excludeRoute.includes(path) && (
         <MobileBar>

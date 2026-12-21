@@ -19,16 +19,20 @@ import CompletecourseSlice from "../features/completeCourse/CompletecourseSlice"
 import teachersSlice from "../features/teachers/teachersSlice";
 import authSlice from "../features/auth/authSlice";
 import facultySlice from "../features/faculty/facultySlice";
+import campusSlice from "../features/campus/campusSlice";
 
 const persistConfig = {
-  key: "root",
+  key: "auth",
   version: 1,
   storage,
-  whitelist: ["auth"],
+  whitelist: ["currentUser"],
 };
 
-const rootReducer = combineReducers({
-  auth: authSlice,
+// Older versions saved the whole login, including the password, under this key.
+localStorage.removeItem("persist:root");
+
+const appReducer = combineReducers({
+  auth: persistReducer(persistConfig, authSlice),
   user: userSlice,
   examRoutine: examRoutineSlice,
   courseList: coursesSlice,
@@ -36,12 +40,18 @@ const rootReducer = combineReducers({
   completeCourse: CompletecourseSlice,
   teachers: teachersSlice,
   faculty: facultySlice,
+  campus: campusSlice,
 });
 
-const persistedReducer = persistReducer(persistConfig, rootReducer);
+// On logout, forget the data that was loaded for the previous student.
+const rootReducer = (state, action) =>
+  appReducer(
+    action.type === "auth/logout" && state ? { auth: state.auth } : state,
+    action
+  );
 
 export const store = configureStore({
-  reducer: persistedReducer,
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {

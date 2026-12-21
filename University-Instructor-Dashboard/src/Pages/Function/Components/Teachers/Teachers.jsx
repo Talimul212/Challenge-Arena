@@ -17,7 +17,7 @@ const Teachers = () => {
     getCourses(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !data) {
     return <LoaderHub type={"courses"} />;
   }
 

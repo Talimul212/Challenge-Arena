@@ -1,16 +1,31 @@
+import { useState } from "react";
 import styled from "styled-components";
 import BookCards from "../../Components/Card/BookCards";
-import { departments } from "../../damodata";
+import ListState from "../../Components/Common/ListState";
 import { MdOutlineAddCircle } from "react-icons/md";
 import { Link } from "react-router-dom";
 import { primaryColor } from "../../Components/Color/Color";
 import FilterSlider from "../../Components/Slider/FilterSlider";
+import { useList } from "../../hooks/useList";
+import { shortDepartment } from "../../helpers/format";
+
 const CartHome = () => {
+  const { items, isLoading } = useList("ads");
+  const [category, setCategory] = useState("");
+  const ads = items?.filter((ad) => !category || ad.category === category);
+  const departments = {};
+  ads?.forEach((ad) => {
+    const name = shortDepartment(ad.department);
+    (departments[name] = departments[name] || []).push(ad);
+  });
   return (
     <>
-      <FilterSlider />
+      <FilterSlider selected={category} onSelect={setCategory} />
 
       <Div>
+        <div className="w-full px-2">
+          <ListState isLoading={isLoading} items={ads} empty="No ads yet" />
+        </div>
         {Object.keys(departments).map((department) => (
           <BookCards
             key={department}

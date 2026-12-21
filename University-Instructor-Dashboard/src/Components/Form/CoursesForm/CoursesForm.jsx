@@ -1,23 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import { getFaculty } from "../../../features/Faculty/serviceApi";
 import LoaderHub from "../../Loader/LoaderHub";
 import { getTeacherslist } from "../../../features/Teachers/serviceApi";
 import { addCourses } from "../../../features/Courses/serviceApi";
 
 const CoursesForm = () => {
-  const { id, type } = useParams();
+  const { type } = useParams(); // the faculty name
   const [formData, setFormData] = useState({});
   const [selectedValues, setSelectedValues] = useState([]);
   const navigate = useNavigate();
+  const isSending = useRef(false); // blocks a second tap while saving
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
       ...prevData,
       [name]: value,
     }));
-    if (name == "batch" && value !== selectedValues) {
+    if (name == "batch" && !selectedValues.includes(value)) {
       setSelectedValues([...selectedValues, value]);
     }
   };
@@ -31,20 +33,32 @@ const CoursesForm = () => {
     getTeacherslist(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalFaculty) {
     return <LoaderHub type={"facultyform"} />;
   }
   const facultyData = totalFaculty;
   const selectedFaculty = facultyData?.find(
     (item) => item.facultyName === type
   );
-  const faculty = facultyData?.find((item) => item._id === id);
   const batches = selectedFaculty ? selectedFaculty.batchlist : [];
-  const teachers = data?.filter(
-    (item) => item.department == faculty?.facultyName
-  );
+  const teachers = data?.filter((item) => item.department === type);
   const coursesHandler = async (e) => {
     e.preventDefault();
+    if (isSending.current) return;
+    if (
+      !selectedValues.length ||
+      !formData.courseName?.trim() ||
+      !formData.courseTeacher ||
+      !formData.credits ||
+      !formData.hours ||
+      !formData.department ||
+      !formData.courseCode?.trim() ||
+      !formData.type
+    ) {
+      toast.error("Please fill in every field and select a batch");
+      return;
+    }
+    isSending.current = true;
     const formDataJson = {
       batch: selectedValues,
       courseName: formData?.courseName,
@@ -61,11 +75,9 @@ const CoursesForm = () => {
         },
       ],
     };
-    console.log("Form Data:", formDataJson);
-    addCourses(dispatch, formDataJson);
-    setSelectedValues([]);
-    navigate("/UI/courses");
-    window.location.reload();
+    const isSaved = await addCourses(dispatch, formDataJson);
+    isSending.current = false;
+    if (isSaved) navigate("/UI/courses");
   };
 
   return (
@@ -247,7 +259,7 @@ const CoursesForm = () => {
                   onChange={handleInputChange}
                 />
               </div>
-              {selectedValues &&
+              {selectedValues.length > 0 &&
               formData?.courseName &&
               formData?.courseTeacher &&
               formData?.credits &&

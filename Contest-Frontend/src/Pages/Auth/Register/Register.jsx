@@ -21,6 +21,7 @@ const Register = () => {
     name: "",
     email: "",
     password: "",
+    gender: "male",
   });
 
   const handleInputChange = (e) => {
@@ -33,7 +34,6 @@ const Register = () => {
 
   const handleRegister = (e) => {
     e.preventDefault();
-    console.log("Form Data:", formData);
     navigate("/profile", {
       state: {
         formData,
@@ -71,6 +71,9 @@ const Register = () => {
           <Input
             type="text"
             name="name"
+            minLength={2}
+            maxLength={80}
+            required
             placeholder="Full Name"
             onChange={handleInputChange}
           />
@@ -85,6 +88,7 @@ const Register = () => {
           <Input
             type="email"
             name="email"
+            required
             placeholder="Email"
             onChange={handleInputChange}
           />
@@ -93,6 +97,9 @@ const Register = () => {
           <Input
             type="number"
             name="studentId"
+            min="1"
+            step="1"
+            required
             placeholder="studentId"
             onChange={handleInputChange}
           />
@@ -102,7 +109,10 @@ const Register = () => {
             <Input
               type={inputType}
               name="password"
-              placeholder="Password"
+              placeholder="Password (min 6)"
+              minLength={6}
+              maxLength={72}
+              required
               className="w-auto"
               onChange={handleInputChange}
             />

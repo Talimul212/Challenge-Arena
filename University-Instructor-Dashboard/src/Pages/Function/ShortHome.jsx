@@ -6,6 +6,11 @@ import Courses from "./Components/Courses/Courses";
 import Classes from "./Components/Class/Classes";
 import Exam from "./Components/Exam/Exam";
 import Gallery from "./Components/Gallery/Gallery";
+import Accounts from "./Components/Accounts/Accounts";
+import Notice from "./Components/Notice/Notice";
+import Newsfeed from "./Components/Newsfeed/Newsfeed";
+import Inbox from "./Components/Inbox/Inbox";
+import Profile from "./Components/Profile/Profile";
 
 const ShortHome = () => {
   const { id } = useParams();
@@ -25,6 +30,16 @@ const ShortHome = () => {
         <Exam />
       ) : id === "gallery" ? (
         <Gallery />
+      ) : id === "accounts" ? (
+        <Accounts />
+      ) : id === "noticeEvent" ? (
+        <Notice />
+      ) : id === "newsfeed" ? (
+        <Newsfeed />
+      ) : id === "notifications" ? (
+        <Inbox />
+      ) : id === "profile" ? (
+        <Profile />
       ) : (
         ""
       )}

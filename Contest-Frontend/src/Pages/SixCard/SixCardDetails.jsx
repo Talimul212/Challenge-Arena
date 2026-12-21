@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { useParams } from "react-router-dom";
 import styled from "styled-components";
 import ClassMateCard from "../../Components/Card/ClassMateCard";
@@ -8,15 +9,27 @@ import TeacherList from "./Components/Teacher/TeacherList";
 import ExamRoutine from "./Components/ExamRoutine/ExamRoutine";
 import TuitionHome from "./Components/Tuition/TuitionHome";
 import BloodBank from "./Components/BloodBank/BloodBank";
-import Gellary from "./Components/gellary/Gellary";
-import AboutUs from "./Components/AboutUs/AboutUs";
 import Faculty from "./Components/Faculty/Faculty";
 import CGPACalculator from "./Components/CGPACalculator/CGPACalculator";
-import CGPAAnalyzer from "./Components/CGPAAnalyzer/CGPAAnalyzer";
 // import samplePDF from "../../assets/PDF/Pdf1.pdf"; // Replace './sample.pdf' with the path to your PDF file
 
 // Required to avoid issues with displaying PDFs in some environments
 // pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+
+const Gellary = lazy(() => import("./Components/gellary/Gellary"));
+const Messages = lazy(() => import("./Components/Messages/Messages"));
+const Newsfeed = lazy(() => import("./Components/Newsfeed/Newsfeed"));
+const CreatePoll = lazy(() => import("./Components/Poll/CreatePoll"));
+const NoticeEvent = lazy(() => import("./Components/Notice/NoticeEvent"));
+const NotificationList = lazy(() =>
+  import("./Components/Notifications/NotificationList")
+);
+const InfoPage = lazy(() => import("./Components/Info/InfoPage"));
+const ContactUs = lazy(() => import("../Contact/ContactUs"));
+const AboutUs = lazy(() => import("./Components/AboutUs/AboutUs"));
+const CGPAAnalyzer = lazy(() =>
+  import("./Components/CGPAAnalyzer/CGPAAnalyzer")
+);
 
 const SixCardDetails = () => {
   const { item } = useParams();
@@ -53,6 +66,20 @@ const SixCardDetails = () => {
           <CGPACalculator />
         ) : item === "cgpaAnalyzer" ? (
           <CGPAAnalyzer />
+        ) : item === "messages" ? (
+          <Messages />
+        ) : item === "newsfeed" ? (
+          <Newsfeed />
+        ) : item === "createPoll" ? (
+          <CreatePoll />
+        ) : item === "noticeEvent" ? (
+          <NoticeEvent />
+        ) : item === "notifications" ? (
+          <NotificationList />
+        ) : item === "contact" ? (
+          <ContactUs />
+        ) : item === "privacyPolicy" || item === "termsConditions" ? (
+          <InfoPage page={item} />
         ) : (
           <></>
         )}

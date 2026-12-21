@@ -13,24 +13,12 @@ const coursesSlice = createSlice({
     },
     courseslistingSuccess: (state, action) => {
       state.isLoading = false;
-      state.data = action.payload;
+      state.data = [...(state.data || []), action.payload];
       state.error = false;
     },
     courseslistingFailure: (state, action) => {
       state.isLoading = false;
       state.error = action.payload;
-    },
-    updataCourseslistingSuccess: (state, action) => {
-      state.isLoading = false;
-      state.data = [...state.data, action.payload];
-      state.error = false;
-    },
-    updataCourseslistingFailure: (state, action) => {
-      state.isLoading = false;
-      state.error = action.payload;
-    },
-    updataCourseslistingStart: (state) => {
-      state.isLoading = true;
     },
     getCourseslistingStart: (state) => {
       state.isLoading = true;
@@ -54,8 +42,5 @@ export const {
   getCourseslistingFailure,
   getCourseslistingSuccess,
   getCourseslistingStart,
-  updataCourseslistingFailure,
-  updataCourseslistingStart,
-  updataCourseslistingSuccess,
 } = coursesSlice.actions;
 export default coursesSlice.reducer;

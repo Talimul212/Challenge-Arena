@@ -11,13 +11,13 @@ const DesktopBar = () => {
         <Link to="/">Profile</Link>
       </li>
       <li>
-        <Link to="/message">message</Link>
+        <Link to="/buI/messages">message</Link>
       </li>
       <li>
-        <Link to="/classes">classes</Link>
+        <Link to="/buI/classes">classes</Link>
       </li>
       <li>
-        <Link to="/about">About</Link>
+        <Link to="/buI/about">About</Link>
       </li>
     </Navigation>
   );

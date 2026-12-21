@@ -1,12 +1,12 @@
 /* eslint-disable react/prop-types */
-import TuitonForm from "../Form/TuitonForm";
 import {
   ModalBodyTUT,
   ModalContainerTUT,
   ModalContentTUT,
 } from "../GobalStyle/GobalStyle";
 import { TiDeleteOutline } from "react-icons/ti";
-const TutorsModal = ({ handleClose, isOpen }) => {
+// The form that is shown comes in as children.
+const TutorsModal = ({ handleClose, isOpen, children }) => {
   return (
     <div>
       {isOpen && (
@@ -19,7 +19,7 @@ const TutorsModal = ({ handleClose, isOpen }) => {
               >
                 <TiDeleteOutline size={"25px"} />
               </div>
-              <TuitonForm />
+              {children}
             </ModalBodyTUT>
           </ModalContentTUT>
         </ModalContainerTUT>

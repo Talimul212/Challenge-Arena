@@ -1,13 +1,59 @@
+import { vercel } from "../../../helpers/api";
 import { DataGrid } from "@mui/x-data-grid";
 import { useEffect, useState } from "react";
 import { FaAngleDown } from "react-icons/fa";
 import { FaChevronUp } from "react-icons/fa6";
-import { FaEye } from "react-icons/fa";
-import { BsTrash } from "react-icons/bs";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../../../features/users/serviceApi";
 import NewStudentModale from "../../Modal/NewStudentModale/NewStudentModale";
+import EditModal from "../../Modal/EditModal/EditModal";
+import RowActions from "../../Common/RowActions";
 import LoaderHub from "../../Loader/LoaderHub";
+import { useMyFaculty } from "../../../hooks/useMyFaculty";
+import { remove, send } from "../../../helpers/send";
+
+const between = (from, to) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+const studentFields = (faculties) => [
+  { name: "name", label: "Name", maxLength: 80 },
+  {
+    name: "gender",
+    label: "Gender",
+    type: "select",
+    options: ["male", "female"],
+  },
+  {
+    name: "department",
+    label: "Department",
+    type: "select",
+    options: faculties?.map((item) => item.facultyName),
+    resets: ["batch"],
+  },
+  {
+    name: "batch",
+    label: "Batch",
+    type: "select",
+    options: ({ department }) =>
+      faculties?.find((item) => item.facultyName === department)?.batchlist,
+  },
+  {
+    name: "semseter",
+    label: "Semester",
+    type: "select",
+    options: between(1, 12),
+  },
+  { name: "credits", label: "Credits", type: "number", min: 0, max: 250 },
+  { name: "cgpa", label: "CGPA", type: "number", min: 0, max: 4 },
+  {
+    name: "password",
+    label: "New password (empty: no change)",
+    type: "password",
+    required: false,
+    minLength: 6,
+    maxLength: 72,
+  },
+];
 
 const NEwTable = () => {
   const [open, setOpen] = useState(true);
@@ -17,19 +63,30 @@ const NEwTable = () => {
 
   const { totalUser, isLoading } = useSelector((state) => state?.user);
   const [student, setStudent] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const faculties = useMyFaculty();
   const dispatch = useDispatch();
 
   useEffect(() => {
     getUser(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalUser) {
     return <LoaderHub type={"Student"} />;
   }
   const toggleModal = (id) => {
     document.getElementById("my_modal_3").showModal();
     const single = totalUser.find((item) => item._id == id);
     setStudent(single);
+  };
+  const handleSave = async (values) => {
+    const isSaved = await send("put", `/users/${editing._id}`, values);
+    if (isSaved) getUser(dispatch);
+    return isSaved;
+  };
+  const handleDelete = async ({ _id, name, studentId }) => {
+    const isDeleted = await remove(`${name} (${studentId})`, `/users/${_id}`);
+    if (isDeleted) getUser(dispatch);
   };
   const columns = [
     { field: "studentId", headerName: "S.ID", width: 90 },
@@ -41,7 +98,7 @@ const NEwTable = () => {
           <div className="">
             <img
               className="rounded"
-              src={`http://localhost:8000/images/${params?.row?.photoURL?.filename}`}
+              src={`${vercel}/images/${params?.row?.photoURL?.filename}`}
               alt="avatar"
             />
             {params.row.name}
@@ -56,28 +113,23 @@ const NEwTable = () => {
     { field: "batch", headerName: "Batch", width: 90 },
     { field: "semseter", headerName: "Semester", width: 90 },
     { field: "gender", headerName: "Gender", width: 90 },
-    { field: "createdAt", headerName: "Admission Data", width: 150 },
+    {
+      field: "createdAt",
+      headerName: "Admission Data",
+      width: 120,
+      valueFormatter: (value) => value?.split("T")[0],
+    },
     {
       field: "action",
       headerName: "Action",
-      width: 120,
+      width: 150,
       renderCell: (params) => {
         return (
-          <div className="flex justify-start mt-4 items-center gap-3">
-            <div
-              title="View"
-              className="bg-[#00bf63] text-white border px-3 rounded shadow hover:bg-transparent hover:border-[#38b6ff] hover:text-[#38b6ff] cursor-pointer duration-700"
-              onClick={() => toggleModal(params.row._id)}
-            >
-              <FaEye size={17} />
-            </div>
-            <div
-              className="bg-[#38b6ff] text-white border px-3 rounded shadow hover:bg-transparent hover:border-[#d33] hover:text-[#d33] cursor-pointer duration-700"
-              // onClick={() => handleDelete(params.row._id)}
-            >
-              <BsTrash size={17} />
-            </div>
-          </div>
+          <RowActions
+            onView={() => toggleModal(params.row._id)}
+            onEdit={() => setEditing(params.row)}
+            onDelete={() => handleDelete(params.row)}
+          />
         );
       },
     },
@@ -119,6 +171,15 @@ const NEwTable = () => {
         )}
       </div>
       <NewStudentModale student={student} />
+      {editing && (
+        <EditModal
+          title={`Edit student ${editing.studentId}`}
+          fields={studentFields(faculties)}
+          values={editing}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 };

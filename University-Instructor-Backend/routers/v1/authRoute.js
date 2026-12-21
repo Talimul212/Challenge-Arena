@@ -1,135 +1,56 @@
 const router = require("express").Router();
-const CryptoJS = require("crypto-js");
-const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 const { Users } = require("../../Models/userModel");
+const account = require("../../Controllers/accountController");
+const {
+  signToken,
+  requireAuth,
+  requireRole,
+} = require("../../middleware/auth");
+const { asyncHandler, httpError } = require("../../middleware/errors");
 
-//REGISTER
-router.post("/register", async (req, res) => {
-  try {
-    const user = await Users.findOne({ email: req.body.email });
+const isHashed = (password) => /^\$2[aby]\$/.test(password || "");
 
-    if (user) {
-      return res
-        .status(409)
-        .json({ success: false, error: "This email is already taken" });
-    }
+const checkPassword = async (user, password) => {
+  if (isHashed(user.password)) return bcrypt.compare(password, user.password);
+  // Old accounts were saved in plain text: upgrade them on first login.
+  if (user.password !== password) return false;
+  await Users.updateOne(
+    { _id: user._id },
+    { $set: { password: await bcrypt.hash(password, 10) } }
+  );
+  return true;
+};
 
-    if (req.body?.password?.length < 6) {
-      return res.status(403).json({
-        success: false,
-        error: "Password length have to be at least 6",
-      });
-    }
-
-    const newUser = new User({
-      name: req.body.name,
-      email: req.body.email,
-      phone: req.body.userNumber,
-      password: CryptoJS.AES.encrypt(
-        req.body.password,
-        process.env.PASS_SEC
-      ).toString(),
-    });
-
-    const savedUser = await newUser.save();
-
-    const accessToken = jwt.sign(
-      {
-        id: savedUser._id,
-        isAdmin: savedUser?.isAdmin,
-      },
-      process.env.JWT_SEC,
-      { expiresIn: "3d" }
-    );
-
-    const { password, ...userInfo } = savedUser._doc;
-
-    res.status(201).json({ success: true, data: { ...userInfo, accessToken } });
-  } catch (err) {
-    res.status(500).json({ success: false, message: "Internal Server Error" });
-  }
-});
+const sendSession = (res, user) =>
+  res.status(200).json({
+    success: true,
+    data: { ...user.toJSON(), accessToken: signToken(user) },
+  });
 
 //LOGIN
-router.post("/login", async (req, res) => {
-  const { data } = req.body;
-  try {
-    const user = await Users.findOne({
-      studentId: data.studentId,
-      password: data.password,
-    });
-    // console.log("fdha:", user);
-    if (!user) {
-      return res.status(401).json({ success: false, error: "User not found" });
+router.post(
+  "/login",
+  asyncHandler(async (req, res) => {
+    const studentId = Number(req.body?.data?.studentId);
+    const password = req.body?.data?.password;
+    if (!studentId || typeof password !== "string" || !password) {
+      throw httpError(400, "Student ID and password are required");
     }
-
-    // const hashedPassword = CryptoJS.AES.decrypt(
-    // user.password,
-    // process.env.PASS_SEC
-    // );
-    // const originalPassword = hashedPassword.toString(CryptoJS.enc.Utf8);
-    if (user.password !== data.password) {
-      return res
-        .status(401)
-        .json({ success: false, error: "Email or Password is incorrect" });
+    const user = await Users.findOne({ studentId }).select("+password");
+    if (!user || !(await checkPassword(user, password))) {
+      throw httpError(401, "Student ID or password is incorrect");
     }
+    sendSession(res, user);
+  })
+);
 
-    // const accessToken = jwt.sign(
-    // {
-    // id: user._id,
-    // isAdmin: user?.isAdmin,
-    // },
-    // process.env.JWT_SEC,
-    // { expiresIn: "3d" }
-    // );
+//DASHBOARD: admin, staff and teacher accounts
+const dashboard = requireRole("admin", "staff", "teacher");
+router.post("/login/dashboard", asyncHandler(account.login));
+router.get("/me", dashboard, asyncHandler(account.me));
 
-    // const { password, ...userInfo } = user;
-    res.status(200).json({ success: true, data: user });
-
-    // res.status(200).json({ success: true, data: { ...userInfo, accessToken } });
-  } catch (err) {
-    res.status(500).json({ success: false, message: "Internal Server Error" });
-  }
-});
-
-//DASHBOARD LOGIN
-router.post("/login/dashboard", async (req, res) => {
-  try {
-    const user = await Users.findOne({ email: req.body.email, isAdmin: true });
-    if (!user) {
-      return res
-        .status(401)
-        .json({ success: false, error: "You are not an admin" });
-    }
-
-    const hashedPassword = CryptoJS.AES.decrypt(
-      user.password,
-      process.env.PASS_SEC
-    );
-    const originalPassword = hashedPassword.toString(CryptoJS.enc.Utf8);
-
-    if (originalPassword !== req.body.data.password) {
-      return res
-        .status(401)
-        .json({ success: false, error: "ID or Password is incorrect" });
-    }
-
-    const accessToken = jwt.sign(
-      {
-        id: user._id,
-        isAdmin: user?.isAdmin,
-      },
-      process.env.JWT_SEC,
-      { expiresIn: "3d" }
-    );
-
-    const { password, ...userInfo } = user._doc;
-
-    // res.status(200).json({ success: true, data: userInfo });
-    res.status(200).json({ success: true, data: { ...userInfo, accessToken } });
-  } catch (err) {
-    res.status(500).json({ success: false, message: "Internal Server Error" });
-  }
-});
+// Everybody can change the own password, students too.
+router.put("/password", requireAuth, asyncHandler(account.changePassword));
 
 module.exports = router;

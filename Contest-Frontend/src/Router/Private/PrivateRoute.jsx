@@ -5,7 +5,6 @@ import { Navigate, useLocation } from "react-router-dom";
 const PrivateRoute = ({ children }) => {
   const location = useLocation();
   const { currentUser, isLoading } = useSelector((state) => state?.auth);
-  const { email } = currentUser;
 
   if (isLoading) {
     return (
@@ -15,7 +14,7 @@ const PrivateRoute = ({ children }) => {
     );
   }
 
-  if (email) {
+  if (currentUser?.email) {
     return children;
   }
 

@@ -13,7 +13,7 @@ const userSlice = createSlice({
     },
     facultySuccess: (state, action) => {
       state.isLoading = false;
-      state.totalUser = action.payload;
+      state.totalFaculty = [...(state.totalFaculty || []), action.payload];
       state.error = false;
     },
     facultyFailure: (state, action) => {
@@ -21,18 +21,6 @@ const userSlice = createSlice({
       state.error = action.payload;
     },
     getFacultyStart: (state) => {
-      state.isLoading = true;
-    },
-    updataFacultySuccess: (state, action) => {
-      state.isLoading = false;
-      state.totalFaculty = [...state.totalFaculty, action.payload];
-      state.error = false;
-    },
-    updataFacultyFailure: (state, action) => {
-      state.isLoading = false;
-      state.error = action.payload;
-    },
-    updataFacultyStart: (state) => {
       state.isLoading = true;
     },
     getFacultySuccess: (state, action) => {
@@ -51,9 +39,6 @@ export const {
   facultyStart,
   facultySuccess,
   facultyFailure,
-  updataFacultyFailure,
-  updataFacultySuccess,
-  updataFacultyStart,
   getFacultyStart,
   getFacultySuccess,
   getFacultyFailure,

@@ -64,7 +64,7 @@ const CeCourseM = ({ isOpen, handleClose, course }) => {
                       <p className="text-[12px] text-black font-semibold">
                         Total Mark (with 20+):
                         <span className=" ms-2 bg-[#38b6ff] text-white px-3 py-[2px] rounded">
-                          {parseInt(course.totalMark)}
+                          {course.totalMark}
                         </span>
                       </p>
 

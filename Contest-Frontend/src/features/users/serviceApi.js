@@ -1,4 +1,6 @@
+import { toast } from "react-toastify";
 import { publicRequest } from "../../requestMethod";
+import { getErrorMessage } from "../../helpers/errorMessage";
 import {
   getUserFailure,
   getUserStart,
@@ -14,20 +16,22 @@ export const userRegistration = async (dispatch, payload) => {
     const res = await publicRequest.post("/users/register", payload);
     dispatch(registrationSuccess(res.data.data));
   } catch (err) {
-    const errorMessage = err.response?.data?.error || "An error occurred.";
+    const errorMessage = getErrorMessage(err);
     dispatch(registrationFailure(errorMessage));
   }
 };
 export const getUser = async (dispatch, department, batch, semseter, id) => {
-  console.log(semseter);
   dispatch(getUserStart());
   try {
     const res = await publicRequest.get(
-      `/users/${department}/${batch}/${semseter}/${id}`
+      `/users/${encodeURIComponent(department)}/${encodeURIComponent(
+        batch
+      )}/${semseter}/${id}`
     );
     dispatch(getUserSuccess(res.data.data));
   } catch (err) {
-    const errorMessage = err.response?.data?.error || "An error occurred.";
+    const errorMessage = getErrorMessage(err);
     dispatch(getUserFailure(errorMessage));
+    toast.error(errorMessage, { toastId: "load-error" });
   }
 };

@@ -1,10 +1,15 @@
-/* eslint-disable no-constant-condition */
 import { IoMdArrowBack } from "react-icons/io";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaRegImage } from "react-icons/fa";
 import { IoIosCamera } from "react-icons/io";
 import { GoCheckCircleFill } from "react-icons/go";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import { addItem } from "../../features/campus/serviceApi";
+import { getFaculty } from "../../features/faculty/serviceApi";
+import { uploadImage } from "../../helpers/uploadImage";
+import { AD_CATEGORIES } from "../Slider/FilterSlider";
 import {
   Button,
   Container,
@@ -18,65 +23,73 @@ import {
   Input,
   Title,
 } from "../GobalStyle/AdsFormStyle";
+const START = {
+  title: "",
+  category: "Books",
+  price: "",
+  department: "",
+  description: "",
+  option: "Sell",
+};
+
 const AdsForm = () => {
-  const [image, setImage] = useState(null);
-  const [formData, setFormData] = useState({
-    title: "",
-    price: "",
-    department: "",
-    description: "",
-    image: null, // Add image to formData
-  });
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { totalFaculty } = useSelector((state) => state?.faculty);
+  const [image, setImage] = useState(null); // the preview
+  const [file, setFile] = useState(null);
+  const [formData, setFormData] = useState(START);
+  const isSending = useRef(false);
+
+  useEffect(() => {
+    getFaculty(dispatch);
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!file) return undefined;
+    const url = URL.createObjectURL(file);
+    setImage(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
   const handleImageChange = (event) => {
-    const file = event.target.files[0];
-    const reader = new FileReader();
-
-    reader.onloadend = () => {
-      setImage(reader.result);
-      setFormData({ ...formData, image: reader.result });
-    };
-
-    if (file) {
-      reader.readAsDataURL(file);
-    }
+    if (event.target.files[0]) setFile(event.target.files[0]);
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name === "option") {
-      // Update price based on selected option
-      const price = value === "Donate" ? "Donate it" : "Exchange it"; // Set the price based on the selected option
-      setFormData((prevData) => ({
-        ...prevData,
-        price: price,
-        [name]: value,
-      }));
-    } else {
-      setFormData((prevData) => ({
-        ...prevData,
-        [name]: value,
-      }));
-    }
+    setFormData((prevData) => ({ ...prevData, [name]: value }));
   };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Here you can handle the form submission
-    console.log("Form data:", formData);
-    // Reset form fields after submission if needed
-    setFormData({
-      title: "",
+  // A second tap on "Donate it" or "Exchange" goes back to a price.
+  const handleOption = (e) => {
+    const { value } = e.target;
+    setFormData((prevData) => ({
+      ...prevData,
+      option: prevData.option === value ? "Sell" : value,
       price: "",
-      department: "",
-      description: "",
-      image: null, // Reset image after submission
-    });
+    }));
+  };
+  const isSell = formData.option === "Sell";
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isSending.current) return;
+    if (!file) {
+      toast.error("Please add a photo");
+      return;
+    }
+    isSending.current = true;
+    const photoURL = await uploadImage(file);
+    const ad =
+      photoURL && (await addItem(dispatch, "ads", { ...formData, photoURL }));
+    isSending.current = false;
+    if (ad) navigate("/buySell");
   };
 
   return (
     <Container>
       <Div>
-        <Link to="/buysell">
+        <Link to="/buySell">
           <IoMdArrowBack />
         </Link>
         <p>
@@ -113,7 +126,6 @@ const AdsForm = () => {
           id="cameraInput"
           type="file"
           accept="image/*"
-          capture="environment"
           style={{ display: "none" }} // Hide the input element
           onChange={handleImageChange}
         />
@@ -124,6 +136,8 @@ const AdsForm = () => {
           <Input
             type="text"
             name="title"
+            maxLength={120}
+            required
             value={formData.title}
             onChange={handleChange}
           />
@@ -131,32 +145,39 @@ const AdsForm = () => {
         <FormField>
           <FieldName>Department</FieldName>
           <div>
-            {formData.department ? (
-              <select
-                className="w-full ms-[-5px] mt-1 border-b-[1px] text-sm  bg-transparent border-black"
-                name="department "
-                value={formData.department}
-                onChange={handleChange}
-              >
-                <option disabled>Select Department</option>
-                <option value="English">English</option>
-                <option value="GDS">Governance and Development Studies</option>
-                <option value="BBA">Business Administration</option>
-                <option value="CSE">Computer Science and Engineering</option>
-              </select>
-            ) : (
-              <select
-                className="w-full ms-[-5px] mt-1 border-b-[1px] text-sm  bg-transparent border-black"
-                name="department "
-                onChange={handleChange}
-              >
-                <option disabled>Select Department</option>
-                <option value="English">English</option>
-                <option value="GDS">Governance and Development Studies</option>
-                <option value="BBA">Business Administration</option>
-                <option value="CSE">Computer Science and Engineering</option>
-              </select>
-            )}
+            <select
+              className="w-full ms-[-5px] mt-1 border-b-[1px] text-sm  bg-transparent border-black"
+              name="department"
+              aria-label="Department"
+              required
+              value={formData.department}
+              onChange={handleChange}
+            >
+              <option value="" disabled>
+                Select Department
+              </option>
+              {totalFaculty?.map((faculty) => (
+                <option key={faculty._id} value={faculty.facultyName}>
+                  {faculty.facultyName}
+                </option>
+              ))}
+            </select>
+          </div>
+        </FormField>
+        <FormField>
+          <FieldName>Category</FieldName>
+          <div>
+            <select
+              className="w-full ms-[-5px] mt-1 border-b-[1px] text-sm  bg-transparent border-black"
+              name="category"
+              aria-label="Category"
+              value={formData.category}
+              onChange={handleChange}
+            >
+              {AD_CATEGORIES.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
           </div>
         </FormField>
         <div
@@ -177,21 +198,15 @@ const AdsForm = () => {
                 gap: "5px",
               }}
             >
-              {formData.option === "Exchange" || "Donate" ? (
-                <Input
-                  type="text"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleChange}
-                />
-              ) : (
-                <Input
-                  type="number"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleChange}
-                />
-              )}
+              <Input
+                type={isSell ? "number" : "text"}
+                name="price"
+                min="1"
+                required={isSell}
+                disabled={!isSell}
+                value={isSell ? formData.price : `${formData.option} it`}
+                onChange={handleChange}
+              />
 
               <div
                 style={{
@@ -226,7 +241,8 @@ const AdsForm = () => {
                   name="option"
                   value="Donate"
                   checked={formData.option === "Donate"}
-                  onChange={handleChange}
+                  onClick={handleOption}
+                  readOnly
                 />
                 Donate it
               </label>
@@ -237,7 +253,8 @@ const AdsForm = () => {
                   value="Exchange"
                   className=" cursor-pointer"
                   checked={formData.option === "Exchange"}
-                  onChange={handleChange}
+                  onClick={handleOption}
+                  readOnly
                 />
                 Exchange
               </label>
@@ -249,6 +266,8 @@ const AdsForm = () => {
           <Input
             type="text"
             name="description"
+            maxLength={1000}
+            required
             value={formData.description}
             onChange={handleChange}
           />

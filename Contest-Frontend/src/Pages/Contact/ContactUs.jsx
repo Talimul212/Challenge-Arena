@@ -1,4 +1,7 @@
+import { useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import styled from "styled-components";
+import { send } from "../../features/campus/serviceApi";
 
 const ContactUsContainer = styled.div`
   margin: 20px;
@@ -53,9 +56,22 @@ const SubmitButton = styled.button`
 `;
 
 const ContactUs = () => {
-  const handleSubmit = (e) => {
+  const { currentUser } = useSelector((state) => state?.auth);
+  const [formData, setFormData] = useState({
+    name: currentUser?.name || "",
+    email: currentUser?.email || "",
+    message: "",
+  });
+  const isSending = useRef(false);
+  const handleChange = ({ target: { name, value } }) =>
+    setFormData((old) => ({ ...old, [name]: value }));
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Implement your contact form submission logic here
+    if (isSending.current) return;
+    isSending.current = true;
+    const sent = await send("post", "/contact", formData);
+    isSending.current = false;
+    if (sent) setFormData((old) => ({ ...old, message: "" }));
   };
 
   return (
@@ -64,15 +80,37 @@ const ContactUs = () => {
       <ContactForm onSubmit={handleSubmit}>
         <FormGroup>
           <Label htmlFor="name">Name:</Label>
-          <Input type="text" id="name" name="name" />
+          <Input
+            type="text"
+            id="name"
+            name="name"
+            required
+            value={formData.name}
+            onChange={handleChange}
+          />
         </FormGroup>
         <FormGroup>
           <Label htmlFor="email">Email:</Label>
-          <Input type="email" id="email" name="email" />
+          <Input
+            type="email"
+            id="email"
+            name="email"
+            required
+            value={formData.email}
+            onChange={handleChange}
+          />
         </FormGroup>
         <FormGroup>
           <Label htmlFor="message">Message:</Label>
-          <TextArea id="message" name="message" rows="4" />
+          <TextArea
+            id="message"
+            name="message"
+            rows="4"
+            maxLength={2000}
+            required
+            value={formData.message}
+            onChange={handleChange}
+          />
         </FormGroup>
         <SubmitButton type="submit">Submit</SubmitButton>
       </ContactForm>

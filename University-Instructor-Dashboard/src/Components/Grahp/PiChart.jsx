@@ -55,7 +55,7 @@ const PiChart = () => {
     return () => clearTimeout(timer); // Cleanup the timer on component unmount
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading || !totalUser) {
     return (
       <div className="">
         <div className="skeleton rounded h-[370px] w-full"></div>

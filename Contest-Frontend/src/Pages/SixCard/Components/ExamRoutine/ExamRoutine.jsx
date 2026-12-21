@@ -6,52 +6,53 @@ import { useEffect } from "react";
 import { getExamRoutine } from "../../../../features/examRoutine/serviceApi";
 import LoaderHub from "../../../../Components/Loader/LoaderHub";
 
+// Dates are saved as "2026-12-20" or, in old routines, "20/12/2026".
+const isoDate = (date) => {
+  const [day, month, year] = String(date).split("/");
+  return year ? `${year}-${month}-${day}` : String(date);
+};
+const showDate = (date) => isoDate(date).split("-").reverse().join("/");
+
 const ExamRoutine = () => {
-  const { data, isLoading } = useSelector((state) => state?.examRoutine);
+  const { data } = useSelector((state) => state?.examRoutine);
+  const { currentUser } = useSelector((state) => state?.auth);
   const dispatch = useDispatch();
   useEffect(() => {
     getExamRoutine(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
-    <p>wating......</p>;
-  }
-  const examSchedule = data;
+  const examSchedule =
+    data &&
+    [...data].sort((a, b) => isoDate(a.date).localeCompare(isoDate(b.date)));
 
-  function getFirstExamDate(schedule) {
-    if (!Array.isArray(schedule) || schedule.length === 0) {
-      return null; // No exams in the schedule or invalid schedule format
-    }
-
-    // Filter out any invalid entries before sorting
-    const validExams = schedule.filter((exam) => exam && exam.date);
-
-    if (validExams.length === 0) {
-      return null; // No valid exam dates found
-    }
-
-    // Sort the exams by date (ascending order)
-    const sortedExams = validExams.sort(
-      (a, b) => new Date(a.date) - new Date(b.date)
-    );
-
-    // Return the date of the first exam
-    return sortedExams[0].date;
-  }
-
-  // Example usage:
-  const firstExamDate = getFirstExamDate(examSchedule);
+  // The next exam of the student's own semester ("5th").
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  const today = now.toISOString().slice(0, 10);
+  const nextExam = examSchedule?.find(
+    (exam) =>
+      isoDate(exam.date) >= today &&
+      exam.courses.some((course) =>
+        course.semester.some(
+          (name) => parseInt(name) === Number(currentUser?.semseter)
+        )
+      )
+  );
   return (
     <>
       {!data ? (
         <LoaderHub type={"examRoutine"} />
       ) : (
         <CourseContain>
-          <Title>Your Exam will start: {firstExamDate}</Title>
-          {examSchedule?.map((daySchedule, index) => (
-            <ExamDay key={index}>
+          <Title>
+            {nextExam
+              ? `Your Exam will start: ${showDate(nextExam.date)}`
+              : "You have no upcoming exam"}
+          </Title>
+          {examSchedule?.map((daySchedule) => (
+            <ExamDay key={daySchedule._id}>
               <DayTitle>
-                {daySchedule.date} - {daySchedule.day}
+                {showDate(daySchedule.date)} - {daySchedule.day}
               </DayTitle>
               {daySchedule?.courses.map((course) => (
                 <ExamCard

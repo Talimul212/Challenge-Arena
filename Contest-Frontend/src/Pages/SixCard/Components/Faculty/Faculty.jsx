@@ -10,7 +10,7 @@ const Faculty = () => {
     getFaculty(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalFaculty) {
     return <LoaderHub type={"facultyCard"} />;
   }
   const facultyData = totalFaculty;

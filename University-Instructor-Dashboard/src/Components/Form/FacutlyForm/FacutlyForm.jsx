@@ -1,14 +1,16 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-vars */
 import { useDispatch } from "react-redux";
-import { useState } from "react";
-import { publicRequest } from "../../../requestMethod";
+import { useRef, useState } from "react";
+import { uploadImage } from "../../../helpers/uploadImage";
+import { toast } from "react-toastify";
 import { addFaculty } from "../../../features/Faculty/serviceApi";
 const FacutlyForm = ({ open }) => {
   const [file, setFile] = useState(null);
   const [image, setImage] = useState(null);
   const [formData, setFormData] = useState({});
   const dispatch = useDispatch();
+  const isSending = useRef(false); // blocks a second tap while saving
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -27,34 +29,28 @@ const FacutlyForm = ({ open }) => {
       reader.readAsDataURL(file);
     }
   };
-  // const upload single file
-  const upload = async (file) => {
-    console.log(file);
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-      const res = await publicRequest.post("/file-upload", formData);
-      return res.data;
-    } catch (err) {
-      alert("Error", "Can't upload this image", "error");
-    }
-  };
   const handleTuitons = async (e) => {
     e.preventDefault();
-    const photoURL = await upload(file);
-    console.log("Form Data:", formData);
+    if (isSending.current) return;
+    const form = e.currentTarget;
+    if (!file || !formData.facultyName?.trim() || !formData.totalCredits) {
+      toast.error("Please fill in every field and add a photo");
+      return;
+    }
+    isSending.current = true;
+    const photoURL = await uploadImage(file);
     const formDataJson = {
       facultyName: formData.facultyName,
       totalCredits: parseInt(formData.totalCredits),
       photoURL: photoURL,
     };
-    addFaculty(dispatch, formDataJson);
-    setFormData({
-      facultyName: "",
-      totalCredits: "",
-    });
+    const isSaved = photoURL && (await addFaculty(dispatch, formDataJson));
+    isSending.current = false;
+    if (!isSaved) return;
+    form.reset();
+    setFormData({});
+    setFile(null);
     setImage(null);
-    window.location.reload();
   };
   return (
     <div
@@ -103,7 +99,6 @@ const FacutlyForm = ({ open }) => {
           id="cameraInput"
           type="file"
           accept="image/*"
-          capture="environment"
           style={{ display: "none" }} // Hide the input element
           onChange={handleImageChange}
         />

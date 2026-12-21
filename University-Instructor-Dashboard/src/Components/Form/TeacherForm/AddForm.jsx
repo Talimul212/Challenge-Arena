@@ -1,10 +1,11 @@
 /* eslint-disable no-unused-vars */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IoMdPerson } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { getFaculty } from "../../../features/Faculty/serviceApi";
 import LoaderHub from "../../Loader/LoaderHub";
-import { publicRequest } from "../../../requestMethod";
+import { uploadImage } from "../../../helpers/uploadImage";
+import { toast } from "react-toastify";
 import { addTeacherslist } from "../../../features/Teachers/serviceApi";
 import { useNavigate } from "react-router-dom";
 const AddForm = () => {
@@ -12,6 +13,7 @@ const AddForm = () => {
   const [image, setImage] = useState(null);
   const [formData, setFormData] = useState({});
   const navigate = useNavigate();
+  const isSending = useRef(false); // blocks a second tap while saving
 
   const { totalFaculty, isLoading } = useSelector(
     (state) => state?.facultyList
@@ -21,7 +23,7 @@ const AddForm = () => {
     getFaculty(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalFaculty) {
     return <LoaderHub type={"facultyform"} />;
   }
   const facultyData = totalFaculty;
@@ -43,30 +45,29 @@ const AddForm = () => {
       reader.readAsDataURL(file);
     }
   };
-  // consupload single file
-  const upload = async (file) => {
-    console.log(file);
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-      const res = await publicRequest.post("/file-upload", formData);
-      return res.data;
-    } catch (err) {
-      alert("Error", "Can't upload this image", "error");
-    }
-  };
   const teacherHandler = async (e) => {
     e.preventDefault();
-    const photoURL = await upload(file);
-    console.log("Form Data:", formData);
-    const formDataJson = {
-      ...formData,
-      photoURL: photoURL,
-    };
-    addTeacherslist(dispatch, formDataJson);
-    setImage(null);
-    navigate("/UI/teachers");
-    window.location.reload();
+    if (isSending.current) return;
+    const { name, email, position, department, whatsappNumber, gender } =
+      formData;
+    if (
+      !file ||
+      !name?.trim() ||
+      !email ||
+      !position ||
+      !department ||
+      !whatsappNumber ||
+      !gender
+    ) {
+      toast.error("Please fill in every field and add a photo");
+      return;
+    }
+    isSending.current = true;
+    const photoURL = await uploadImage(file);
+    const isSaved =
+      photoURL && (await addTeacherslist(dispatch, { ...formData, photoURL }));
+    isSending.current = false;
+    if (isSaved) navigate("/UI/teachers");
   };
   return (
     <div className=" duration-500 bg-white w-[98%]  mb-6 rounded mt-2   shadow-md">
@@ -115,7 +116,6 @@ const AddForm = () => {
             id="cameraInput"
             type="file"
             accept="image/*"
-            capture="environment"
             style={{ display: "none" }} // Hide the input element
             onChange={handleImageChange}
           />

@@ -1,4 +1,6 @@
+import { toast } from "react-toastify";
 import { publicRequest } from "../../requestMethod";
+import { getErrorMessage } from "../../helpers/errorMessage";
 import {
   getTeachersFailure,
   getTeachersStart,
@@ -11,7 +13,8 @@ export const getTeachers = async (dispatch) => {
     const res = await publicRequest.get(`/teachers`);
     dispatch(getTeachersSuccess(res.data.data));
   } catch (err) {
-    const errorMessage = err.response?.data?.error || "An error occurred.";
+    const errorMessage = getErrorMessage(err);
     dispatch(getTeachersFailure(errorMessage));
+    toast.error(errorMessage, { toastId: "load-error" });
   }
 };

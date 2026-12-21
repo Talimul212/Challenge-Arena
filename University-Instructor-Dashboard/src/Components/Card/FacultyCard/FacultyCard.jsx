@@ -1,3 +1,4 @@
+import { vercel } from "../../../helpers/api";
 import { FaAngleDown } from "react-icons/fa";
 import { FaChevronUp } from "react-icons/fa6";
 import { useEffect, useState } from "react";
@@ -6,8 +7,23 @@ import { useDispatch, useSelector } from "react-redux";
 import { getFaculty } from "../../../features/Faculty/serviceApi";
 import LoaderHub from "../../Loader/LoaderHub";
 import { getUser } from "../../../features/users/serviceApi";
+import { Link } from "react-router-dom";
+import EditModal from "../../Modal/EditModal/EditModal";
+import RowActions from "../../Common/RowActions";
+import { remove, send } from "../../../helpers/send";
+import { useMyFaculty } from "../../../hooks/useMyFaculty";
+import { useSession } from "../../../hooks/useSession";
+
+const fields = [
+  { name: "facultyName", label: "Faculty name" },
+  { name: "totalCredits", label: "Total Credits", type: "number", min: 1 },
+  { name: "photoURL", label: "New photo", type: "photo" },
+];
 const FacultyCard = () => {
   const [open, setOpen] = useState("open");
+  const [editing, setEditing] = useState(null);
+  const { role } = useSession();
+  const facultyData = useMyFaculty();
   const { totalFaculty, isLoading } = useSelector(
     (state) => state?.facultyList
   );
@@ -18,10 +34,21 @@ const FacultyCard = () => {
     getUser(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalFaculty) {
     return <LoaderHub type={"facultyCard"} />;
   }
-  const facultyData = totalFaculty;
+  const reload = () => {
+    getFaculty(dispatch);
+    getUser(dispatch); // the students hold the name of the faculty
+  };
+  const handleSave = async (values) => {
+    const isSaved = await send("put", `/faculty/${editing._id}`, values);
+    if (isSaved) reload();
+    return isSaved;
+  };
+  const handleDelete = async ({ _id, facultyName }) => {
+    if (await remove(facultyName, `/faculty/${_id}`)) reload();
+  };
   const departmentStudent = (e) => {
     const student = totalUser?.filter((it) => it.department == e);
     return <p>{student?.length}</p>;
@@ -55,13 +82,13 @@ const FacultyCard = () => {
       <div className=" flex flex-wrap justify-start gap-2 ">
         {facultyData?.map((item) => (
           <div
-            key={item?.id}
+            key={item?._id}
             className=" bg-white card-bordered lg:w-[272px] md:w-64  rounded shadow-md "
           >
             <div className=" flex flex-col justify-between items-center py-3">
               <div>
                 <img
-                  src={`http://localhost:8000/images/${item?.photoURL?.filename}`}
+                  src={`${vercel}/images/${item?.photoURL?.filename}`}
                   className="w-16"
                   alt={item?.photoURL?.filename}
                 />
@@ -79,40 +106,64 @@ const FacultyCard = () => {
               </div>
             </div>
             <div className="card-actions justify-center mb-2">
-              <button className=" font-[500] text-gray-500">Go Detalis</button>
+              <Link
+                to="/UI/courses"
+                state={{ faculty: item?.facultyName }}
+                className=" font-[500] text-gray-500"
+              >
+                Go Detalis
+              </Link>
+              {role === "admin" && (
+                <RowActions
+                  className=""
+                  onEdit={() => setEditing(item)}
+                  onDelete={() => handleDelete(item)}
+                />
+              )}
             </div>
           </div>
         ))}
       </div>
-      <div className="w-[59vw] me-5">
-        <div className=" bg-white  rounded shadow-md h-[8vh]">
-          <p className=" flex items-center justify-between text-lg font-semibold  mb-1   p-2 ">
-            Add New Faculty
+      {role === "admin" && (
+        <div className="w-[59vw] me-5">
+          <div className=" bg-white  rounded shadow-md h-[8vh]">
+            <p className=" flex items-center justify-between text-lg font-semibold  mb-1   p-2 ">
+              Add New Faculty
+              {open ? (
+                <span
+                  className=" duration-700 cursor-pointer "
+                  onClick={hanlderOpen}
+                >
+                  <FaAngleDown />
+                </span>
+              ) : (
+                <span
+                  className=" duration-700 cursor-pointer "
+                  onClick={hanlderOpen}
+                >
+                  <FaChevronUp size={12} />
+                </span>
+              )}
+            </p>
             {open ? (
-              <span
-                className=" duration-700 cursor-pointer "
-                onClick={hanlderOpen}
-              >
-                <FaAngleDown />
-              </span>
+              <></>
             ) : (
-              <span
-                className=" duration-700 cursor-pointer "
-                onClick={hanlderOpen}
-              >
-                <FaChevronUp size={12} />
-              </span>
+              <div className={`${open ? "" : "h-[100px]"} duration-700`}>
+                <FacutlyForm open={open} />
+              </div>
             )}
-          </p>
-          {open ? (
-            <></>
-          ) : (
-            <div className={`${open ? "" : "h-[100px]"} duration-700`}>
-              <FacutlyForm open={open} />
-            </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
+      {editing && (
+        <EditModal
+          title="Edit faculty"
+          fields={fields}
+          values={editing}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 };

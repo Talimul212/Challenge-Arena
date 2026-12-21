@@ -29,7 +29,7 @@ const BottomBar = () => {
           to="/buI/newsfeed"
           style={{ textDecoration: "none" }}
         >
-          <NewspaperIcon active={location.pathname === "/news"} />
+          <NewspaperIcon active={location.pathname === "/buI/newsfeed"} />
         </Link>
         <Div
           onClick={handleToggle}
@@ -45,7 +45,7 @@ const BottomBar = () => {
           to="/buI/messages"
           style={{ textDecoration: "none" }}
         >
-          <MessagesIcon active={location.pathname === "/messages"} />
+          <MessagesIcon active={location.pathname === "/buI/messages"} />
         </Link>
         <Link
           onClick={handleClose}

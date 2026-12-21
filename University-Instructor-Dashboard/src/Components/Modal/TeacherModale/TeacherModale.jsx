@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
+import { vercel } from "../../../helpers/api";
 import { MdPlayLesson } from "react-icons/md";
-import { FaClipboardCheck } from "react-icons/fa";
-const TeacherModale = ({ teacher }) => {
+const TeacherModale = ({ teacher, courses }) => {
   return (
     <div>
       <dialog id="my_modal_3" className="modal overflow-y-auto">
@@ -13,7 +13,7 @@ const TeacherModale = ({ teacher }) => {
             </button>
           </form>
           <p className=" pb-1 text-xl font-semibold   mt-[-15px]">
-            Student Personal Infomation:
+            Teacher Personal Infomation:
           </p>
           <div className="flex justify-between items-center">
             <div className="">
@@ -26,7 +26,7 @@ const TeacherModale = ({ teacher }) => {
               <div className=" ">
                 <div className="w-32 rounded border-dashed border-2 border-success  ring-offset-2 ">
                   <img
-                    src={`http://localhost:8000/images/${teacher?.photoURL?.filename}`}
+                    src={`${vercel}/images/${teacher?.photoURL?.filename}`}
                     alt="Captured Image"
                     className="h-[140px] w-[20vw]  rounded"
                   />
@@ -37,7 +37,7 @@ const TeacherModale = ({ teacher }) => {
           <hr className="ms-[-25px] w-[60vw] absolute" />
           <div className="flex justify-between   items-center mt-5 ">
             <h3 className="text-lg">
-              <span className="  text-[#00bf63]">Student Name: </span>
+              <span className="  text-[#00bf63]">Teacher Name: </span>
               {teacher?.name}
             </h3>
             <h3 className=" text-lg">
@@ -45,43 +45,30 @@ const TeacherModale = ({ teacher }) => {
               {teacher?.gender}
             </h3>
             <h3 className=" text-lg">
-              <span className="  text-[#00bf63]">Student Email: </span>
+              <span className="  text-[#00bf63]">Teacher Email: </span>
               {teacher?.email}
             </h3>
           </div>
           <div className="flex justify-between   items-center mt-4 ">
             <h3 className=" text-lg">
-              <span className="  text-[#00bf63]">Admission Date: </span>
-              {/* {formatDate(teacher?.createdAt)} */}
+              <span className="  text-[#00bf63]">Added On: </span>
               {teacher?.createdAt?.split("T")[0]}
             </h3>
 
             <h3 className=" text-lg">
-              <span className="  text-[#00bf63]">Total Credits: </span>
-              {teacher?.credits}
+              <span className="  text-[#00bf63]">Mobile Number: </span>
+              {teacher?.whatsappNumber}
             </h3>
           </div>
           <div className="flex justify-between  items-center mt-4 ">
             <h3 className=" text-lg">
-              <span className="  text-[#00bf63]">Semseter: </span>
-              {teacher?.semseter}
-            </h3>
-
-            <h3 className=" text-lg">
-              <span className="  text-[#00bf63]"> Batch NO: </span>
-              {teacher?.batch}
-            </h3>
-            <h3 className=" text-lg">
-              <span className="  text-[#00bf63]">CGPA: </span>
-              {teacher?.cgpa}
+              <span className="  text-[#00bf63]">Designation: </span>
+              {teacher?.position}
             </h3>
           </div>
           <div className="mt-5 flex  justify-between">
             <p className=" pb-1 text-lg font-semibold flex items-center gap-2 ">
-              <MdPlayLesson /> Running Courses: 5
-            </p>
-            <p className="mt-3 pb-1 text-lg font-semibold flex items-center gap-2">
-              <FaClipboardCheck /> Completed Courses: 10
+              <MdPlayLesson /> Running Courses: {courses?.length || 0}
             </p>
           </div>
         </div>

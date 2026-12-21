@@ -1,17 +1,34 @@
 /* eslint-disable no-unused-vars */
+import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import Main from "../../Draft/Main/Main";
 import Home from "../../Pages/Home/Home/Home";
-import Register from "../../Pages/Auth/Register/Register";
 import Login from "../../Pages/Auth/Login/Login";
-import CartHome from "../../Pages/Cart/CartHome";
-import AdsForm from "../../Components/Form/AdsForm";
-import CartDetails from "../../Pages/Cart/CartDetails";
-import SixCardDetails from "../../Pages/SixCard/SixCardDetails";
-import UserProfile from "../../Pages/UserProfile/UserProfile";
 import ErrorPage from "../../Pages/Error/ErrorPage";
 import PrivateRoute from "../Private/PrivateRoute";
-import Tuitionchat from "../../Components/Chats/Tuitionchat";
+
+// These pages are downloaded only when they are opened, so the app starts faster.
+const Register = lazy(() =>
+  import("../../Pages/Auth/Register/Register")
+);
+const CartHome = lazy(() =>
+  import("../../Pages/Cart/CartHome")
+);
+const AdsForm = lazy(() =>
+  import("../../Components/Form/AdsForm")
+);
+const CartDetails = lazy(() =>
+  import("../../Pages/Cart/CartDetails")
+);
+const SixCardDetails = lazy(() =>
+  import("../../Pages/SixCard/SixCardDetails")
+);
+const UserProfile = lazy(() =>
+  import("../../Pages/UserProfile/UserProfile")
+);
+const Tuitionchat = lazy(() =>
+  import("../../Components/Chats/Tuitionchat")
+);
 
 export const router = createBrowserRouter([
   {
@@ -41,24 +58,44 @@ export const router = createBrowserRouter([
       },
       {
         path: "/buySell",
-        element: <CartHome />,
+        element: (
+          <PrivateRoute>
+            <CartHome />
+          </PrivateRoute>
+        ),
       },
 
       {
         path: "/booksDetalis/:id",
-        element: <CartDetails />,
+        element: (
+          <PrivateRoute>
+            <CartDetails />
+          </PrivateRoute>
+        ),
       },
       {
         path: "/adsForm",
-        element: <AdsForm />,
+        element: (
+          <PrivateRoute>
+            <AdsForm />
+          </PrivateRoute>
+        ),
       },
       {
         path: "/buI/:item",
-        element: <SixCardDetails />,
+        element: (
+          <PrivateRoute>
+            <SixCardDetails />
+          </PrivateRoute>
+        ),
       },
       {
-        path: "/chatBox",
-        element: <Tuitionchat />,
+        path: "/chatBox/:id",
+        element: (
+          <PrivateRoute>
+            <Tuitionchat />
+          </PrivateRoute>
+        ),
       },
     ],
   },

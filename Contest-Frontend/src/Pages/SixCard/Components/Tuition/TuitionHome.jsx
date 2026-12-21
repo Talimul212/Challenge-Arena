@@ -1,9 +1,11 @@
 import { useState } from "react";
 import TutorsSide from "./TutorsSide";
 import RequestSide from "./RequestSide";
+import { useList } from "../../../../hooks/useList";
 
 const TuitionHome = () => {
   const [selectedOption, setSelectedOption] = useState("tutors");
+  const { items, isLoading } = useList("tuitions");
 
   const handleOptionClick = (option) => {
     setSelectedOption(option);
@@ -35,12 +37,12 @@ const TuitionHome = () => {
       </div>
       {selectedOption === "tutors" && (
         <div>
-          <TutorsSide />
+          <TutorsSide items={items} isLoading={isLoading} />
         </div>
       )}
       {selectedOption === "requests" && (
         <div>
-          <RequestSide />
+          <RequestSide items={items} isLoading={isLoading} />
         </div>
       )}
     </div>

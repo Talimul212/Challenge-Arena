@@ -1,6 +1,16 @@
 import logo from "../../../assets/logo/UIlogo.png";
 import { CgMail } from "react-icons/cg";
+import { Link, useNavigate } from "react-router-dom";
+import { TOKEN_KEY } from "../../../requestMethod";
+import { useSession } from "../../../hooks/useSession";
 const Top = () => {
+  const navigate = useNavigate();
+  const { role, inbox } = useSession();
+  const count = inbox.data?.length;
+  const handleLogout = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    navigate("/login");
+  };
   return (
     <div>
       <div className="navbar fixed z-50  shadow-md bg-base-100 border-b-[1px]  ps-2 px-4">
@@ -74,12 +84,16 @@ const Top = () => {
               </li>
             </ul>
           </div>
-          <div className="me-2">
-            <p className="bg-[#00bf63]  w-4 ms-3 mb-[-10px] z-40 text-white font-semibold rounded-full text-center text-[10px]">
-              3
-            </p>
-            <CgMail size={25} className=" -z-40" />
-          </div>
+          {role === "admin" && (
+            <Link to="/UI/notifications" title="Messages" className="me-2">
+              {count > 0 && (
+                <p className="bg-[#00bf63]  w-4 ms-3 mb-[-10px] z-40 text-white font-semibold rounded-full text-center text-[10px]">
+                  {count}
+                </p>
+              )}
+              <CgMail size={25} className=" -z-40" />
+            </Link>
+          )}
           <div className="dropdown dropdown-end">
             <div
               tabIndex={0}
@@ -98,16 +112,16 @@ const Top = () => {
               className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-100 rounded-box w-52"
             >
               <li>
-                <a className="justify-between">
+                <Link to="/UI/profile" className="justify-between">
                   Profile
-                  <span className="badge">New</span>
-                </a>
+                  <span className="badge">{role}</span>
+                </Link>
               </li>
               <li>
-                <a>Settings</a>
+                <Link to="/UI/profile">Settings</Link>
               </li>
               <li>
-                <a>Logout</a>
+                <button onClick={handleLogout}>Logout</button>
               </li>
             </ul>
           </div>

@@ -1,5 +1,6 @@
 import { toast } from "react-toastify";
 import { publicRequest } from "../../requestMethod";
+import { getErrorMessage } from "../../helpers/errorMessage";
 import {
   courseslistingFailure,
   courseslistingStart,
@@ -7,36 +8,21 @@ import {
   getCourseslistingFailure,
   getCourseslistingSuccess,
   getCourseslistingStart,
-  updataCourseslistingFailure,
-  updataCourseslistingStart,
-  updataCourseslistingSuccess,
 } from "./coursesSlice";
 
+// The save functions return true when the data was saved.
 export const addCourses = async (dispatch, payload) => {
-  console.log(payload);
   dispatch(courseslistingStart());
   try {
     const res = await publicRequest.post("/courses", payload);
     dispatch(courseslistingSuccess(res.data.data));
     toast.success(`${res.data.message}`);
+    return true;
   } catch (err) {
-    const errorMessage = err.response?.data?.error || "An error occurred.";
+    const errorMessage = getErrorMessage(err);
     dispatch(courseslistingFailure(errorMessage));
-  }
-};
-
-export const updateCourses = async (dispatch, id, formDataJson) => {
-  console.log(formDataJson);
-  dispatch(updataCourseslistingStart());
-  try {
-    const res = await publicRequest.put(`/courses/${id}`, {
-      formDataJson,
-    });
-    dispatch(updataCourseslistingSuccess(res.data.data));
-    toast.success(`${res.data.message}`);
-  } catch (err) {
-    const errorMessage = err.response?.data?.error || "An error occurred.";
-    dispatch(updataCourseslistingFailure(errorMessage));
+    toast.error(errorMessage);
+    return false;
   }
 };
 
@@ -46,7 +32,8 @@ export const getCourses = async (dispatch) => {
     const res = await publicRequest.get(`/courses`);
     dispatch(getCourseslistingSuccess(res.data.data));
   } catch (err) {
-    const errorMessage = err.response?.data?.error || "An error occurred.";
+    const errorMessage = getErrorMessage(err);
     dispatch(getCourseslistingFailure(errorMessage));
+    toast.error(errorMessage, { toastId: "load-error" });
   }
 };

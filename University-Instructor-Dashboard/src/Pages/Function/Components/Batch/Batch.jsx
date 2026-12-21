@@ -5,20 +5,21 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { getFaculty } from "../../../../features/Faculty/serviceApi";
 import LoaderHub from "../../../../Components/Loader/LoaderHub";
+import { useMyFaculty } from "../../../../hooks/useMyFaculty";
 const Batch = () => {
   const { totalFaculty, isLoading } = useSelector(
     (state) => state?.facultyList
   );
+  const facultyData = useMyFaculty();
   const [data, setData] = useState({});
   const dispatch = useDispatch();
   useEffect(() => {
     getFaculty(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalFaculty) {
     return <LoaderHub type={"batch"} />;
   }
-  const facultyData = totalFaculty;
   const toggleModal = (id) => {
     document.getElementById("my_modal_3").showModal();
     const single = facultyData.find((item) => item._id == id);
@@ -41,11 +42,11 @@ const Batch = () => {
               <button onClick={() => toggleModal(item?._id)}>
                 <MdLibraryAdd className=" bg-white text-[#00bf63] hover:text-[#38b6ff] " />
               </button>
-              <BatchModal data={data} />
             </div>
           </div>
         ))}
       </div>
+      <BatchModal data={data} />
       <div>
         <BatchTable facultyData={facultyData} />
       </div>

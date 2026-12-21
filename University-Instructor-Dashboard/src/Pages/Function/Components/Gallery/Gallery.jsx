@@ -1,13 +1,29 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { publicRequest } from "../../../../requestMethod";
+import { useRef, useState } from "react";
+import { toast } from "react-toastify";
+import RowActions from "../../../../Components/Common/RowActions";
+import { vercel } from "../../../../helpers/api";
+import { remove, send } from "../../../../helpers/send";
+import { uploadImage } from "../../../../helpers/uploadImage";
+import { useData } from "../../../../hooks/useData";
+import { useSession } from "../../../../hooks/useSession";
+
+const CATEGORIES = [
+  "Tours",
+  "Partys",
+  "Contest",
+  "BU day",
+  "Seminer",
+  "Exhibition",
+  "Others",
+];
 
 const Gallery = () => {
-  const [imageInput, setImageInput] = useState("");
+  const { _id, role } = useSession();
+  const { data, error, load } = useData("/gallery");
   const [file, setFile] = useState(null);
   const [image, setImage] = useState(null);
   const [formData, setFormData] = useState({});
-  const dispatch = useDispatch();
+  const isSending = useRef(false); // blocks a second tap while saving
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -17,49 +33,42 @@ const Gallery = () => {
   };
   const handleImageChange = (event) => {
     const file = event.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
       setImage(reader.result);
     };
-    setFile(event.target.files[0]);
-    if (file) {
-      reader.readAsDataURL(file);
-    }
+    setFile(file);
+    reader.readAsDataURL(file);
   };
-  // const upload single file
-  const upload = async (file) => {
-    console.log(file);
-    //     try {
-    //       const formData = new FormData();
-    //       formData.append("image", file);
-    //       const res = await publicRequest.post("/file-upload", formData);
-    //       return res.data;
-    //     } catch (err) {
-    //       alert("Error", "Can't upload this image", "error");
-    //     }
-    //
-  };
-  const handleTuitons = async (e) => {
+  const isReady = image && formData.category && formData.description?.trim();
+  const handlePhoto = async (e) => {
     e.preventDefault();
-    const photoURL = await upload(file);
-    console.log("Form Data:", formData);
-    const formDataJson = {
-      facultyName: formData.facultyName,
-      // totalCredits: parseInt(formData.totalCredits),
-      photoURL: photoURL,
-    };
-    // addFaculty(dispatch, formDataJson);
-    console.log(formDataJson);
-    setFormData(null);
+    if (isSending.current) return;
+    if (!isReady) {
+      toast.error("Please add a photo, a category and a description");
+      return;
+    }
+    isSending.current = true;
+    const form = e.currentTarget;
+    const photoURL = await uploadImage(file);
+    const isSaved =
+      photoURL && (await send("post", "/gallery", { ...formData, photoURL }));
+    isSending.current = false;
+    if (!isSaved) return;
+    form.reset();
+    setFormData({});
+    setFile(null);
     setImage(null);
+    load();
+  };
+  const handleDelete = async (item) => {
+    if (await remove("this photo", `/gallery/${item._id}`)) load();
   };
   return (
-    <div>
-      <div
-        className={`${
-          open ? "" : " duration-700"
-        }   bg-white w-full duration-700 rounded mt-2   shadow-md p-2`}
-      >
+    <div className="me-6 mb-16">
+      {role !== "teacher" && (
+      <div className="bg-white w-full duration-700 rounded mt-2   shadow-md p-2">
         <div>
           {image ? (
             <div className=" mt-2 mb-2 flex justify-center">
@@ -101,23 +110,39 @@ const Gallery = () => {
             id="cameraInput"
             type="file"
             accept="image/*"
-            capture="environment"
             style={{ display: "none" }} // Hide the input element
             onChange={handleImageChange}
           />
         </div>
-        <form className="mt-5" onSubmit={handleTuitons}>
+        <form className="mt-5" onSubmit={handlePhoto}>
+          <div>
+            <select
+              name="category"
+              aria-label="Category"
+              defaultValue=""
+              onChange={handleInputChange}
+              className="focus:outline-none border-b-[1px] mb-2 w-full border-gray-400 focus-visible:no-underline"
+            >
+              <option value="" disabled>
+                Category
+              </option>
+              {CATEGORIES.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+          </div>
           <div>
             <input
               className="focus:outline-none border-b-[1px] mb-2 w-full border-gray-400 focus-visible:no-underline"
               type="text"
               name="description"
+              maxLength={300}
               placeholder="description"
               onChange={handleInputChange}
             />
           </div>
 
-          {image && formData?.facultyName ? (
+          {isReady ? (
             <button
               className="bg-[#00bf63] mt-2 text-white font-semibold px-3  py-[1px] shadow rounded"
               type="submit"
@@ -130,6 +155,31 @@ const Gallery = () => {
             </button>
           )}
         </form>
+      </div>
+      )}
+      <div className="flex flex-wrap gap-4 mt-4">
+        {data?.map((item) => (
+          <div key={item._id} className="bg-white rounded shadow w-72">
+            <img
+              src={`${vercel}/images/${item.photoURL?.filename}`}
+              alt={item.category}
+              className="h-44 w-full object-cover rounded-t"
+              loading="lazy"
+            />
+            <div className="p-3">
+              <p className="text-[#00bf63] text-sm">{item.category}</p>
+              <p className="break-words mb-2">{item.description}</p>
+              {(role === "admin" || item.createdBy === _id) && (
+                <RowActions className="" onDelete={() => handleDelete(item)} />
+              )}
+            </div>
+          </div>
+        ))}
+        {!data?.length && (
+          <p className="text-gray-400">
+            {error || (data ? "No photos added yet" : "Loading...")}
+          </p>
+        )}
       </div>
     </div>
   );

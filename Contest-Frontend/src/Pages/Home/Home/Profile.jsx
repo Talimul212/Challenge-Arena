@@ -7,6 +7,9 @@ import { useSelector } from "react-redux";
 import { vercel } from "../../../helpers/api";
 const Profile = () => {
   const { currentUser } = useSelector((state) => state?.auth);
+  // "B.Sc. in ... (CSE)" shows as "BS in CSE". Names without brackets show in full.
+  const shortName = currentUser?.department?.match(/\(([^)]+)\)/)?.[1]?.trim();
+
   return (
     <Container>
       <Div
@@ -47,8 +50,8 @@ const Profile = () => {
               fontWeight: "500",
             }}
           >
-            <FaGraduationCap /> BS in{" "}
-            {currentUser?.department.split("(")[1].split(")")[0].trim()}
+            <FaGraduationCap /> {" "}
+            {shortName ? `BS in ${shortName}` : currentUser?.department}
           </p>
         </div>
       </Div>

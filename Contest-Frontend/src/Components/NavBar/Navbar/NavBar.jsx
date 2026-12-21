@@ -14,6 +14,8 @@ import TitlePath from "../TitlePath/TitlePath";
 import { useDispatch, useSelector } from "react-redux";
 import { logOut } from "../../../features/auth/service";
 import TutorsModal from "../../Modal/TutorsModal";
+import TuitonForm from "../../Form/TuitonForm";
+import PostForm from "../../Form/PostForm";
 const Navbar = () => {
   const { currentUser } = useSelector((state) => state?.auth);
   const dispatch = useDispatch();
@@ -68,7 +70,7 @@ const Navbar = () => {
           <input type="text" placeholder="Search" />
         </SearchBar> */}
         <AuthButtons>
-          {path === "/buI/tuition" ? (
+          {path === "/buI/tuition" || path === "/buI/newsfeed" ? (
             <IoMdAdd onClick={handleToggle} className="me-3" size={"23px"} />
           ) : (
             ""
@@ -106,7 +108,13 @@ const Navbar = () => {
           </UserProfile>
         </AuthButtons>
       </Container>
-      <TutorsModal handleClose={handleClose} isOpen={isOpen} />
+      <TutorsModal handleClose={handleClose} isOpen={isOpen}>
+        {path === "/buI/newsfeed" ? (
+          <PostForm onDone={handleClose} />
+        ) : (
+          <TuitonForm onDone={handleClose} />
+        )}
+      </TutorsModal>
     </NavbarWrapper>
   );
 };

@@ -4,22 +4,25 @@ import { SiGoogleclassroom } from "react-icons/si";
 import { sideBarData } from "../../../demoData";
 import { useState } from "react";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
+import { useSession } from "../../../hooks/useSession";
 const Left = () => {
   const [min, setmin] = useState(false);
   const location = useLocation();
+  const { role } = useSession();
+  const pages = sideBarData.filter((item) => item.roles.includes(role));
   const path = location.pathname;
   const handlerwigth = () => {
     setmin(!min);
   };
   return (
-    <div className=" fixed z-50 flex mt-16 justify-start items-center">
+    <div className=" fixed left-0 z-50 flex mt-16 justify-start items-center">
       <div
         className={`menu px-0 h-[100vh] py-4 ${
           min ? "w-48 duration-500" : "w-16 duration-500"
         } w-62 bg-[#00bf63]  min-h-full border-r-[1px] `}
       >
-        {sideBarData.map((item, i) => (
-          <Link key={item.id} to={item.route}>
+        {pages.map((item) => (
+          <Link key={item.route} to={item.route}>
             <div
               className={`${
                 path == item.route

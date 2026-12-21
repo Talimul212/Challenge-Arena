@@ -6,14 +6,11 @@ import React from "react";
 import { getClasses } from "../../../../features/classRoutine/serviceApi.js";
 import LoaderHub from "../../../../Components/Loader/LoaderHub.jsx";
 const Classes = () => {
-  const { data, isLoading } = useSelector((state) => state?.classRoutine);
+  const { data } = useSelector((state) => state?.classRoutine);
   const dispatch = useDispatch();
   useEffect(() => {
     getClasses(dispatch);
   }, [dispatch]);
-  if (isLoading) {
-    <p>lolo</p>;
-  }
   const CourseSchedule = data;
   return (
     <>
@@ -21,9 +18,14 @@ const Classes = () => {
         <LoaderHub type={"classRoutine"} />
       ) : (
         <CourseContain>
+          {!data.length && (
+            <p className="text-center text-gray-400 py-10">
+              No class routine yet
+            </p>
+          )}
           <RoutineMapp>
             {CourseSchedule?.map((daySchedule) => (
-              <React.Fragment key={daySchedule.id}>
+              <React.Fragment key={daySchedule._id}>
                 <div
                   tabIndex={0}
                   className="collapse w-full border-[1px] mb-1 collapse-arrow   rounded"

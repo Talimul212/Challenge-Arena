@@ -1,9 +1,12 @@
-import { useState } from "react";
-import { updateFaculty } from "../../../features/Faculty/serviceApi";
+import { useRef, useState } from "react";
+import { getFaculty } from "../../../features/Faculty/serviceApi";
+import { send } from "../../../helpers/send";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 /* eslint-disable react/prop-types */
 const BatchModal = ({ data }) => {
   const dispatch = useDispatch();
+  const isSending = useRef(false); // blocks a second tap while saving
   const [newBatch, setNewBatch] = useState("");
   const handleNewBatchChange = (e) => {
     setNewBatch(e.target.value);
@@ -11,18 +14,20 @@ const BatchModal = ({ data }) => {
 
   const handleTuitions = async (e) => {
     e.preventDefault();
-    const oldbatchs = data?.batchlist;
-    const update = [...oldbatchs, newBatch];
-    const formDataJson = {
-      facultyName: data?.facultyName,
-      totalCredits: parseInt(data?.totalCredits),
-      batchlist: update,
-      photoURL: data?.photoURL,
-    };
-
-    updateFaculty(dispatch, data?._id, formDataJson);
+    if (isSending.current) return;
+    const batch = newBatch.trim();
+    if (!batch) {
+      toast.error("Please enter the batch name");
+      return;
+    }
+    isSending.current = true;
+    const path = `/faculty/${data?._id}/batches`;
+    const isSaved = await send("post", path, { name: batch });
+    isSending.current = false;
+    if (!isSaved) return;
+    getFaculty(dispatch);
     setNewBatch("");
-    window.location.reload();
+    document.getElementById("my_modal_3")?.close();
   };
 
   return (

@@ -5,10 +5,14 @@ const facultyListSchema = mongoose.Schema(
     facultyName: {
       type: String,
       required: [true, " Faculty name is required"],
+      trim: true,
+      minlength: [2, "Faculty name is too short"],
     },
     totalCredits: {
       type: Number,
       required: [true, " Total Credits is required"],
+      min: [1, "Total credits must be more than 0"],
+      max: [250, "Total credits cannot be more than 250"],
     },
     batchlist: {
       type: [String], // Array of strings to hold batch names

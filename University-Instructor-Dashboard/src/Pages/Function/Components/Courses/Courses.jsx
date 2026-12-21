@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FcAddDatabase } from "react-icons/fc";
 import { LiaDatabaseSolid } from "react-icons/lia";
 import { MdCreditScore } from "react-icons/md";
@@ -9,32 +9,32 @@ import { useDispatch, useSelector } from "react-redux";
 import { getFaculty } from "../../../../features/Faculty/serviceApi";
 import LoaderHub from "../../../../Components/Loader/LoaderHub";
 import { getCourses } from "../../../../features/Courses/serviceApi";
+import { useMyFaculty } from "../../../../hooks/useMyFaculty";
+import { useSession } from "../../../../hooks/useSession";
 const Courses = () => {
   const { totalFaculty, isLoading } = useSelector(
     (state) => state?.facultyList
   );
   const { data } = useSelector((state) => state?.coursesList);
   const dispatch = useDispatch();
-  const [type, setType] = useState(
-    "B.Sc. in Computer Science & Engineering (CSE)"
-  );
-  const [name, setName] = useState(
-    "B.Sc. in Computer Science & Engineering (CSE)"
-  );
+  const { role } = useSession();
+  const facultyData = useMyFaculty();
+  // The faculty page can open this page for one faculty.
+  const [selected, setSelected] = useState(useLocation().state?.faculty);
+  const faculty =
+    facultyData?.find((item) => item.facultyName === selected) ||
+    facultyData?.[0];
+  const type = faculty?.facultyName;
+  const name = faculty?._id;
   useEffect(() => {
     getFaculty(dispatch);
     getCourses(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalFaculty) {
     return <LoaderHub type={"courses"} />;
   }
 
-  const facultyData = totalFaculty;
-  const handlerType = (e, id) => {
-    setType(e);
-    setName(id);
-  };
   const len = (n) => {
     const count = data?.filter((it) => it?.department === n);
     return <p>{count?.length || 0}</p>;
@@ -83,8 +83,8 @@ const Courses = () => {
       <div className="flex justify-center gap-5 items-center flex-wrap ">
         {facultyData?.map((item, i) => (
           <div
-            key={item.id}
-            onClick={() => handlerType(item.facultyName, item?._id)}
+            key={item._id}
+            onClick={() => setSelected(item.facultyName)}
             className={`${
               type == item.facultyName
                 ? "bg-[#00bf63]  duration-1000"
@@ -149,12 +149,14 @@ const Courses = () => {
       <div className=" duration-700 mt-6">
         <div className="flex items-center justify-between  mt-2 text-lg font-semibold shadow-lg mb-1  bg-white rounded p-2 ">
           <p>Department of {type}</p>
-          <Link
-            to={`/UI/${name}/coursesForm/${encodeURIComponent(type)}`}
-            className="bg-[#00bf63] duration-700 px-4 rounded shadow hover:text-[#38b6ff] border hover:bg-transparent hover:border-[#38b6ff]  text-white py-1"
-          >
-            <FcAddDatabase />
-          </Link>
+          {role === "admin" && type && (
+            <Link
+              to={`/UI/${name}/coursesForm/${encodeURIComponent(type)}`}
+              className="bg-[#00bf63] duration-700 px-4 rounded shadow hover:text-[#38b6ff] border hover:bg-transparent hover:border-[#38b6ff]  text-white py-1"
+            >
+              <FcAddDatabase />
+            </Link>
+          )}
         </div>
         <CourseTables data={data} type={type} name={name} />
       </div>

@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/no-unescaped-entities */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IoIosCamera } from "react-icons/io";
 import { IoPerson } from "react-icons/io5";
 import {
@@ -16,13 +16,18 @@ import {
   Input,
 } from "../GobalStyle/AdsFormStyle";
 import { GoCheckCircleFill } from "react-icons/go";
-import { publicRequest } from "../../requestMethod";
+import { uploadImage } from "../../helpers/uploadImage";
 import { useDispatch, useSelector } from "react-redux";
 import { register, updateUser } from "../../features/auth/service";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { vercel } from "../../helpers/api";
 import LoaderHub from "../Loader/LoaderHub";
+import PasswordForm from "./PasswordForm";
 import { getFaculty } from "../../features/faculty/serviceApi";
+
+const isNumber = (value) => Number.isFinite(value);
+
 const ProfileForm = ({ state }) => {
   const [file, setFile] = useState(null);
   const [image, setImage] = useState(null);
@@ -41,20 +46,21 @@ const ProfileForm = ({ state }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { currentUser } = useSelector((state) => state?.auth);
+  const isSending = useRef(false); // blocks a second tap while saving
   const { totalFaculty, isLoading } = useSelector((state) => state?.faculty);
-  const [selectedBatch, setSelectedBatch] = useState(null);
 
   useEffect(() => {
     getFaculty(dispatch);
   }, [dispatch]);
 
-  if (isLoading) {
+  if (isLoading && !totalFaculty) {
     return <LoaderHub type={"facultyCard"} />;
   }
   const facultyData = totalFaculty;
 
   const selectedFaculty = facultyData?.find(
-    (item) => item.facultyName === formData?.department
+    (item) =>
+      item.facultyName === (formData?.department || currentUser?.department)
   );
   const batches = selectedFaculty ? selectedFaculty.batchlist : [];
 
@@ -69,67 +75,59 @@ const ProfileForm = ({ state }) => {
       reader.readAsDataURL(file);
     }
   };
-  // upload single file
-  const upload = async (file) => {
-    console.log(file);
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-      const res = await publicRequest.post("/file-upload", formData);
-      return res.data;
-    } catch (err) {
-      alert("Error", "Can't upload this image", "error");
-    }
-  };
   const handleChange = (e) => {
     const { name, value } = e.target;
     const parsedValue =
-      name === "batch"
-        ? setSelectedBatch(value)
-        : name === "cgpa"
-        ? parseInt(value)
-        : name === "credits"
-        ? parseInt(value)
+      name === "cgpa" || name === "credits"
+        ? parseFloat(value)
         : name === "semester"
         ? parseInt(value)
         : value;
     setFormData((prevData) => ({
       ...prevData,
+      // Batches belong to a department, so a new department needs a new batch.
+      ...(name === "department" && { batch: "" }),
       [name]: parsedValue,
     }));
   };
-  const handleUpdate = async (e) => {
+  // Runs a save once, even when the button is tapped many times.
+  const sendOnce = (save) => async (e) => {
     e.preventDefault();
-    const photoURL = await upload(file);
-    console.log("dyaya");
+    if (isSending.current) return;
+    isSending.current = true;
+    await save();
+    isSending.current = false;
+  };
+  const handleUpdate = sendOnce(async () => {
+    const batch = formData.batch ?? currentUser.batch;
+    if (!batch) {
+      toast.error("Please select your batch");
+      return;
+    }
+    const photoURL = await uploadImage(file);
+    if (file && !photoURL) return; // the reason is already shown
     const formDataJson = JSON.stringify({
-      id: currentUser._id,
-      batch: formData.batch || currentUser.batch,
-      credits: formData.credits || currentUser.credits,
+      batch,
+      credits: isNumber(formData.credits)
+        ? formData.credits
+        : currentUser.credits,
       name: formData.name,
       gender: formData.gender,
       photoURL: photoURL || currentUser.photoURL,
-      email: currentUser.email,
-      studentId: currentUser.studentId,
-      password: currentUser.password,
       department: formData.department || currentUser.department,
-      cgpa: formData.cgpa || currentUser.cgpa,
-      semseter: formData.semester || currentUser.semester,
+      cgpa: isNumber(formData.cgpa) ? formData.cgpa : currentUser.cgpa,
+      semseter: formData.semester || currentUser.semseter,
     });
     await updateUser(dispatch, currentUser._id, formDataJson, () =>
       navigate("/")
     );
-  };
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const photoURL = await upload(file);
-    // Here you can handle the form submission
+  });
+  const handleSubmit = sendOnce(async () => {
     const formDataJson = JSON.stringify({
-      batch: selectedBatch,
+      batch: formData.batch,
       credits: formData.credits,
       name: formData.name,
       gender: formData.gender,
-      photoURL: photoURL,
       email: formData.email,
       studentId: parseInt(formData.studentId),
       password: formData.password,
@@ -137,23 +135,29 @@ const ProfileForm = ({ state }) => {
       cgpa: formData.cgpa,
       semseter: formData.semester,
     });
-    // console.log(formDataJson);
-    // register(dispatch, formDataJson);
-    await register(dispatch, formDataJson, () => navigate("/"));
+    const newUser = await register(dispatch, formDataJson);
+    if (!newUser) return;
 
-    // Reset form fields after submission if needed
-  };
+    // Uploading needs a login, so the photo is added after the account exists.
+    const photoURL = await uploadImage(file);
+    if (photoURL) {
+      await updateUser(dispatch, newUser._id, JSON.stringify({ photoURL }), () =>
+        navigate("/")
+      );
+    } else {
+      navigate("/");
+    }
+  });
   const condition =
     !formData?.name ||
     !formData?.studentId ||
     !formData?.password ||
     !formData?.gender ||
     !formData?.department ||
-    !selectedBatch ||
+    !formData?.batch ||
     !formData?.semester ||
-    !formData?.cgpa ||
-    !formData?.credits;
-  console.log(formData?.batch);
+    !isNumber(formData?.cgpa) ||
+    !isNumber(formData?.credits);
   return (
     <>
       {currentUser ? (
@@ -187,7 +191,6 @@ const ProfileForm = ({ state }) => {
               id="cameraInput"
               type="file"
               accept="image/*"
-              capture="environment"
               style={{ display: "none" }} // Hide the input element
               onChange={handleImageChange}
             />
@@ -199,6 +202,9 @@ const ProfileForm = ({ state }) => {
                 <Input
                   type="text"
                   name="name"
+                  minLength={2}
+                  maxLength={80}
+                  required
                   defaultValue={currentUser.name}
                   onChange={handleChange}
                 />
@@ -208,8 +214,8 @@ const ProfileForm = ({ state }) => {
                 <Input
                   type="number"
                   name="studentId"
-                  defaultValue={currentUser.studentId}
-                  onChange={handleChange}
+                  value={currentUser.studentId}
+                  readOnly
                 />
               </FormField>
             </div>
@@ -225,6 +231,7 @@ const ProfileForm = ({ state }) => {
                   <option
                     style={{ cursor: "not-allowed" }}
                     className="cursor-not-allowed text-gray-300"
+                    value=""
                   >
                     Select Department
                   </option>
@@ -242,7 +249,7 @@ const ProfileForm = ({ state }) => {
                     className=" bg-transparent w-full ms-[-5px] mt-1 border-b-[1px] text-sm border-black"
                     name="batch"
                     type="number"
-                    defaultValue={currentUser.batch}
+                    value={formData.batch ?? currentUser.batch}
                     onChange={handleChange}
                   >
                     {batches?.length > 0 ? (
@@ -250,6 +257,7 @@ const ProfileForm = ({ state }) => {
                         <option
                           style={{ cursor: "not-allowed" }}
                           className="cursor-not-allowed text-gray-300"
+                          value=""
                         >
                           Select the batch
                         </option>
@@ -307,6 +315,9 @@ const ProfileForm = ({ state }) => {
                     defaultValue={currentUser.cgpa}
                     type="number"
                     name="cgpa"
+                    step="0.01"
+                    min="0"
+                    max="4"
                     onChange={handleChange}
                   />
                 </div>
@@ -318,6 +329,9 @@ const ProfileForm = ({ state }) => {
                     defaultValue={currentUser.credits}
                     type="number"
                     name="credits"
+                    step="0.5"
+                    min="0"
+                    max="250"
                     onChange={handleChange}
                   />
                 </div>
@@ -361,6 +375,7 @@ const ProfileForm = ({ state }) => {
               <GoCheckCircleFill className="shadow-xl rounded-full " />
             </Button>
           </Form>
+          <PasswordForm />
         </div>
       ) : (
         <div>
@@ -397,7 +412,6 @@ const ProfileForm = ({ state }) => {
               id="cameraInput"
               type="file"
               accept="image/*"
-              capture="environment"
               style={{ display: "none" }} // Hide the input element
               onChange={handleImageChange}
             />
@@ -409,6 +423,9 @@ const ProfileForm = ({ state }) => {
                 <Input
                   type="text"
                   name="name"
+                  minLength={2}
+                  maxLength={80}
+                  required
                   value={formData.name}
                   onChange={handleChange}
                 />
@@ -435,6 +452,7 @@ const ProfileForm = ({ state }) => {
                   <option
                     style={{ cursor: "not-allowed" }}
                     className="cursor-not-allowed text-gray-300"
+                    value=""
                   >
                     Select Department
                   </option>
@@ -460,6 +478,7 @@ const ProfileForm = ({ state }) => {
                         <option
                           style={{ cursor: "not-allowed" }}
                           className="cursor-not-allowed text-gray-300"
+                          value=""
                         >
                           Select the batch
                         </option>
@@ -512,13 +531,27 @@ const ProfileForm = ({ state }) => {
               <FormField>
                 <FieldName>CGPA</FieldName>
                 <div>
-                  <Input type="number" name="cgpa" onChange={handleChange} />
+                  <Input
+                    type="number"
+                    name="cgpa"
+                    step="0.01"
+                    min="0"
+                    max="4"
+                    onChange={handleChange}
+                  />
                 </div>
               </FormField>
               <FormField>
                 <FieldName>Credits</FieldName>
                 <div>
-                  <Input type="number" name="credits" onChange={handleChange} />
+                  <Input
+                    type="number"
+                    name="credits"
+                    step="0.5"
+                    min="0"
+                    max="250"
+                    onChange={handleChange}
+                  />
                 </div>
               </FormField>
             </div>

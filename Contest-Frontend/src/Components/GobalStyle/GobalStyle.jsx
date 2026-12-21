@@ -139,7 +139,8 @@ export const ModalContentTUT = styled.div`
   bottom: 0px;
   padding: 20px;
   width: 100vw;
-  height: 85vw;
+  height: auto;
+  min-height: 85vw;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 `;
 

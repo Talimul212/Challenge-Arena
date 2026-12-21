@@ -1,32 +1,74 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-vars */
+import { vercel } from "../../../helpers/api";
 import { DataGrid } from "@mui/x-data-grid";
 import { Link } from "react-router-dom";
 import { IoIosPersonAdd } from "react-icons/io";
-import { FaEye } from "react-icons/fa";
-import { BsTrash } from "react-icons/bs";
 import { LiaSortAmountUpSolid } from "react-icons/lia";
 import { CgDetailsMore } from "react-icons/cg";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TeacherModale from "../../Modal/TeacherModale/TeacherModale";
 import CoursesModal from "../../Modal/CoursesModal/CoursesModal";
+import EditModal from "../../Modal/EditModal/EditModal";
+import RowActions from "../../Common/RowActions";
+import { useDispatch, useSelector } from "react-redux";
+import { getFaculty } from "../../../features/Faculty/serviceApi";
+import { getTeacherslist } from "../../../features/Teachers/serviceApi";
+import { getCourses } from "../../../features/Courses/serviceApi";
+import { remove, send } from "../../../helpers/send";
+import { useSession } from "../../../hooks/useSession";
+
+const teacherFields = (faculties) => [
+  { name: "name", label: "Name", maxLength: 80 },
+  { name: "email", label: "Email", type: "email" },
+  {
+    name: "position",
+    label: "Designation",
+    type: "select",
+    options: [
+      "Lecturer",
+      "Assistant Professor",
+      "Associate Professor",
+      "Professor",
+    ],
+  },
+  {
+    name: "department",
+    label: "Faculty",
+    type: "select",
+    options: faculties?.map((item) => item.facultyName),
+  },
+  { name: "whatsappNumber", label: "What's App Number", type: "number" },
+  {
+    name: "gender",
+    label: "Gender",
+    type: "select",
+    options: ["Male", "Female"],
+  },
+  { name: "photoURL", label: "New photo", type: "photo" },
+];
 // eslint-disable-next-line react/prop-types
 const TeachersTable = ({ data, course }) => {
   const [teacher, setTeacher] = useState(null);
   const [cour, setCourse] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const isAdmin = useSession().role === "admin";
+  const { totalFaculty } = useSelector((state) => state?.facultyList);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (isAdmin) getFaculty(dispatch);
+  }, [dispatch, isAdmin]);
   const len = (n) => {
-    const count = course?.find((it) => it?.teacherName === n);
-    return <p>{count?.relatedBooks?.length || "0"}</p>;
+    const count = course?.filter((it) => it?.teacherName === n);
+    return <p>{count?.length || "0"}</p>;
   };
   const toggleModal = (id) => {
-    console.log(id);
     document.getElementById("my_modal_3").showModal();
     const single = data?.find((item) => item._id == id);
     setTeacher(single);
   };
 
   const coureModal = (n) => {
-    console.log(n);
     document.getElementById("my_modal_4").showModal();
     const count = course?.filter((it) => it?.teacherName === n);
     setCourse(count);
@@ -52,7 +94,7 @@ const TeachersTable = ({ data, course }) => {
           <div className="">
             <img
               className="rounded"
-              src={`http://localhost:8000/images/${params?.row?.photoURL?.filename}`}
+              src={`${vercel}/images/${params?.row?.photoURL?.filename}`}
             />
             {params.row.name}
           </div>
@@ -63,7 +105,7 @@ const TeachersTable = ({ data, course }) => {
     { field: "name", headerName: "Name", width: 130 },
     { field: "gender", headerName: "Gender", width: 100 },
     { field: "position", headerName: "Position", width: 110 },
-    { field: "department", headerName: "Department", width: 170 },
+    { field: "department", headerName: "Department", width: 150 },
     {
       field: "email",
       headerName: "Email",
@@ -110,50 +152,31 @@ const TeachersTable = ({ data, course }) => {
     },
   ];
 
-  const handleDelete = () => {
-    // Swal.fire({
-    //   title: "Are you sure?",
-    //   text: "You want to delete  review",
-    //   icon: "warning",
-    //   showCancelButton: true,
-    //   confirmButtonColor: "#3085d6",
-    //   cancelButtonColor: "#d33",
-    //   confirmButtonText: "Delete",
-    // }).then(async (result) => {
-    //   if (result.isConfirmed) {
-    //     try {
-    //       await makeRequest.delete(`/review/${id}`);
-    //       setData(data.filter((item) => item._id !== id));
-    //       Swal.fire("Updated", "Deleted Successfully", "success");
-    //     } catch (err) {
-    //       Swal.fire("Failed", "Fail to delete", "error");
-    //     }
-    //   }
-    // });
+  const reload = () => {
+    getTeacherslist(dispatch);
+    getCourses(dispatch); // the courses hold the name of the teacher
+  };
+  const handleSave = async (values) => {
+    const isSaved = await send("put", `/teachers/${editing._id}`, values);
+    if (isSaved) reload();
+    return isSaved;
+  };
+  const handleDelete = async ({ _id, name }) => {
+    if (await remove(name, `/teachers/${_id}`)) reload();
   };
 
   const actionColumn = [
     {
       field: "action",
       headerName: "Action",
-      width: 130,
+      width: 150,
       renderCell: (params) => {
         return (
-          <div className=" flex justify-start mt-4 items-center gap-3">
-            <div
-              title="View"
-              className=" bg-[#00bf63] text-white border  px-3 rounded shadow hover:bg-transparent hover:border-[#38b6ff] hover:text-[#38b6ff] cursor-pointer duration-700"
-              onClick={() => toggleModal(params.row._id)}
-            >
-              <FaEye size={17} />
-            </div>
-            <div
-              className="bg-[#38b6ff] text-white border px-3 rounded shadow hover:bg-transparent hover:border-[#d33] hover:text-[#d33] cursor-pointer duration-700"
-              // onClick={() => handleDelete(params.row._id)}
-            >
-              <BsTrash size={17} />
-            </div>
-          </div>
+          <RowActions
+            onView={() => toggleModal(params.row._id)}
+            onEdit={isAdmin ? () => setEditing(params.row) : undefined}
+            onDelete={isAdmin ? () => handleDelete(params.row) : undefined}
+          />
         );
       },
     },
@@ -163,12 +186,14 @@ const TeachersTable = ({ data, course }) => {
       <div style={{ height: open ? 400 : 100, width: "90vw" }}>
         <div className="flex items-center justify-between  mt-2 text-lg font-semibold shadow-lg mb-1  bg-white rounded p-2 ">
           <p>Teachers List:</p>
-          <Link
-            to="/UI/teacherForm"
-            className="bg-[#00bf63] duration-700 px-4 rounded shadow hover:text-[#38b6ff] border hover:bg-transparent hover:border-[#38b6ff]  text-white py-1"
-          >
-            <IoIosPersonAdd />
-          </Link>
+          {isAdmin && (
+            <Link
+              to="/UI/teacherForm"
+              className="bg-[#00bf63] duration-700 px-4 rounded shadow hover:text-[#38b6ff] border hover:bg-transparent hover:border-[#38b6ff]  text-white py-1"
+            >
+              <IoIosPersonAdd />
+            </Link>
+          )}
         </div>
         <div className=" duration-300">
           <DataGrid
@@ -187,7 +212,19 @@ const TeachersTable = ({ data, course }) => {
           />
         </div>
       </div>
-      <TeacherModale teacher={teacher} />
+      <TeacherModale
+        teacher={teacher}
+        courses={course?.filter((it) => it?.teacherName === teacher?.name)}
+      />
+      {editing && (
+        <EditModal
+          title="Edit teacher"
+          fields={teacherFields(totalFaculty)}
+          values={editing}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+        />
+      )}
       <CoursesModal type={"teachersCourse"} modalData={cour} />
     </div>
   );

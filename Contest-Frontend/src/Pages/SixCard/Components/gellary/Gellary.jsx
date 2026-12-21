@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import G1 from "../../../../assets/gallery/1st.jpg";
 import G2 from "../../../../assets/gallery/2ndAnd3th.jpg";
 import G3 from "../../../../assets/gallery/4thand5thT0.jpg";
@@ -10,92 +9,64 @@ import G9 from "../../../../assets/gallery/Department_Tour.jpg";
 import G10 from "../../../../assets/gallery/DepartmentParty.jpg";
 import G11 from "../../../../assets/gallery/FootballTeam.jpg";
 import G12 from "../../../../assets/gallery/TeamCSE.jpg";
+import { useState } from "react";
 import GFilterSilder from "../../../../Components/Slider/GFilterSilder";
+import { useList } from "../../../../hooks/useList";
+import { imageUrl } from "../../../../helpers/imageUrl";
+
+// The photos that come with the app. New ones are added in the dashboard.
+const text =
+  "Probably last Picnic of University life.❤️ Computer Science and Engineering Department";
+const images = [
+  { image: G8, category: "BU day" },
+  { image: G1, category: "Tours" },
+  { image: G2, category: "Tours" },
+  { image: G3, category: "Tours" },
+  { image: G4, category: "Tours" },
+  { image: G5, category: "Tours" },
+  { image: G7, category: "Tours" },
+  { image: G9, category: "Tours" },
+  { image: G10, category: "Partys" },
+  { image: G11, category: "Others" },
+  { image: G12, category: "Contest" },
+];
+
 const Gellary = () => {
-  const images = [
-    {
-      id: 1,
-      image: G8,
-    },
-    {
-      id: 1,
-      image: G1,
-    },
-    {
-      id: 2,
-      image: G2,
-    },
-    {
-      id: 1,
-      image: G3,
-    },
-    {
-      id: 4,
-      image: G4,
-    },
-    {
-      id: 4,
-      image: G5,
-    },
-    {
-      id: 4,
-      image: G7,
-    },
-    {
-      id: 4,
-      image: G9,
-    },
-    {
-      id: 4,
-      image: G10,
-    },
-    {
-      id: 4,
-      image: G11,
-    },
-    {
-      id: 4,
-      image: G12,
-    },
-  ];
+  const { items } = useList("gallery");
+  const [category, setCategory] = useState("");
+  const photos = [
+    ...(items || []).map((item) => ({
+      image: imageUrl(item.photoURL),
+      category: item.category,
+      text: item.description,
+    })),
+    ...images.map((item) => ({ ...item, text })),
+  ].filter((item) => !category || item.category === category);
   return (
     <div className="pb-12">
-      <GFilterSilder />
-      {/* <div className="flex justify-between">
-        <kbd className="kbd kbd-sm bg-white rounded text-[#00bf63]">Tours</kbd>
-        <kbd className="kbd kbd-sm bg-white rounded text-[#00bf63]">Party</kbd>
-        <kbd className="kbd kbd-sm bg-white rounded text-[#00bf63]">
-          seminar
-        </kbd>
-        <kbd className="kbd kbd-sm bg-white rounded text-[#00bf63]">
-          Contest
-        </kbd>
-        <kbd className="kbd kbd-sm bg-white rounded text-[#00bf63]">BU day</kbd>
-      </div> */}
-      <p className="text-black font-semibold text-xl  mb-2">
-        {/* Department Tours: */}
-      </p>
+      <GFilterSilder selected={category} onSelect={setCategory} />
       <div className="">
-        {images.map((img, i) => (
-          <div className="mb-5" key={img.id}>
+        {photos.map((photo) => (
+          <div className="mb-5" key={photo.image}>
             <div className="card w-auto bg-base-100 shadow rounded">
               <figure>
-                <img src={img.image} className="  rounded" alt={img.image} />
+                <img
+                  src={photo.image}
+                  className="  rounded"
+                  alt={photo.category}
+                  loading="lazy"
+                />
               </figure>
               <div className="card-body p-3">
-                <p>
-                  Probably last Picnic of University life.❤️ Computer Science
-                  and Engineering Department{" "}
-                </p>
+                <p>{photo.text}</p>
               </div>
             </div>
           </div>
         ))}
+        {!photos.length && (
+          <p className="text-center text-gray-400 py-10">No photos yet</p>
+        )}
       </div>
-      {/* <video
-        controls
-        src="https://www.facebook.com/100095355135104/videos/387431827195725"
-      ></video> */}
     </div>
   );
 };

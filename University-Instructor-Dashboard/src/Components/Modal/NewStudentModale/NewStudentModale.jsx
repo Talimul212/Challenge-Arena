@@ -1,7 +1,60 @@
 /* eslint-disable react/prop-types */
+import { vercel } from "../../../helpers/api";
 import { MdPlayLesson } from "react-icons/md";
 import { FaClipboardCheck } from "react-icons/fa";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getCourses } from "../../../features/Courses/serviceApi";
+import { sameName } from "../../../helpers/sameName";
+import { useData } from "../../../hooks/useData";
+// Running and completed courses with the results of the student.
+const Results = ({ student, running }) => {
+  const { data, error } = useData(`/completeCourse/student/${student}`);
+  const passed = data?.filter((item) => item.cgpa !== "F");
+  return (
+    <>
+      <div className="mt-5 flex  justify-between">
+        <p className=" pb-1 text-lg font-semibold flex items-center gap-2 ">
+          <MdPlayLesson /> Running Courses: {running}
+        </p>
+        <p className="mt-3 pb-1 text-lg font-semibold flex items-center gap-2">
+          <FaClipboardCheck /> Completed Courses: {passed?.length ?? "-"}
+        </p>
+      </div>
+      {error && <p className="text-[#d33]">{error}</p>}
+      {data?.map((item) => (
+        <div
+          key={item._id}
+          className="flex justify-between gap-3 border-t-[1px] py-1"
+        >
+          <p>
+            {item.courseCode} - {item.courseName}
+          </p>
+          <p className="shrink-0">
+            <span className="text-[#00bf63]">Semester: </span>
+            {item.semesterCompleted}
+            <span className="text-[#00bf63] ms-4">Total: </span>
+            {item.totalMark}
+            <span className="text-[#00bf63] ms-4">Grade: </span>
+            {item.cgpa} ({item.cgpaPoint})
+          </p>
+        </div>
+      ))}
+    </>
+  );
+};
+
 const NewStudentModale = ({ student }) => {
+  const { data: courses } = useSelector((state) => state?.coursesList);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    getCourses(dispatch);
+  }, [dispatch]);
+  const running = courses?.filter(
+    (course) =>
+      course.department === student?.department &&
+      course.batch?.some((batch) => sameName(batch, student?.batch))
+  );
   return (
     <div>
       <dialog id="my_modal_3" className="modal overflow-y-auto">
@@ -29,7 +82,7 @@ const NewStudentModale = ({ student }) => {
               <div className=" ">
                 <div className="w-32 rounded border-dashed border-2 border-success  ring-offset-2 ">
                   <img
-                    src={`http://localhost:8000/images/${student?.photoURL?.filename}`}
+                    src={`${vercel}/images/${student?.photoURL?.filename}`}
                     alt="Captured Image"
                     className="h-[140px] w-[20vw]  rounded"
                   />
@@ -79,14 +132,13 @@ const NewStudentModale = ({ student }) => {
               {student?.cgpa}
             </h3>
           </div>
-          <div className="mt-5 flex  justify-between">
-            <p className=" pb-1 text-lg font-semibold flex items-center gap-2 ">
-              <MdPlayLesson /> Running Courses: 5
-            </p>
-            <p className="mt-3 pb-1 text-lg font-semibold flex items-center gap-2">
-              <FaClipboardCheck /> Completed Courses: 10
-            </p>
-          </div>
+          {student && (
+            <Results
+              key={student._id}
+              student={student._id}
+              running={running?.length || 0}
+            />
+          )}
         </div>
       </dialog>
     </div>

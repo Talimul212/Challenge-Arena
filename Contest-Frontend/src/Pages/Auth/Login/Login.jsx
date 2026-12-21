@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable react/no-unknown-property */
 /* eslint-disable react/no-unescaped-entities */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import styled from "styled-components";
 import {
   InputColor,
@@ -12,6 +12,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/logo/BU.png";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 import { login } from "../../../features/auth/service";
 
 const Login = () => {
@@ -23,6 +24,7 @@ const Login = () => {
     password: "",
   });
   const [isChecked, setIsChecked] = useState(false);
+  const isSending = useRef(false); // blocks a second tap while saving
 
   const handleCheckboxChange = () => {
     setIsChecked(!isChecked);
@@ -37,11 +39,10 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    // console.log("Form Data:", formData);
-    // login(dispatch, formData);
+    if (isSending.current) return;
+    isSending.current = true;
     await login(dispatch, formData, () => navigate("/"));
-
-    //
+    isSending.current = false;
   };
 
   return (
@@ -53,6 +54,8 @@ const Login = () => {
           <Input
             type="number"
             name="studentId"
+            min="1"
+            required
             placeholder="Student ID:"
             onChange={handleInputChange}
           />
@@ -61,6 +64,7 @@ const Login = () => {
           <Input
             type="password"
             name="password"
+            required
             placeholder="Password:"
             onChange={handleInputChange}
           />
@@ -85,7 +89,15 @@ const Login = () => {
           Login
         </Button>
         <i>
-          <Terms1>Forgot password?</Terms1>
+          <Terms1
+            onClick={() =>
+              toast.info(
+                "Please ask your department office. They can set a new password for you."
+              )
+            }
+          >
+            Forgot password?
+          </Terms1>
         </i>
       </LoginForm>
       <RegisterLink>

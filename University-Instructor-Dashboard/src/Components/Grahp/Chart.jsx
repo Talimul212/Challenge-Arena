@@ -31,17 +31,16 @@ const Chart = () => {
 
   // Extract the semester and year from the batch string and count the number of students in each
 
-  if (isLoading) {
+  if (isLoading || !totalUser) {
     return (
       <div className="">
         <div className="skeleton rounded h-[264px] w-full"></div>
       </div>
     );
   }
-  console.log(totalUser);
   const semesterCounts = totalUser?.reduce((acc, student) => {
     const batch = student?.batch;
-    const semester = batch?.match(/\(([^)]+)\)/)[1]; // Extract content within parentheses
+    const semester = batch?.match(/\(([^)]+)\)/)?.[1] || "Other"; // Extract content within parentheses
     acc[semester] = (acc[semester] || 0) + 1;
     return acc;
   }, {});

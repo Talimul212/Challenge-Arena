@@ -1,62 +1,24 @@
-// Import Swiper React components
-import { Swiper, SwiperSlide } from "swiper/react";
+/* eslint-disable react/prop-types */
+import CategorySlider from "./CategorySlider";
 
-// Import Swiper styles
-import "swiper/css";
-import "swiper/css/pagination";
+const GALLERY_CATEGORIES = [
+  "Tours",
+  "Partys",
+  "Contest",
+  "BU day",
+  "Seminer",
+  "Exhibition",
+  "Others",
+];
 
-import "./FilterSlider.css";
-
-// import required modules
-// import { Autoplay } from "swiper/modules";
-
-const GFilterSilder = () => {
+const GFilterSilder = ({ selected, onSelect }) => {
   return (
     <div className="mt-1 mb-4">
-      <>
-        <Swiper
-          slidesPerView={4}
-          spaceBetween={10}
-          modules={[]}
-          className="mySwiper"
-        >
-          <SwiperSlide>
-            <kbd className="  hover:bg-[#00bf63] hover:text-white w-full kbd kbd-sm bg-white rounded text-[#00bf63]">
-              Tours
-            </kbd>
-          </SwiperSlide>
-          <SwiperSlide>
-            <kbd className=" hover:bg-[#00bf63] hover:text-white w-full kbd kbd-sm bg-white rounded text-[#00bf63]">
-              Partys
-            </kbd>
-          </SwiperSlide>
-          <SwiperSlide>
-            <kbd className=" hover:bg-[#00bf63] hover:text-white w-full kbd kbd-sm bg-white rounded text-[#00bf63]">
-              Contest
-            </kbd>
-          </SwiperSlide>
-          <SwiperSlide>
-            <kbd className=" hover:bg-[#00bf63] hover:text-white w-full kbd kbd-sm bg-white rounded text-[#00bf63]">
-              BU day
-            </kbd>
-          </SwiperSlide>
-          <SwiperSlide>
-            <kbd className=" hover:bg-[#00bf63] hover:text-white w-full kbd kbd-sm bg-white rounded s text-[#00bf63]">
-              Seminer
-            </kbd>
-          </SwiperSlide>
-          <SwiperSlide>
-            <kbd className=" hover:bg-[#00bf63] hover:text-white w-full kbd kbd-sm bg-white rounded text-[#00bf63]">
-              Exhibition
-            </kbd>
-          </SwiperSlide>
-          <SwiperSlide>
-            <kbd className=" hover:bg-[#00bf63] hover:text-white w-full kbd kbd-sm bg-white rounded text-[#00bf63]">
-              Others
-            </kbd>
-          </SwiperSlide>
-        </Swiper>
-      </>
+      <CategorySlider
+        categories={GALLERY_CATEGORIES}
+        selected={selected}
+        onSelect={onSelect}
+      />
     </div>
   );
 };

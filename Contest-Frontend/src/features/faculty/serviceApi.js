@@ -1,4 +1,6 @@
+import { toast } from "react-toastify";
 import { publicRequest } from "../../requestMethod";
+import { getErrorMessage } from "../../helpers/errorMessage";
 import {
   getFacultyStart,
   getFacultySuccess,
@@ -14,7 +16,7 @@ import {
 //     });
 //     dispatch(updataFacultySuccess(res.data.data));
 //   } catch (err) {
-//     const errorMessage = err.response?.data?.error || "An error occurred.";
+//     const errorMessage = getErrorMessage(err);
 //     dispatch(updataFacultyFailure(errorMessage));
 //   }
 // };
@@ -25,7 +27,8 @@ export const getFaculty = async (dispatch) => {
     const res = await publicRequest.get(`/faculty`);
     dispatch(getFacultySuccess(res.data.data));
   } catch (err) {
-    const errorMessage = err.response?.data?.error || "An error occurred.";
+    const errorMessage = getErrorMessage(err);
     dispatch(getFacultyFailure(errorMessage));
+    toast.error(errorMessage, { toastId: "load-error" });
   }
 };

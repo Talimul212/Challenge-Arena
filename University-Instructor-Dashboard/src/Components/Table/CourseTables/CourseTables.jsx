@@ -1,26 +1,91 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-vars */
 import { DataGrid } from "@mui/x-data-grid";
-import { Link } from "react-router-dom";
-import { FcAddDatabase } from "react-icons/fc";
-import { FaEye } from "react-icons/fa";
-import { BsTrash } from "react-icons/bs";
 import { LiaSortAmountUpSolid } from "react-icons/lia";
 import { CgDetailsMore } from "react-icons/cg";
 import CoursesModal from "../../Modal/CoursesModal/CoursesModal";
-import { useState } from "react";
+import EditModal from "../../Modal/EditModal/EditModal";
+import MarksModal from "../../Modal/MarksModal/MarksModal";
+import RowActions from "../../Common/RowActions";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getCourses } from "../../../features/Courses/serviceApi";
+import { getTeacherslist } from "../../../features/Teachers/serviceApi";
+import { sameName } from "../../../helpers/sameName";
+import { remove, send } from "../../../helpers/send";
+import { useSession } from "../../../hooks/useSession";
+
+const HOURS = { name: "hours", label: "Hours", type: "number", min: 1, max: 500 };
+const BOOKS = { name: "relatedBooks", label: "Related Books", type: "books" };
+
+// A teacher can change only the hours and the books.
+const courseFields = (role, faculties, teachers) =>
+  role === "teacher"
+    ? [HOURS, BOOKS]
+    : [
+        { name: "courseName", label: "Course Name" },
+        { name: "courseCode", label: "Course Code" },
+        {
+          name: "credits",
+          label: "Credits",
+          type: "number",
+          min: 0.5,
+          max: 20,
+        },
+        HOURS,
+        {
+          name: "type",
+          label: "Course Type",
+          type: "select",
+          options: ["Theory", "Lab"],
+        },
+        {
+          name: "department",
+          label: "Department",
+          type: "select",
+          options: faculties?.map((item) => item.facultyName),
+          resets: ["batch", "teacherName"],
+        },
+        {
+          name: "teacherName",
+          label: "Course Teacher",
+          type: "select",
+          options: ({ department }) =>
+            teachers
+              ?.filter((item) => item.department === department)
+              .map((item) => item.name),
+        },
+        {
+          name: "batch",
+          label: "Batch",
+          type: "checks",
+          options: ({ department }) =>
+            faculties?.find((item) => item.facultyName === department)
+              ?.batchlist,
+        },
+        BOOKS,
+      ];
 const CourseTables = ({ data, type, name }) => {
   const [modalData, setModalData] = useState();
   const [cousrseD, setCourseD] = useState();
+  const [editing, setEditing] = useState(null);
+  const [marking, setMarking] = useState(null); // the course with open marks
+  const { role } = useSession();
+  const { totalFaculty: faculties } = useSelector(
+    (state) => state?.facultyList
+  );
+  const { data: teachers } = useSelector((state) => state?.teachersList);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (role === "admin") getTeacherslist(dispatch);
+  }, [dispatch, role]);
   const toggleModal = (data) => {
     document.getElementById("my_modal_3").showModal();
     setModalData(data);
   };
   const coureModal = (n) => {
-    console.log(n);
     document.getElementById("my_modal_4").showModal();
     const count = data?.find((it) => it?._id === n);
-    console.log(count);
     setCourseD(count);
   };
   const columns = [
@@ -36,12 +101,12 @@ const CourseTables = ({ data, type, name }) => {
       width: 70,
     },
     { field: "courseName", headerName: "Course Name", width: 170 },
-    { field: "credits", headerName: "Credits", width: 100 },
+    { field: "credits", headerName: "Credits", width: 80 },
     { field: "courseCode", headerName: "Course Code", width: 130 },
     {
       field: "hours",
       headerName: "Hours",
-      width: 100,
+      width: 80,
     },
     {
       field: "batch",
@@ -80,29 +145,33 @@ const CourseTables = ({ data, type, name }) => {
           </div>
         );
       },
-      width: 170,
+      width: 150,
     },
   ];
-  const handleDelete = () => {
-    // Swal.fire({
-    //   title: "Are you sure?",
-    //   text: "You want to delete  review",
-    //   icon: "warning",
-    //   showCancelButton: true,
-    //   confirmButtonColor: "#3085d6",
-    //   cancelButtonColor: "#d33",
-    //   confirmButtonText: "Delete",
-    // }).then(async (result) => {
-    //   if (result.isConfirmed) {
-    //     try {
-    //       await makeRequest.delete(`/review/${id}`);
-    //       setData(data.filter((item) => item._id !== id));
-    //       Swal.fire("Updated", "Deleted Successfully", "success");
-    //     } catch (err) {
-    //       Swal.fire("Failed", "Fail to delete", "error");
-    //     }
-    //   }
-    // });
+  const openEdit = (course) => {
+    const batchlist = faculties?.find(
+      (item) => item.facultyName === course.department
+    )?.batchlist;
+    setEditing({
+      ...course,
+      // Old courses write the batch a little differently.
+      batch: course.batch?.map(
+        (name) => batchlist?.find((item) => sameName(item, name)) || name
+      ),
+      relatedBooks: course.relatedBooks?.map(({ title, author }) => ({
+        title,
+        author,
+      })),
+    });
+  };
+  const handleSave = async (values) => {
+    const isSaved = await send("put", `/courses/${editing._id}`, values);
+    if (isSaved) getCourses(dispatch);
+    return isSaved;
+  };
+  const handleDelete = async ({ _id, courseName, courseCode }) => {
+    const name = `${courseName} (${courseCode})`;
+    if (await remove(name, `/courses/${_id}`)) getCourses(dispatch);
   };
 
   const individual = data?.filter((item) => item.department === type);
@@ -110,24 +179,19 @@ const CourseTables = ({ data, type, name }) => {
     {
       field: "action",
       headerName: "Action",
-      width: 130,
+      width: 190,
       renderCell: (params) => {
         return (
-          <div className=" flex justify-start mt-4 items-center gap-3">
-            <div
-              title="View"
-              className=" bg-[#00bf63] text-white border  px-3 rounded shadow hover:bg-transparent hover:border-[#38b6ff] hover:text-[#38b6ff] cursor-pointer duration-700"
-              onClick={() => coureModal(params.row._id)}
-            >
-              <FaEye size={17} />
-            </div>
-            <div
-              className="bg-[#38b6ff] text-white border px-3 rounded shadow hover:bg-transparent hover:border-[#d33] hover:text-[#d33] cursor-pointer duration-700"
-              // onClick={() => handleDelete(params.row._id)}
-            >
-              <BsTrash size={17} />
-            </div>
-          </div>
+          <RowActions
+            onView={() => coureModal(params.row._id)}
+            onMarks={() => setMarking(params.row)}
+            onEdit={
+              role === "staff" ? undefined : () => openEdit(params.row)
+            }
+            onDelete={
+              role === "admin" ? () => handleDelete(params.row) : undefined
+            }
+          />
         );
       },
     },
@@ -157,7 +221,7 @@ const CourseTables = ({ data, type, name }) => {
                 rowSelection={false}
               />
             ) : (
-              <p>hgkja</p>
+              <p></p>
             )}
           </div>
         </div>
@@ -167,6 +231,18 @@ const CourseTables = ({ data, type, name }) => {
 
       <CoursesModal type={"courseBook"} modalData={modalData} />
       <CoursesModal type={"courseDetails"} modalData={cousrseD} />
+      {marking && (
+        <MarksModal course={marking} onClose={() => setMarking(null)} />
+      )}
+      {editing && (
+        <EditModal
+          title="Edit course"
+          fields={courseFields(role, faculties, teachers)}
+          values={editing}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   );
 };

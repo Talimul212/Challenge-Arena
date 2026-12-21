@@ -1,10 +1,16 @@
+/* eslint-disable react/prop-types */
+/* eslint-disable react-refresh/only-export-components */
 /* eslint-disable react/no-unescaped-entities */
 import styled from "styled-components";
 import { InputColor, primaryColor } from "../Color/Color";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDispatch } from "react-redux";
+import { addItem } from "../../features/campus/serviceApi";
 
-const TuitonForm = () => {
-  const [formData, setFormData] = useState({});
+const TuitonForm = ({ onDone }) => {
+  const [formData, setFormData] = useState({ kind: "tutor" });
+  const isSending = useRef(false);
+  const dispatch = useDispatch();
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -14,8 +20,11 @@ const TuitonForm = () => {
   };
   const handleTuitons = async (e) => {
     e.preventDefault();
-    console.log("Form Data:", formData);
-    //
+    if (isSending.current) return;
+    isSending.current = true;
+    const item = await addItem(dispatch, "tuitions", formData);
+    isSending.current = false;
+    if (item) onDone();
   };
   return (
     <div>
@@ -25,7 +34,9 @@ const TuitonForm = () => {
         <FormField>
           <Input
             type="text"
-            name="desription"
+            name="description"
+            maxLength={500}
+            required
             placeholder="Desription (course/subject)"
             onChange={handleInputChange}
           />
@@ -34,6 +45,8 @@ const TuitonForm = () => {
           <Input
             type="text"
             name="location"
+            maxLength={120}
+            required
             placeholder="Location (area,city)"
             onChange={handleInputChange}
           />
@@ -43,9 +56,9 @@ const TuitonForm = () => {
             <label className="label cursor-pointer gap-3 justify-start">
               <input
                 type="radio"
-                name="radio-10"
+                name="kind"
                 value="tutor"
-                checked
+                checked={formData.kind === "tutor"}
                 onChange={handleInputChange}
                 className="radio checked:checked:bg-[#00bf63]"
               />
@@ -56,9 +69,9 @@ const TuitonForm = () => {
             <label className="label cursor-pointer gap-3 justify-start">
               <input
                 type="radio"
-                name="radio-10"
+                name="kind"
                 value="tutorNeed"
-                checked
+                checked={formData.kind === "tutorNeed"}
                 onChange={handleInputChange}
                 className="radio checked:bg-[#00bf63]"
               />
@@ -73,7 +86,7 @@ const TuitonForm = () => {
 };
 
 export default TuitonForm;
-const TuitionForm = styled.form`
+export const TuitionForm = styled.form`
   margin-top: 6px;
   width: 100%;
   display: flex;
@@ -81,14 +94,14 @@ const TuitionForm = styled.form`
   align-items: center;
 `;
 
-const FormField = styled.div`
+export const FormField = styled.div`
   display: flex;
   flex-direction: column;
   margin: 5px 0;
   width: 100%;
 `;
 
-const Input = styled.input`
+export const Input = styled.input`
   padding: 15px;
   outline: 0;
   width: 89vw;
@@ -97,7 +110,7 @@ const Input = styled.input`
   background: ${InputColor};
 `;
 
-const Button = styled.button`
+export const Button = styled.button`
   background-color: ${(props) => (props.disabled ? "gray" : primaryColor)};
   color: white;
   padding: 15px;

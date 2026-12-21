@@ -77,7 +77,7 @@ const CGPACalculator = () => {
     semester.subjects.forEach(({ credit, grade }) => {
       const creditValue = parseFloat(credit);
       const gradeValue = gradePoints[grade];
-      if (!isNaN(creditValue) && !isNaN(gradeValue)) {
+      if (creditValue > 0 && !isNaN(gradeValue)) {
         totalCredits += creditValue;
         totalPoints += creditValue * gradeValue;
       }
@@ -92,7 +92,7 @@ const CGPACalculator = () => {
       semester.subjects.forEach(({ credit, grade }) => {
         const creditValue = parseFloat(credit);
         const gradeValue = gradePoints[grade];
-        if (!isNaN(creditValue) && !isNaN(gradeValue)) {
+        if (creditValue > 0 && !isNaN(gradeValue)) {
           totalCredits += creditValue;
           totalPoints += creditValue * gradeValue;
         }
@@ -163,6 +163,8 @@ const CGPACalculator = () => {
                 <input
                   type="number"
                   name="credit"
+                  min="0"
+                  step="0.5"
                   value={subject.credit}
                   onChange={(event) =>
                     handleInputChange(semIndex, subIndex, event)

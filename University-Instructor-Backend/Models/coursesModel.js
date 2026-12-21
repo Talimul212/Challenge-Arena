@@ -5,6 +5,7 @@ const coursesSchema = mongoose.Schema(
     courseName: {
       type: String,
       required: [true, " Course Name is required"],
+      trim: true,
     },
     teacherName: {
       type: String,
@@ -13,18 +14,23 @@ const coursesSchema = mongoose.Schema(
     credits: {
       type: Number,
       required: [true, " Credits is required"],
+      min: [0.5, "Credits must be 0.5 or more"],
+      max: [20, "Credits cannot be more than 20"],
     },
     hours: {
       type: Number,
       required: [true, "Hours is required"],
+      min: [1, "Hours must be 1 or more"],
+      max: [500, "Hours cannot be more than 500"],
     },
     courseCode: {
       type: String,
-      required: [true, "Course Code ID is required"],
+      trim: true,
+      required: [true, "Course Code is required"],
     },
     department: {
       type: String,
-      required: [true, "Course Code ID is required"],
+      required: [true, "Department is required"],
     },
     batch: [
       {
@@ -35,6 +41,7 @@ const coursesSchema = mongoose.Schema(
     type: {
       type: String,
       required: [true, "Type is required"],
+      enum: { values: ["Theory", "Lab"], message: "Type must be Theory or Lab" },
     },
     relatedBooks: [
       {

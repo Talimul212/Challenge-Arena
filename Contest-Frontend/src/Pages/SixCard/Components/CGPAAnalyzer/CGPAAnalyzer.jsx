@@ -98,7 +98,7 @@ const CGPAAnalyzer = () => {
     semester.subjects.forEach(({ credit, grade }) => {
       const creditValue = parseFloat(credit);
       const gradeValue = gradePoints[grade];
-      if (!isNaN(creditValue) && !isNaN(gradeValue)) {
+      if (creditValue > 0 && !isNaN(gradeValue)) {
         totalCredits += creditValue;
         totalPoints += creditValue * gradeValue;
       }
@@ -113,7 +113,7 @@ const CGPAAnalyzer = () => {
       semester.subjects.forEach(({ credit, grade }) => {
         const creditValue = parseFloat(credit);
         const gradeValue = gradePoints[grade];
-        if (!isNaN(creditValue) && !isNaN(gradeValue)) {
+        if (creditValue > 0 && !isNaN(gradeValue)) {
           totalCredits += creditValue;
           totalPoints += creditValue * gradeValue;
         }
@@ -131,7 +131,7 @@ const CGPAAnalyzer = () => {
           4.0,
           calculateOverallCGPA(),
           targetCGPA,
-          (calculateOverallCGPA() + targetCGPA) / 2,
+          (Number(calculateOverallCGPA()) + targetCGPA) / 2,
         ],
         backgroundColor: ["#438d45", "#38b6ff", "#00bf63", "#ff9800"],
       },
@@ -178,7 +178,7 @@ const CGPAAnalyzer = () => {
               {semesters
                 .flatMap((semester) =>
                   semester.subjects.map(
-                    (subject) => parseFloat(subject.credit) || 0
+                    (subject) => Math.max(0, parseFloat(subject.credit) || 0)
                   )
                 )
                 .reduce((a, b) => a + b, 0)}
@@ -188,7 +188,14 @@ const CGPAAnalyzer = () => {
         <input
           type="number"
           value={targetCGPA}
-          onChange={(e) => setTargetCGPA(parseFloat(e.target.value))}
+          min="0"
+          max="4"
+          step="0.01"
+          onChange={(e) =>
+            setTargetCGPA(
+              Math.min(4, Math.max(0, parseFloat(e.target.value) || 0))
+            )
+          }
           placeholder="Target CGPA"
           className="w-full p-2 rounded-lg"
         />
@@ -261,6 +268,8 @@ const CGPAAnalyzer = () => {
                 <input
                   type="number"
                   name="credit"
+                  min="0"
+                  step="0.5"
                   value={subject.credit}
                   onChange={(event) =>
                     handleInputChange(semIndex, subIndex, event)

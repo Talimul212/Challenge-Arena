@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 
 const examRoutineSchema = mongoose.Schema(
   {
+    // Routines from before the departments have none.
+    department: {
+      type: String,
+    },
+    // "2026-12-20". Old routines have "20/12/2026".
     date: {
       type: String,
       required: [true, " Date is required"],

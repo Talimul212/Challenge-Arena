@@ -5,18 +5,19 @@ import { useEffect } from "react";
 import { getCompleteCourse } from "../../../../features/completeCourse/serviceApi";
 import LoaderHub from "../../../../Components/Loader/LoaderHub";
 const CompleteCourse = () => {
-  const { data, isLoading } = useSelector((state) => state?.completeCourse);
+  const { data } = useSelector((state) => state?.completeCourse);
   const dispatch = useDispatch();
   useEffect(() => {
     getCompleteCourse(dispatch);
   }, [dispatch]);
-  if (isLoading) {
-    <p>waiting....</p>;
-  }
   const completeCourseData = data;
-  const sortedCourses = completeCourseData?.sort(
-    (a, b) => a.semesterCompleted - b.semesterCompleted
-  );
+  const sortedCourses = completeCourseData
+    ? [...completeCourseData].sort(
+        (a, b) => a.semesterCompleted - b.semesterCompleted
+      )
+    : [];
+  // A failed course is in the list, but it is not completed.
+  const completed = sortedCourses.filter((course) => course.cgpa !== "F");
 
   return (
     <>
@@ -24,9 +25,9 @@ const CompleteCourse = () => {
         <LoaderHub type={"completeCourse"} />
       ) : (
         <CourseContain>
-          <Title>You have completed {sortedCourses?.length} courses:</Title>
-          {sortedCourses?.map((course, index) => (
-            <CeCourseCard key={index} index={index} course={course} />
+          <Title>You have completed {completed.length} courses:</Title>
+          {sortedCourses.map((course) => (
+            <CeCourseCard key={course._id} course={course} />
           ))}
         </CourseContain>
       )}
