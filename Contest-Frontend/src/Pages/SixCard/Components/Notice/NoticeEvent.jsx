@@ -57,8 +57,12 @@ const NoticeEvent = () => {
       >
         {items?.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-3">
-            <HeroStat>📢 {notices.length} notices</HeroStat>
-            <HeroStat>🎉 {events.length} events</HeroStat>
+            <HeroStat>
+              📢 {notices.length} notice{notices.length === 1 ? "" : "s"}
+            </HeroStat>
+            <HeroStat>
+              🎉 {events.length} event{events.length === 1 ? "" : "s"}
+            </HeroStat>
           </div>
         )}
       </PageHero>

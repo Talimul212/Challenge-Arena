@@ -55,21 +55,21 @@ const BottomBar = () => {
           {tabs.map(({ to, more, label, Icon }) => {
             if (more) {
               return (
-                <div
+                <button
                   key={label}
-                  className="relative flex flex-col items-center justify-end pb-2"
+                  type="button"
+                  onClick={() => setIsOpen(!isOpen)}
+                  aria-expanded={isOpen}
+                  aria-haspopup="dialog"
+                  aria-label="More"
+                  className="group relative flex flex-col items-center justify-end pb-2"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(!isOpen)}
-                    aria-expanded={isOpen}
-                    aria-haspopup="dialog"
-                    aria-label="More"
-                    className={`absolute -top-6 w-14 h-14 rounded-full flex items-center justify-center text-white ring-[5px] ring-[#F4F7F5] duration-300 active:scale-90 ${
+                  <span
+                    className={`absolute -top-6 w-14 h-14 rounded-full flex items-center justify-center text-white ring-[5px] ring-[#F4F7F5] duration-300 ${
                       isOpen
                         ? "bg-[#13201A] shadow-[0_8px_20px_rgba(19,32,26,0.35)]"
                         : "bg-gradient-to-br from-[#1FB36B] to-[#0F7A47] shadow-[0_8px_20px_rgba(15,122,71,0.45)]"
-                    }`}
+                    } group-active:scale-90`}
                   >
                     <span
                       className={`duration-300 ${isOpen ? "rotate-45" : ""}`}
@@ -83,7 +83,7 @@ const BottomBar = () => {
                         <Icon size={24} />
                       )}
                     </span>
-                  </button>
+                  </span>
                   <span
                     className={`text-[11px] font-semibold ${
                       isOpen ? "text-[#13201A]" : "text-[#5B6B63]"
@@ -92,7 +92,7 @@ const BottomBar = () => {
                   >
                     {label}
                   </span>
-                </div>
+                </button>
               );
             }
             const isActive = pathname === to;
