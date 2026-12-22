@@ -52,12 +52,20 @@ const pages = {
 };
 
 const InfoPage = ({ page }) => (
-  <div className="mt-4 pb-20">
-    {pages[page].map(([title, text]) => (
-      <div key={title} className="bg-white mb-4 shadow rounded-md p-4">
-        <p className="font-semibold text-[#00bf63] mb-1">{title}</p>
-        <p className="text-sm text-justify">{text}</p>
-      </div>
+  <div className="mt-2 ui-card !p-0 overflow-hidden">
+    {pages[page].map(([title, text], index) => (
+      <section
+        key={title}
+        className="p-4 border-b border-[#E3E9E6] last:border-0 flex gap-3"
+      >
+        <span className="w-7 h-7 shrink-0 rounded-full bg-[#E7F8EF] text-[#00703B] text-[13px] font-bold flex items-center justify-center">
+          {index + 1}
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-[16px] font-semibold mb-1">{title}</h2>
+          <p className="text-[15px] leading-[22px] text-[#3D4C44]">{text}</p>
+        </div>
+      </section>
     ))}
   </div>
 );

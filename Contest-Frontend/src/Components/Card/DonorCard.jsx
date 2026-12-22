@@ -1,7 +1,5 @@
 /* eslint-disable react/prop-types */
-import { CiLocationOn } from "react-icons/ci";
-import { IoIosCall } from "react-icons/io";
-import { TiMessages } from "react-icons/ti";
+import { LuMapPin, LuMessageSquare, LuPhone } from "react-icons/lu";
 import Avatar from "../Common/Avatar";
 import { useOpenChat } from "../../hooks/useOpenChat";
 
@@ -9,36 +7,36 @@ const DonorCard = ({ donor, isMine }) => {
   const openChat = useOpenChat();
   const { user, bloodGroup, location, phone } = donor;
   return (
-    <div className="px-4  py-3">
-      <div className="flex gap-4 items-center">
-        <Avatar person={user} className="w-12 rounded-full" />
+    <div className="p-4">
+      <div className="flex gap-3 items-center">
+        <Avatar person={user} className="w-12 h-12 rounded-full" />
         <div className="min-w-0 flex-1">
-          <p className="text-black truncate">{user.name}</p>
-          <p className="flex justify-start items-center gap-1 text-sm text-gray-600">
-            <CiLocationOn /> {location}
+          <p className="text-[15px] font-semibold truncate">{user.name}</p>
+          <p className="flex items-center gap-1.5 text-[13px] ui-muted">
+            <LuMapPin size={14} aria-hidden="true" /> {location}
           </p>
         </div>
-        <span className="indicator-item bg-[#38b6ff]  p-4 rounded-xl indicator-center badge text-white">
+        <span className="w-12 h-12 shrink-0 rounded-2xl bg-[#FDECEC] text-[#B42318] flex items-center justify-center text-[16px] font-bold">
           {bloodGroup}
         </span>
       </div>
-      <div className="flex  justify-start items-center gap-3 mt-2">
+      <div className="flex items-center gap-2 mt-3">
+        <a
+          className="flex-1 h-11 flex items-center justify-center gap-2 rounded-xl bg-[#0F7A47] text-white text-[15px] font-semibold"
+          href={`tel:${phone}`}
+        >
+          <LuPhone size={16} aria-hidden="true" />
+          {phone}
+        </a>
         {!isMine && (
           <button
             aria-label="Message"
-            className="px-4 text-[#38b6ff]"
+            className="w-11 h-11 shrink-0 rounded-xl bg-[#E8F5FF] text-[#0A6AA8] flex items-center justify-center"
             onClick={() => openChat(user._id)}
           >
-            <TiMessages size={22} />
+            <LuMessageSquare size={18} aria-hidden="true" />
           </button>
         )}
-        <a
-          className="w-[60vw] flex  py-1 text-sm justify-center items-center gap-3 bg-[#00bf63] text-white rounded-md "
-          href={`tel:${phone}`}
-        >
-          <IoIosCall size={14} />
-          {phone}
-        </a>
       </div>
     </div>
   );

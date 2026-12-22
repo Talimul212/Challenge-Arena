@@ -22,7 +22,10 @@ add("delete", "/tuitions/:id", studentOrAdmin, campus.removeTuition);
 add("get", "/blood/requests", requireStudent, campus.getBloodRequests);
 add("post", "/blood/requests", requireStudent, campus.addBloodRequest);
 add("delete", "/blood/requests/:id", studentOrAdmin, campus.removeBloodRequest);
+add("put", "/blood/requests/:id/close", studentOrAdmin, campus.closeBloodRequest);
+add("get", "/blood/overview", manager, campus.getBloodOverview);
 add("get", "/blood/donors", requireStudent, campus.getDonors);
+add("delete", "/blood/donors/:id", admin, campus.removeDonor);
 add("get", "/blood/profile", requireStudent, campus.getMyDonor);
 add("put", "/blood/profile", requireStudent, campus.saveMyDonor);
 
@@ -48,9 +51,14 @@ add("delete", "/inbox/:id", admin, campus.removeInbox);
 
 add("get", "/posts", requireAuth, post.getPosts);
 add("post", "/posts", requireStudent, post.addPost);
+add("put", "/posts/:id", requireStudent, post.editPost);
 add("delete", "/posts/:id", studentOrAdmin, post.removePost);
+add("get", "/posts/:id/reactions", requireAuth, post.getReactions);
 add("put", "/posts/:id/like", requireStudent, post.likePost);
 add("put", "/posts/:id/vote", requireStudent, post.votePost);
 add("post", "/posts/:id/comments", requireStudent, post.commentPost);
+add("put", "/posts/:id/comments/:commentId", requireStudent, post.editComment);
+add("delete", "/posts/:id/comments/:commentId", studentOrAdmin, post.removeComment);
+add("put", "/posts/:id/comments/:commentId/react", requireStudent, post.reactComment);
 
 module.exports = router;

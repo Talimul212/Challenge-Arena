@@ -1,99 +1,29 @@
 /* eslint-disable react/prop-types */
-import { CiCircleRemove } from "react-icons/ci";
-import {
-  BottomBarItemCE,
-  DivCE,
-  ModalBodyCE,
-  ModalContainerCE,
-  ModalContentCE,
-} from "../GobalStyle/GobalStyle";
+import Sheet from "../Common/Sheet";
+import { Row } from "./CourseDetailsM";
 
-const CeCourseM = ({ isOpen, handleClose, course }) => {
-  return (
-    <div>
-      <div>
-        {isOpen && (
-          <ModalContainerCE>
-            <ModalContentCE>
-              <ModalBodyCE>
-                <DivCE>
-                  <BottomBarItemCE>
-                    <p className=" mt-3 text-[13px] text-black font-extrabold text-center">
-                      Course Name:{" "}
-                      <span className="block bg-[#38b6ff] text-white px-2 py-1 rounded">
-                        {course.courseName}
-                      </span>
-                    </p>
-
-                    <p className="text-black font-semibold text-[12px] mt-5 ">
-                      Teacher:
-                      <span className=" ms-2 bg-[#38b6ff] text-white px-2 py-1 rounded">
-                        {course.teacherName}
-                      </span>
-                    </p>
-                    <div className="flex justify-between mt-5 ">
-                      <p className="text-[12px] text-black font-semibold">
-                        Course Code:{" "}
-                        <span className=" ms-2  bg-[#38b6ff] text-white px-2 py-1 rounded">
-                          {course.courseCode}
-                        </span>
-                      </p>
-                      <p className="text-[12px] text-black font-semibold">
-                        Credits:{" "}
-                        <span className=" ms-2 bg-[#38b6ff] text-white px-3 py-[2px] rounded">
-                          {course.credits}
-                        </span>
-                      </p>
-                    </div>
-
-                    <div className="flex gap-5 mt-5">
-                      <p className="text-[12px]  text-black font-semibold">
-                        midterm Mark:{" "}
-                        <span className=" ms-2 bg-[#38b6ff] text-white px-3 py-[2px] rounded">
-                          {course.midtermMark}
-                        </span>
-                      </p>
-                      <p className="text-[12px] text-black font-semibold">
-                        Final Exam Mark:{" "}
-                        <span className=" ms-2 bg-[#38b6ff] text-white px-3 py-[2px] rounded">
-                          {course.finalTermMark}
-                        </span>
-                      </p>
-                    </div>
-                    <div className="flex justify-between mt-5">
-                      <p className="text-[12px] text-black font-semibold">
-                        Total Mark (with 20+):
-                        <span className=" ms-2 bg-[#38b6ff] text-white px-3 py-[2px] rounded">
-                          {course.totalMark}
-                        </span>
-                      </p>
-
-                      <p className="text-[12px] text-black font-semibold mb-3">
-                        CGPA:{" "}
-                        <span className=" ms-2 bg-[#38b6ff] text-white px-3 py-[2px] rounded">
-                          {course.cgpa}
-                        </span>
-                        <span className=" ms-2 bg-[#38b6ff] text-white px-3 py-[2px] rounded">
-                          {course.cgpaPoint}
-                        </span>
-                      </p>
-                    </div>
-                  </BottomBarItemCE>
-                </DivCE>
-
-                <p
-                  className=" absolute right-1 top-1 z-10 shadow rounded-full text-[#00bf63] text-2xl font-bold cursor-pointer hover:text-black"
-                  onClick={handleClose}
-                >
-                  <CiCircleRemove />
-                </p>
-              </ModalBodyCE>
-            </ModalContentCE>
-          </ModalContainerCE>
-        )}
-      </div>
+const CeCourseM = ({ isOpen, handleClose, course }) => (
+  <Sheet isOpen={isOpen} handleClose={handleClose} title={course.courseName}>
+    <div className="flex items-center gap-4 rounded-2xl bg-[#0F7A47] text-white p-4 mb-3">
+      <span className="text-[34px] font-bold leading-none">{course.cgpa}</span>
+      <span>
+        <span className="block text-[12px] font-semibold uppercase tracking-wide text-white/85">
+          CGPA
+        </span>
+        <span className="block text-[18px] font-semibold">
+          {course.cgpa} {course.cgpaPoint}
+        </span>
+      </span>
     </div>
-  );
-};
+    <div className="rounded-2xl bg-[#F4F7F5] px-4">
+      <Row label="Teacher">{course.teacherName}</Row>
+      <Row label="Course code">{course.courseCode}</Row>
+      <Row label="Credits">{course.credits}</Row>
+      <Row label="midterm Mark:">{course.midtermMark}</Row>
+      <Row label="Final Exam Mark:">{course.finalTermMark}</Row>
+      <Row label="Total Mark (with 20+):">{course.totalMark}</Row>
+    </div>
+  </Sheet>
+);
 
 export default CeCourseM;

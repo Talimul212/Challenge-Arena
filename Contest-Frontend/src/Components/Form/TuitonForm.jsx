@@ -3,12 +3,14 @@
 /* eslint-disable react/no-unescaped-entities */
 import styled from "styled-components";
 import { InputColor, primaryColor } from "../Color/Color";
+
+// These styles are shared by the post, tuition, blood and poll forms.
 import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { addItem } from "../../features/campus/serviceApi";
 
-const TuitonForm = ({ onDone }) => {
-  const [formData, setFormData] = useState({ kind: "tutor" });
+const TuitonForm = ({ onDone, startKind = "tutor" }) => {
+  const [formData, setFormData] = useState({ kind: startKind });
   const isSending = useRef(false);
   const dispatch = useDispatch();
   const handleInputChange = (e) => {
@@ -28,8 +30,6 @@ const TuitonForm = ({ onDone }) => {
   };
   return (
     <div>
-      <p className="text-lg text-black font-bold ">Create tuiton post</p>
-
       <TuitionForm onSubmit={handleTuitons}>
         <FormField>
           <Input
@@ -37,7 +37,8 @@ const TuitonForm = ({ onDone }) => {
             name="description"
             maxLength={500}
             required
-            placeholder="Desription (course/subject)"
+            aria-label="Description"
+            placeholder="Description (course or subject)"
             onChange={handleInputChange}
           />
         </FormField>
@@ -47,39 +48,38 @@ const TuitonForm = ({ onDone }) => {
             name="location"
             maxLength={120}
             required
-            placeholder="Location (area,city)"
+            aria-label="Location"
+            placeholder="Location (area, city)"
             onChange={handleInputChange}
           />
         </FormField>
-        <div className=" w-full">
-          <div className="justify-start items-start ">
-            <label className="label cursor-pointer gap-3 justify-start">
+        <fieldset className="w-full grid grid-cols-2 gap-2 my-2">
+          <legend className="ui-label mb-2">Who are you?</legend>
+          {[
+            ["tutor", "I'm the tutor"],
+            ["tutorNeed", "I need a tutor"],
+          ].map(([value, text]) => (
+            <label
+              key={value}
+              className={`flex items-center gap-2.5 min-h-[52px] px-3 rounded-[14px] border cursor-pointer text-[15px] ${
+                formData.kind === value
+                  ? "border-[#0F7A47] bg-[#E7F8EF] font-semibold"
+                  : "border-[#D5DED9]"
+              }`}
+            >
               <input
                 type="radio"
                 name="kind"
-                value="tutor"
-                checked={formData.kind === "tutor"}
+                value={value}
+                checked={formData.kind === value}
                 onChange={handleInputChange}
-                className="radio checked:checked:bg-[#00bf63]"
+                className="radio radio-sm radio-primary"
               />
-              <span className="label-text text-[13px]">I'm the tutor</span>
+              {text}
             </label>
-          </div>
-          <div className="form-control">
-            <label className="label cursor-pointer gap-3 justify-start">
-              <input
-                type="radio"
-                name="kind"
-                value="tutorNeed"
-                checked={formData.kind === "tutorNeed"}
-                onChange={handleInputChange}
-                className="radio checked:bg-[#00bf63]"
-              />
-              <span className="label-text text-[13px]">I need tutor</span>
-            </label>
-          </div>
-        </div>
-        <Button type="submit">POST</Button>
+          ))}
+        </fieldset>
+        <Button type="submit">Post</Button>
       </TuitionForm>
     </div>
   );
@@ -87,35 +87,43 @@ const TuitonForm = ({ onDone }) => {
 
 export default TuitonForm;
 export const TuitionForm = styled.form`
-  margin-top: 6px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 4px;
 `;
 
 export const FormField = styled.div`
   display: flex;
   flex-direction: column;
-  margin: 5px 0;
+  margin: 4px 0;
   width: 100%;
 `;
 
 export const Input = styled.input`
-  padding: 15px;
-  outline: 0;
-  width: 89vw;
-  border: none;
-  height: 50px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  font-size: 16px;
+  border: 1px solid #d5ded9;
+  border-radius: 14px;
   background: ${InputColor};
+  color: #13201a;
+  box-sizing: border-box;
+  &::placeholder {
+    color: #6b7a72;
+  }
 `;
 
 export const Button = styled.button`
-  background-color: ${(props) => (props.disabled ? "gray" : primaryColor)};
-  color: white;
-  padding: 15px;
-  border: none;
   width: 100%;
-
+  min-height: 52px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  background-color: ${(props) => (props.disabled ? "#C9D3CE" : primaryColor)};
+  color: ${(props) => (props.disabled ? "#4F5F57" : "white")};
   cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
 `;

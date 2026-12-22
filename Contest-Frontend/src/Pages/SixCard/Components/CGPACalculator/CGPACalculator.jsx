@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { MdDeleteForever } from "react-icons/md";
-import { RxCross2 } from "react-icons/rx";
-import { FaTelegramPlane } from "react-icons/fa";
+import SemesterList from "../../../../Components/Common/SemesterList";
 const gradePoints = {
   "A+": 4.0,
   A: 3.75,
@@ -102,104 +100,32 @@ const CGPACalculator = () => {
   };
 
   return (
-    <div className="mb-20">
-      {semesters.map((semester, semIndex) => (
-        <div
-          key={semIndex}
-          className="mb-8 p-4 border shadow rounded mt-7 me-1"
-        >
-          <div className="flex justify-between items-center mb-4">
-            <input
-              type="text"
-              name="semesterName"
-              value={semester.name}
-              onChange={(event) => handleSemesterNameChange(semIndex, event)}
-              placeholder="Semester Name"
-              className="w-full p-2 border-none rounded"
-            />
-            <button
-              onClick={() => handleRemoveSemester(semIndex)}
-              className="ml-2 p-1  bg-red-500 text-white rounded-full  mt-[-70px] me-[-25px] drop-shadow-lg"
-            >
-              <RxCross2 />
-            </button>
-          </div>
-          {semester.subjects.map((subject, subIndex) => (
-            <div key={subIndex} className="flex space-x-4 mb-4 mt-3">
-              <input
-                type="text"
-                name="subject"
-                value={subject.subject}
-                onChange={(event) =>
-                  handleInputChange(semIndex, subIndex, event)
-                }
-                placeholder="Subject"
-                className="w-[43vw] p-2 border rounded"
-              />
-              <select
-                name="grade"
-                value={subject.grade}
-                onChange={(event) =>
-                  handleInputChange(semIndex, subIndex, event)
-                }
-                className="w-[18vw] p-2 border rounded bg-white"
-              >
-                <option value="" disabled>
-                  Select Grade
-                </option>
-                {Object.keys(gradePoints).map((grade) => (
-                  <option key={grade} value={grade}>
-                    {grade}
-                  </option>
-                ))}
-              </select>
-              <div className="indicator">
-                <button
-                  onClick={() => handleRemoveSubject(semIndex, subIndex)}
-                  className=" text-2xl indicator-item badge drop-shadow-lg text-red-500  border-none bg-transparent "
-                >
-                  <MdDeleteForever />
-                </button>
-                <input
-                  type="number"
-                  name="credit"
-                  min="0"
-                  step="0.5"
-                  value={subject.credit}
-                  onChange={(event) =>
-                    handleInputChange(semIndex, subIndex, event)
-                  }
-                  placeholder="Credit"
-                  className="w-[18vw] p-2 border rounded"
-                />
-              </div>
-            </div>
-          ))}
-          <div className="flex justify-between items-center">
-            <button
-              onClick={() => handleAddSubject(semIndex)}
-              className=" text-xl flex text justify-start border-[1px] px-2 py-1 shadow border-[#00bf63] items-center gap-2  rounded mb-4"
-            >
-              <FaTelegramPlane className="text-[#00bf63] " /> Subject
-            </button>
-            <div className="text-lg font-semibold">
-              Semester GPA: {calculateSemesterCGPA(semester)}
-            </div>
-          </div>
+    <div className="mt-2 flex flex-col gap-3">
+      <div className="sticky top-16 z-10 rounded-[22px] bg-[#0F7A47] text-white p-4 flex items-center justify-between shadow-[0_8px_20px_rgba(15,122,71,0.25)]">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-white/85">
+            Overall CGPA
+          </p>
+          <p className="text-[32px] font-bold leading-tight">
+            {calculateOverallCGPA() || "0.00"}
+          </p>
         </div>
-      ))}
-      <div className="flex justify-between items-center px-1">
-        <button
-          onClick={handleAddSemester}
-          className=" text-xl flex text justify-start border-[1px] p-1 shadow border-[#38b6ff] items-center gap-2  rounded mb-4"
-        >
-          <FaTelegramPlane className="text-[#38b6ff] " /> Semester
-        </button>
-        <div className="text-xl font-bold">
-          Overall <span className="text-[#00bf63]">CGPA</span>:{" "}
-          {calculateOverallCGPA()}
-        </div>
+        <p className="text-[13px] text-white/85 text-right max-w-[150px]">
+          Add your subjects, grades and credits
+        </p>
       </div>
+
+      <SemesterList
+        semesters={semesters}
+        gradePoints={gradePoints}
+        calculateSemesterCGPA={calculateSemesterCGPA}
+        handleSemesterNameChange={handleSemesterNameChange}
+        handleInputChange={handleInputChange}
+        handleAddSubject={handleAddSubject}
+        handleRemoveSubject={handleRemoveSubject}
+        handleAddSemester={handleAddSemester}
+        handleRemoveSemester={handleRemoveSemester}
+      />
     </div>
   );
 };

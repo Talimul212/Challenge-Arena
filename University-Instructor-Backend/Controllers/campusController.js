@@ -60,6 +60,16 @@ module.exports.addTuition = async (req, res) => {
     ...pick(req.body, ["kind", "description", "location"]),
     author: req.user.id,
   });
+  if (item.kind === "tutorNeed") {
+    await notifyAll(
+      null,
+      `${req.user.name} is looking for a tutor${
+        item.location ? ` in ${item.location}` : ""
+      }`,
+      "/buI/tuition",
+      req.user.id
+    );
+  }
   ok(res, withAuthor(item, req.user), "Tuition post added", 201);
 };
 module.exports.removeTuition = removeItem(Tuitions);
@@ -68,7 +78,8 @@ module.exports.removeTuition = removeItem(Tuitions);
 module.exports.getBloodRequests = async (req, res) => {
   // A request stays for one day after the needed time.
   const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  ok(res, await listOf(BloodRequests, { neededAt: { $gte: yesterday } }));
+  const filter = { neededAt: { $gte: yesterday }, isClosed: { $ne: true } };
+  ok(res, await listOf(BloodRequests, filter));
 };
 
 module.exports.addBloodRequest = async (req, res) => {
@@ -101,6 +112,45 @@ module.exports.addBloodRequest = async (req, res) => {
   ok(res, withAuthor(item, req.user), "Blood request added", 201);
 };
 module.exports.removeBloodRequest = removeItem(BloodRequests);
+
+// The student found blood. An admin can also close a request.
+module.exports.closeBloodRequest = async (req, res) => {
+  const filter = { _id: checkId(req.params.id), isClosed: { $ne: true } };
+  if (req.user.role === "student") filter.author = req.user.id;
+  const item = await BloodRequests.findOneAndUpdate(
+    filter,
+    { isClosed: true, closedAt: new Date() },
+    { new: true }
+  ).lean();
+  if (!item) throw httpError(404, "This request was not found");
+  ok(res, { _id: item._id }, "The request is closed. We are glad you found blood");
+};
+
+// For the dashboard: requests of the last 90 days (also closed ones) and
+// every donor (also the ones who can't donate now).
+module.exports.getBloodOverview = async (req, res) => {
+  const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+  const [requests, donors] = await Promise.all([
+    BloodRequests.find({ createdAt: { $gte: since } })
+      .sort({ createdAt: -1 })
+      .limit(500)
+      .populate("author", AUTHOR)
+      .lean(),
+    Donors.find()
+      .sort({ updatedAt: -1 })
+      .limit(1000)
+      .populate("user", AUTHOR)
+      .lean(),
+  ]);
+  ok(res, { requests, donors: donors.filter((donor) => donor.user) });
+};
+
+// The admin takes a wrong donor profile away.
+module.exports.removeDonor = async (req, res) => {
+  const donor = await Donors.findByIdAndDelete(checkId(req.params.id)).lean();
+  if (!donor) throw httpError(404, "This donor was not found");
+  ok(res, { _id: donor._id }, "Deleted");
+};
 
 module.exports.getDonors = async (req, res) => {
   const donors = await Donors.find({ isAvailable: true })
@@ -171,6 +221,11 @@ module.exports.addGallery = async (req, res) => {
   item.photoURL = await usePhoto(req.body.photoURL, req.user.id);
   if (!item.photoURL?.filename) throw httpError(400, "Please add a photo");
   await item.save();
+  await notifyAll(
+    null,
+    `New photo in the gallery${item.description ? `: ${item.description}` : ""}`,
+    "/buI/gellary"
+  );
   ok(res, item, "Photo added to the gallery", 201);
 };
 
@@ -245,6 +300,7 @@ module.exports.getNotifications = async (req, res) => {
       { user: req.user.id },
       { user: null, department: { $in: [null, req.user.department] } },
     ],
+    from: { $ne: req.user.id }, // not about the student's own posts
   })
     .sort({ createdAt: -1 })
     .limit(50)

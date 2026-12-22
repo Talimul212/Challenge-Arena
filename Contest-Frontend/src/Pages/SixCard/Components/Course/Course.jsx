@@ -1,72 +1,67 @@
-import styled from "styled-components";
-import { useDispatch, useSelector } from "react-redux";
-import { FaComputer } from "react-icons/fa6";
-import { MdOutlineMenuBook } from "react-icons/md";
-import CourseCard from "../../../../Components/Card/CourseCard";
 import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { LuBookOpen } from "react-icons/lu";
+import CourseCard from "../../../../Components/Card/CourseCard";
 import { getCourses } from "../../../../features/course/serviceApi";
 import LoaderHub from "../../../../Components/Loader/LoaderHub";
+import EmptyState from "../../../../Components/Common/EmptyState";
+import PageHero, { HeroStat } from "../../../../Components/Common/PageHero";
+import { shortDepartment } from "../../../../helpers/format";
 
 const Course = () => {
-  const { data, isLoading } = useSelector((state) => state?.courseList);
+  const { data } = useSelector((state) => state?.courseList);
   const { currentUser } = useSelector((state) => state?.auth);
   const dispatch = useDispatch();
   useEffect(() => {
     getCourses(dispatch, currentUser?.department, currentUser?.batch);
   }, [dispatch, currentUser?.department, currentUser?.batch]);
-  if (isLoading) {
-    <p>waiting</p>;
-  }
-  const coursesData = data;
 
-  let theoryCount = 0;
-  let labCount = 0;
+  if (!data) return <LoaderHub type={"course"} />;
 
-  coursesData?.forEach((course) => {
-    if (course.type === "Theory") {
-      theoryCount++;
-    } else if (course.type === "Lab") {
-      labCount++;
-    }
-  });
+  const theoryCount = data.filter((course) => course.type === "Theory").length;
+  const labCount = data.filter((course) => course.type === "Lab").length;
+  const credits = data.reduce((sum, course) => sum + (course.credits || 0), 0);
+  const count = data.length;
+
   return (
-    <>
-      {!data ? (
-        <LoaderHub type={"course"} />
-      ) : (
-        <CourseContain>
-          <div>
-            <Title>
-              In this semseter you have {coursesData?.length} course :-
-            </Title>
+    <div className="mt-2 flex flex-col gap-3">
+      <PageHero
+        label="This semester"
+        emoji="📚"
+        title={
+          count
+            ? `${count} course${count === 1 ? "" : "s"} to master`
+            : "Courses are on the way"
+        }
+        text={`${shortDepartment(currentUser?.department || "")} · ${
+          currentUser?.batch || ""
+        }${currentUser?.semseter ? ` · Semester ${currentUser.semseter}` : ""}`}
+      >
+        {count > 0 && (
+          <div className="flex flex-wrap gap-2 mt-3">
+            <HeroStat>📘 Theory {theoryCount}</HeroStat>
+            <HeroStat>🧪 Lab {labCount}</HeroStat>
+            {credits > 0 && <HeroStat>⭐ {credits} credits</HeroStat>}
           </div>
-          <div className="flex items-center gap-2 text-[#00bf63]">
-            <MdOutlineMenuBook /> Theory: {theoryCount}
-          </div>
+        )}
+      </PageHero>
 
-          <div className=" absolute right-3 top-24 flex items-center gap-2 text-[#38b6ff]">
-            <FaComputer /> Lab: {labCount}
-          </div>
-          <div className="mt-5 w-full">
-            {coursesData?.map((course, i) => (
-              <CourseCard key={i} index={i} course={course} />
-            ))}
-          </div>
-        </CourseContain>
+      {count ? (
+        <ul className="flex flex-col gap-2.5" aria-label="Courses">
+          {data.map((course, i) => (
+            <CourseCard key={course._id || i} index={i} course={course} />
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          icon={LuBookOpen}
+          emoji="📚"
+          title="No courses yet"
+          text="Your department will add this semester's courses soon."
+        />
       )}
-    </>
+    </div>
   );
 };
 
 export default Course;
-
-const CourseContain = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 90px;
-`;
-const Title = styled.p`
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 10px;
-`;

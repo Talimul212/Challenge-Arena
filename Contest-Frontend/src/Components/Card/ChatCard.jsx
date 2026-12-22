@@ -1,63 +1,105 @@
 /* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/logo/BU.png";
 import Avatar from "../Common/Avatar";
 import { shortDate, shortTime } from "../../helpers/format";
 
-const isToday = (date) =>
-  new Date(date).toDateString() === new Date().toDateString();
+const dayOf = (date) => new Date(date).toDateString();
+const when = (date) => {
+  if (dayOf(date) === dayOf(Date.now())) return shortTime(date);
+  if (dayOf(date) === dayOf(Date.now() - 864e5)) return "Yesterday";
+  return shortDate(date);
+};
 
-// One chat in the list of messages.
+// One chat in the list of messages. It glows for a moment when a new message
+// comes in.
 const ChatCard = ({ chat, myId }) => {
   const last = chat.lastMessage;
+  const isClass = chat.kind === "class";
   const sender =
     last?.sender === myId
       ? "You: "
-      : chat.kind === "class" && last
-      ? `${last.senderName}: `
-      : "";
-  const circle =
-    "w-12 rounded-full ring ring-[#00bf63] ring-offset-base-100 ring-offset-[1px]";
+      : isClass && last?.senderName
+        ? `${last.senderName.split(" ")[0]}: `
+        : "";
+
+  const [isFresh, setIsFresh] = useState(false);
+  const lastTime = useRef(last?.createdAt);
+  useEffect(() => {
+    if (!last?.createdAt || lastTime.current === last.createdAt) {
+      return undefined;
+    }
+    lastTime.current = last.createdAt;
+    setIsFresh(true);
+    const timer = setTimeout(() => setIsFresh(false), 1600);
+    return () => clearTimeout(timer);
+  }, [last?.createdAt]);
+
   return (
-    <Link to={`/chatBox/${chat._id}`}>
-      <div
-        role="alert"
-        className="p-3 rounded-lg flex justify-between items-center bg-white shadow border-[1px] mb-3"
-      >
-        <div className="gap-4 flex min-w-0">
-          {chat.kind === "class" ? (
-            <div className="avatar">
-              <div className={circle}>
-                <img src={logo} alt="Class" />
-              </div>
-            </div>
-          ) : (
-            <Avatar person={chat} className={circle} />
-          )}
-          <div className="min-w-0">
-            <h3 className="font-bold truncate">
-              {chat.title}
-              {chat.kind === "class" && (
-                <span className="text-xs text-[#38b6ff]"> Class chat</span>
-              )}
-            </h3>
-            <p
-              className={`text-sm truncate ${
-                chat.isUnread ? "font-bold text-black" : "text-gray-500"
-              }`}
-            >
-              {last ? `${sender}${last.text}` : "No messages yet"}
-            </p>
-          </div>
-        </div>
-        {last && (
-          <span className="text-xs text-gray-400 ms-2 whitespace-nowrap">
-            {isToday(last.createdAt)
-              ? shortTime(last.createdAt)
-              : shortDate(last.createdAt)}
+    <Link
+      to={`/chatBox/${chat._id}`}
+      className={`ui-card !p-3 flex items-center gap-3 active:scale-[0.99] duration-150 ${
+        isFresh ? "ui-flash" : ""
+      }`}
+    >
+      <span className="relative shrink-0">
+        {isClass ? (
+          <span className="w-12 h-12 rounded-full bg-[#F4F7F5] flex items-center justify-center overflow-hidden">
+            <img src={logo} alt="" className="w-10 h-10 object-contain" />
+          </span>
+        ) : (
+          <Avatar person={chat} className="w-12 h-12 rounded-full" />
+        )}
+        {isClass && (
+          <span
+            className="absolute -right-1 -bottom-1 w-6 h-6 rounded-full bg-white shadow-[0_1px_4px_rgba(19,32,26,0.18)] flex items-center justify-center text-[12px] leading-none"
+            aria-hidden="true"
+          >
+            👥
           </span>
         )}
-      </div>
+      </span>
+
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span
+            className={`min-w-0 truncate text-[15px] leading-5 ${
+              chat.isUnread ? "font-bold" : "font-semibold"
+            }`}
+          >
+            {chat.title}
+          </span>
+          {isClass && (
+            <span className="shrink-0 text-[11px] font-semibold text-[#0A6AA8] bg-[#E8F5FF] rounded-full px-2 py-0.5">
+              Class
+            </span>
+          )}
+          {last && (
+            <span
+              className={`ms-auto shrink-0 text-[12px] whitespace-nowrap ${
+                chat.isUnread ? "font-semibold text-[#00703B]" : "ui-muted"
+              }`}
+            >
+              {when(last.createdAt)}
+            </span>
+          )}
+        </span>
+        <span className="flex items-center gap-2 mt-1">
+          <span
+            className={`min-w-0 flex-1 truncate text-[14px] ${
+              chat.isUnread ? "font-semibold text-[#13201A]" : "ui-muted"
+            }`}
+          >
+            {last ? `${sender}${last.text}` : "Say hi to your class 👋"}
+          </span>
+          {chat.isUnread && (
+            <span className="shrink-0 rounded-full bg-[#00BF63] text-white text-[11px] font-bold px-2 py-0.5">
+              New
+            </span>
+          )}
+        </span>
+      </span>
     </Link>
   );
 };

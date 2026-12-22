@@ -1,255 +1,116 @@
+/* eslint-disable react/prop-types */
 import Logo from "../../../../assets/logo/BU.png";
-import Leader from "../../../../assets/aboutImg/leader.jpg";
-import saimon from "../../../../assets/aboutImg/saimon1.jpg";
-import ovi from "../../../../assets/aboutImg/Ovi2.jpg";
-import { FaGraduationCap } from "react-icons/fa";
-import { FaUniversity } from "react-icons/fa";
-import { CgMail } from "react-icons/cg";
-const AboutUs = () => {
-  return (
-    <>
-      <div className="flex flex-col justify-center items-center">
-        <img
-          src={Logo}
-          className=" w-24 my-5 border-[1px] rounded border-[#38b6ff] shadow"
-          alt=""
-        />
-        <p className="text-xl font-semibold">
-          <span className="text-[#00bf53]">University</span> - Instructor App
-          For Android
-        </p>
-        <p className="my-2 text-left text-xl font-semibold">
-          <span className="text-[#00bf53]">Last Update</span> - 15 june, 2024
-        </p>
-        <p className="mb-2 text-left text-xl font-semibold">
-          <span className="text-[#00bf53]">Version</span> - 2.0.0
-        </p>
+import Leader from "../../../../assets/aboutImg/talimul.webp";
+import { LuGraduationCap, LuLandmark, LuMail } from "react-icons/lu";
+
+const team = [
+  {
+    role: "Developer",
+    name: "Talimul Islam",
+    photo: Leader,
+    batch: "5th Batch",
+    email: "islamtalimul0@gmail.com",
+  },
+];
+
+const offers = [
+  "Class Routine Management",
+  "Classmate Directory",
+  "Exam Schedules",
+  "Teacher Listings",
+  "Course Management",
+  "Book Marketplace",
+  "CGPA Calculator",
+  "Tutor Requests",
+  "Blood Bank",
+  "Poll Create",
+  "Messaging",
+  "Additional Tools",
+];
+const future = ["Group Video Calls", "Cloud Storage", "Blogging", "AI Mind"];
+
+const Chips = ({ items }) => (
+  <ul className="flex flex-wrap gap-2">
+    {items.map((name) => (
+      <li
+        key={name}
+        className="text-[13px] font-semibold text-[#00703B] bg-[#E7F8EF] rounded-full px-3 py-1.5"
+      >
+        {name}
+      </li>
+    ))}
+  </ul>
+);
+
+const AboutUs = () => (
+  <div className="mt-2 flex flex-col gap-3">
+    <div className="ui-card flex flex-col items-center text-center">
+      <img
+        src={Logo}
+        className="w-20 h-20 rounded-2xl bg-[#F4F7F5] p-2"
+        alt="University Instructor"
+      />
+      <h2 className="text-[20px] font-bold mt-3">University Instructor</h2>
+      <p className="text-[14px] ui-muted">App for Android</p>
+      <div className="flex gap-2 mt-3">
+        <span className="text-[12px] font-semibold bg-[#F4F7F5] rounded-full px-3 py-1">
+          Version 2.0.0
+        </span>
+        <span className="text-[12px] font-semibold bg-[#F4F7F5] rounded-full px-3 py-1">
+          Last update 15 June 2024
+        </span>
       </div>
-      <p className=" text-justify  mt-4 text-sm">
-        Welcome to Unversity-Instructor, the all-in-one platform designed to
+      <p className="text-[15px] leading-[22px] text-[#3D4C44] mt-4 text-left">
+        Welcome to University Instructor, the all-in-one platform designed to
         enhance the educational experience for students and educators alike. Our
         mission is to create a seamless and interactive environment where
         students can easily manage their academic life and connect with their
         peers and teachers.
       </p>
-      <p className=" text-2xl font-semibold text-center   card-bordered shadow rounded text-[#38b6ff]  py-1 mt-5">
-        -: Team Member :-
-      </p>
+    </div>
 
-      <p className=" text-2xl font-semibold text-[#00bf63] mt-6">Team Leader</p>
-      <div className="mb-10">
-        <div className=" shadow p-3 flex justify-between rounded">
-          <div className="avatar text-center">
-            <div className="w-28 rounded ">
-              <img src={Leader} />
-            </div>
-          </div>
-          <div>
-            <p className=" text-xl font-semibold  mb-2">Talimul Islam</p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
+    <h2 className="text-[18px] font-bold mt-2 px-1">Made by</h2>
+    {team.map((person) => (
+      <div key={person.name} className="ui-card flex gap-4 items-center">
+        <img
+          src={person.photo}
+          alt={person.name}
+          className="w-20 h-20 rounded-2xl object-cover shrink-0"
+        />
+        <div className="min-w-0 text-[14px] text-[#3D4C44]">
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#00703B]">
+            {person.role}
+          </p>
+          <p className="text-[17px] font-semibold text-[#13201A] mb-1">
+            {person.name}
+          </p>
+          <p className="flex items-center gap-1.5">
+            <LuGraduationCap size={15} aria-hidden="true" /> BS in CSE (
+            {person.batch})
+          </p>
+          <p className="flex items-center gap-1.5">
+            <LuLandmark size={15} aria-hidden="true" /> Bandarban University
+          </p>
+          <p className="flex items-center gap-1.5 min-w-0">
+            <LuMail size={15} className="shrink-0" aria-hidden="true" />
+            <a
+              href={`mailto:${person.email}`}
+              className="truncate font-medium text-[#00703B]"
             >
-              <FaGraduationCap /> BS in CSE{" "}
-              <span className="text-[#38b6ff]">(5th Batch)</span>
-            </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <FaUniversity />
-              Bandarban University
-            </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <CgMail />
-              <u> islamtalimul@0gmail.com</u>
-            </p>
-          </div>
-        </div>
-        <p className=" text-right text-2xl font-semibold mt-10 text-[#00bf63]">
-          App Designer
-        </p>
-        <div className=" shadow p-3 flex justify-between rounded">
-          <div>
-            <p className=" text-2xl font-semibold mb-2">Saimon Chowdhury </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <FaGraduationCap /> BS in CSE
-              <span className="text-[#38b6ff]">(4th Batch)</span>
-            </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <FaUniversity />
-              Bandarban University
-            </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <CgMail />
-              <u> saimon@1gmail.com</u>
-            </p>
-          </div>
-          <div className="avatar text-center">
-            <div className="w-28 rounded ">
-              <img src={saimon} />
-            </div>
-          </div>
-        </div>
-        <p className=" text-left text-2xl font-semibold mt-10 text-[#00bf63]">
-          Data Analyst
-        </p>
-        <div className=" shadow p-3 flex justify-between rounded">
-          <div className="avatar text-center">
-            <div className="w-28 rounded ">
-              <img src={ovi} />
-            </div>
-          </div>
-          <div>
-            <p className=" text-2xl font-semibold mb-2">Ikhtiyar Ovi </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <FaGraduationCap /> BS in CSE
-              <span className="text-[#38b6ff]">( Special Batch)</span>
-            </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <FaUniversity />
-              Bandarban University
-            </p>
-            <p
-              style={{
-                display: "flex",
-                justifyContent: "start",
-                alignItems: "center",
-                gap: "4px",
-                fontSize: "14px",
-                fontWeight: "500",
-              }}
-            >
-              <CgMail />
-              <u> ikhtiyar@2gmail.com</u>
-            </p>
-          </div>
+              {person.email}
+            </a>
+          </p>
         </div>
       </div>
-      <div className="mb-24">
-        <p className=" text-xl  mb-1">What We Offer</p>
-        <ul className=" flex flex-wrap gap-2">
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            <>Class Routine Management</>
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            <>Classmate Directory</>
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            <>Exam Schedules</>
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            <>Teacher Listings</>
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            <>Course Management</>
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            <>Book Marketplace</>
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            <>CGPA Calculator</>
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Tutor Requests
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Blood Bank
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Poll Create
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Additional Tools
-          </li>
-        </ul>
-        <h3 className=" text-xl mt-5 mb-1">Future Enhancements</h3>
-        <ul className="flex flex-wrap gap-2">
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Messaging
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Group Video Calls
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Cloud Storage
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            Blogging
-          </li>
-          <li className=" border-[1px] p-1 rounded border-[#00bf63] text-[#00bf63] font-semibold">
-            AI Mind
-          </li>
-        </ul>
-      </div>
-    </>
-  );
-};
+    ))}
+
+    <div className="ui-card">
+      <h2 className="text-[16px] font-bold mb-2.5">What we offer</h2>
+      <Chips items={offers} />
+      <h2 className="text-[16px] font-bold mt-5 mb-2.5">Coming later</h2>
+      <Chips items={future} />
+    </div>
+  </div>
+);
 
 export default AboutUs;

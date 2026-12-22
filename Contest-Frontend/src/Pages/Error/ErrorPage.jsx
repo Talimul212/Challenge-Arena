@@ -1,23 +1,22 @@
-// import logo from "../../assets/logo/BU.png";
-import { FaRegFaceSadTear } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-const ErrorPage = () => {
-  return (
-    <div className="flex flex-col justify-center items-center left-[27vw] top-[28vh] absolute">
-      <p>
-        <FaRegFaceSadTear className=" text-[#00bf63]" size={"150px"} />
-        {/* <img src={logo} alt="" /> */}
+import { LuCompass } from "react-icons/lu";
+
+const ErrorPage = () => (
+  <main className="min-h-screen bg-[#F4F7F5] flex items-center justify-center px-6">
+    <div className="ui-card w-full max-w-sm flex flex-col items-center text-center !p-8">
+      <span className="w-16 h-16 rounded-2xl bg-[#E7F8EF] text-[#00703B] flex items-center justify-center">
+        <LuCompass size={32} aria-hidden="true" />
+      </span>
+      <p className="text-[40px] font-bold mt-4 leading-none">404</p>
+      <h1 className="text-[18px] font-semibold mt-2">Page not found</h1>
+      <p className="text-[15px] ui-muted mt-1">
+        This page does not exist or was moved.
       </p>
-      <p className="text-5xl text-[#00bf63] font-semibold my-2">404</p>
-      <p className="text-2xl text-[#00bf63] font-semibold ">Pages Not Found </p>
-      <Link
-        to={"/login"}
-        className="text-2xl text-white bg-[#00bf63] px-2 text-center font-semibold  rounded cursor-pointer mt-3 py-1 hover:bg-[#20f58e] "
-      >
-        Go Back
+      <Link to="/" className="ui-btn w-full mt-6">
+        Go to Home
       </Link>
     </div>
-  );
-};
+  </main>
+);
 
 export default ErrorPage;

@@ -21,14 +21,14 @@ const Messages = lazy(() => import("./Components/Messages/Messages"));
 const Newsfeed = lazy(() => import("./Components/Newsfeed/Newsfeed"));
 const CreatePoll = lazy(() => import("./Components/Poll/CreatePoll"));
 const NoticeEvent = lazy(() => import("./Components/Notice/NoticeEvent"));
-const NotificationList = lazy(() =>
-  import("./Components/Notifications/NotificationList")
+const NotificationList = lazy(
+  () => import("./Components/Notifications/NotificationList"),
 );
 const InfoPage = lazy(() => import("./Components/Info/InfoPage"));
 const ContactUs = lazy(() => import("../Contact/ContactUs"));
 const AboutUs = lazy(() => import("./Components/AboutUs/AboutUs"));
-const CGPAAnalyzer = lazy(() =>
-  import("./Components/CGPAAnalyzer/CGPAAnalyzer")
+const CGPAAnalyzer = lazy(
+  () => import("./Components/CGPAAnalyzer/CGPAAnalyzer"),
 );
 
 const SixCardDetails = () => {
@@ -80,24 +80,24 @@ const SixCardDetails = () => {
           <ContactUs />
         ) : item === "privacyPolicy" || item === "termsConditions" ? (
           <InfoPage page={item} />
+        ) : item === "tuition" ? (
+          <TuitionHome />
+        ) : item === "bloodBank" ? (
+          <BloodBank />
         ) : (
           <></>
         )}
       </SixCardDetailsContainer>
-      {item === "tuition" ? (
-        <TuitionHome />
-      ) : item === "bloodBank" ? (
-        <BloodBank />
-      ) : (
-        <></>
-      )}
     </>
   );
 };
 
 export default SixCardDetails;
+// Every page under /buI: the same width and side space, and room for the bottom bar.
 const SixCardDetailsContainer = styled.div`
-  margin-bottom: 20px;
-  width: 95%;
+  width: 100%;
+  max-width: 576px;
   margin: 0 auto;
+  padding: 0 16px 112px;
+  box-sizing: border-box;
 `;

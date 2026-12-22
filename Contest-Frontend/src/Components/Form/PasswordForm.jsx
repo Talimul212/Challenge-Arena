@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { toast } from "react-toastify";
-import { FieldName, FormField, Input, Title } from "../GobalStyle/AdsFormStyle";
 import { send } from "../../features/campus/serviceApi";
+import PasswordField from "./PasswordField";
 
 const fields = [
   ["current", "Current password", "current-password"],
@@ -27,26 +27,26 @@ const PasswordForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="pb-24">
-      <Title>Change password</Title>
+    <form onSubmit={handleSubmit} className="ui-card flex flex-col gap-3.5">
+      <h2 className="text-base font-bold">Change password</h2>
       {fields.map(([name, label, autoComplete]) => (
-        <FormField key={name}>
-          <FieldName>{label}</FieldName>
-          <Input
-            type="password"
-            name={name}
-            autoComplete={autoComplete}
-            minLength={name === "current" ? undefined : 6}
-            maxLength={72}
-            required
-          />
-        </FormField>
+        <PasswordField
+          key={name}
+          id={`password-${name}`}
+          label={label}
+          name={name}
+          autoComplete={autoComplete}
+          placeholder={name === "next" ? "6 or more characters" : undefined}
+          minLength={name === "current" ? undefined : 6}
+          maxLength={72}
+          required
+        />
       ))}
       <button
         type="submit"
-        className="font-semibold text-white px-5 rounded mt-5 bg-[#00bf63]"
+        className="h-12 rounded-[14px] border border-[#0F7A47] bg-white text-[#00703B] text-[15px] font-semibold"
       >
-        Change
+        Change password
       </button>
     </form>
   );

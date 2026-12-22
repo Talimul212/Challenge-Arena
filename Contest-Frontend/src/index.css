@@ -1,3 +1,194 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* New student app look: clean and modern. Colors also in Components/Color/Color.jsx */
+@layer base {
+  /* ":root" and not "html": daisyUI paints :root white, and :root wins over html. */
+  :root {
+    background-color: #f4f7f5;
+  }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: #f4f7f5;
+    color: #13201a;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid #0f7a47;
+    outline-offset: 2px;
+  }
+  /* A thin, soft scrollbar on computers. Phones show their own thin line. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c9d6cf transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c9d6cf;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8fb5a1;
+  }
+}
+
+@layer components {
+  .ui-card {
+    @apply bg-white rounded-[22px] p-4;
+    box-shadow: 0 1px 2px rgba(19, 32, 26, 0.06);
+  }
+  .ui-btn {
+    @apply flex items-center justify-center gap-2 rounded-2xl bg-[#0F7A47] px-5 text-white font-semibold;
+    min-height: 52px;
+    font-size: 16px;
+    border: 0;
+    cursor: pointer;
+  }
+  .ui-btn:disabled {
+    @apply bg-[#C9D3CE] text-[#4F5F57];
+    cursor: not-allowed;
+  }
+  .ui-btn-soft {
+    @apply flex items-center justify-center gap-2 rounded-2xl bg-[#F4F7F5] px-4 text-[#13201A] font-semibold;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .ui-label {
+    @apply block text-sm font-semibold mb-2 text-[#13201A];
+  }
+  .ui-input {
+    @apply w-full rounded-[14px] border border-[#D5DED9] bg-[#F4F7F5] px-4 text-[#13201A];
+    height: 52px;
+    font-size: 16px;
+  }
+  .ui-input:focus {
+    outline: 2px solid #0f7a47;
+    outline-offset: 0;
+    background: #ffffff;
+  }
+  .ui-link {
+    @apply font-semibold text-[#00703B];
+  }
+  .ui-muted {
+    @apply text-[#5B6B63];
+  }
+}
+
+/* Pop-ups: dark text and a green bar, not grey and a rainbow.
+   ":root:root" wins over the ":root" of the pop-up library's own file. */
+:root:root {
+  --toastify-text-color-light: #13201a;
+  --toastify-color-progress-light: #0f7a47;
+  --toastify-font-family: Inter, system-ui, sans-serif;
+}
+
+/* Menus: a small pop for the ⋮ menu, a slide up for sheets, a fade for the
+   dark backdrop. No movement for people who turned motion off. */
+@keyframes ui-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+@keyframes ui-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes ui-fade {
+  from {
+    opacity: 0;
+  }
+}
+.ui-pop {
+  animation: ui-pop 0.16s ease-out;
+  transform-origin: top right;
+}
+.ui-up {
+  animation: ui-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ui-fade {
+  animation: ui-fade 0.2s ease-out;
+}
+/* The emoji on an empty page moves up and down a little. */
+@keyframes ui-float {
+  50% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+}
+.ui-float {
+  animation: ui-float 3s ease-in-out infinite;
+}
+/* The bell rings once when a new notification comes. */
+@keyframes ui-ring {
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+.ui-ring {
+  animation: ui-ring 0.9s ease-in-out;
+  transform-origin: 50% 10%;
+}
+/* The icon of the open page jumps a little. */
+@keyframes ui-bounce {
+  30% {
+    transform: translateY(-4px) scale(1.18);
+  }
+  60% {
+    transform: translateY(0) scale(0.94);
+  }
+}
+.ui-bounce {
+  animation: ui-bounce 0.45s ease-out;
+}
+/* A chat glows green for a moment when a new message comes in. */
+@keyframes ui-flash {
+  from {
+    background-color: #e7f8ef;
+    box-shadow: 0 0 0 2px #bfe3cf;
+  }
+}
+.ui-flash {
+  animation: ui-flash 1.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-bounce,
+  .ui-flash,
+  .ui-pop,
+  .ui-up,
+  .ui-fade,
+  .ui-float,
+  .ui-ring {
+    animation: none;
+  }
+}
+
+@layer utilities {
+  /* A row that scrolls sideways without a visible scroll bar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -1,23 +1,14 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable react/no-unknown-property */
-/* eslint-disable react/no-unescaped-entities */
 import { useRef, useState } from "react";
-import styled from "styled-components";
-import {
-  InputColor,
-  fontFamily,
-  primaryColor,
-  secondaryColor,
-} from "../../../Components/Color/Color";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/logo/BU.png";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import { login } from "../../../features/auth/service";
+import PasswordField from "../../../Components/Form/PasswordField";
+import AuthLogo from "../AuthLogo";
 
 const Login = () => {
   const dispatch = useDispatch();
-
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     studentId: null,
@@ -26,9 +17,6 @@ const Login = () => {
   const [isChecked, setIsChecked] = useState(false);
   const isSending = useRef(false); // blocks a second tap while saving
 
-  const handleCheckboxChange = () => {
-    setIsChecked(!isChecked);
-  };
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -46,146 +34,95 @@ const Login = () => {
   };
 
   return (
-    <LoginPage>
-      <Image src={logo} alt={logo} />
+    <main className="min-h-screen bg-white px-6 pt-10 pb-8 flex flex-col max-w-md mx-auto">
+      <AuthLogo src={logo} />
+      <h1 className="mt-7 text-[26px] font-bold tracking-tight">
+        Welcome back
+      </h1>
+      <p className="mt-1.5 text-[15px] ui-muted">
+        Log in with your student ID.
+      </p>
 
-      <LoginForm onSubmit={handleLogin}>
-        <FormField>
-          <Input
+      <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-4">
+        <div>
+          <label htmlFor="studentId" className="ui-label">
+            Student ID
+          </label>
+          <input
+            id="studentId"
+            className="ui-input"
             type="number"
+            inputMode="numeric"
             name="studentId"
             min="1"
             required
-            placeholder="Student ID:"
+            placeholder="e.g. 10001"
             onChange={handleInputChange}
           />
-        </FormField>
-        <FormField>
-          <Input
-            type="password"
+        </div>
+        <div>
+          <PasswordField
+            id="password"
+            label="Password"
             name="password"
             required
-            placeholder="Password:"
+            autoComplete="current-password"
+            placeholder="Your password"
             onChange={handleInputChange}
           />
-        </FormField>
-        <TermBox>
-          <Radio
+          <div className="flex justify-end">
+            <button
+              type="button"
+              className="ui-link text-sm py-2"
+              onClick={() =>
+                toast.info(
+                  "Please ask your department office. They can set a new password for you.",
+                )
+              }
+            >
+              Forgot password?
+            </button>
+          </div>
+        </div>
+
+        <label
+          htmlFor="radio"
+          className="flex gap-3 items-start text-sm leading-5 ui-muted"
+        >
+          <input
             type="checkbox"
             id="radio"
             name="radios"
             checked={isChecked}
-            onChange={handleCheckboxChange}
+            onChange={() => setIsChecked(!isChecked)}
+            className="w-5 h-5 shrink-0 accent-[#0F7A47]"
           />
-          <i>
-            <Terms>
-              I accept the Privacy Policy and terms & condidations of university
-              Instructor
-            </Terms>
-          </i>
-        </TermBox>
+          <span>
+            I accept the{" "}
+            <Link to="/buI/privacyPolicy" className="ui-link">
+              Privacy Policy
+            </Link>{" "}
+            and the{" "}
+            <Link to="/buI/termsConditions" className="ui-link">
+              Terms &amp; Conditions
+            </Link>{" "}
+            of University Instructor.
+          </span>
+        </label>
 
-        <Button disabled={!isChecked} type="submit">
-          Login
-        </Button>
-        <i>
-          <Terms1
-            onClick={() =>
-              toast.info(
-                "Please ask your department office. They can set a new password for you."
-              )
-            }
-          >
-            Forgot password?
-          </Terms1>
-        </i>
-      </LoginForm>
-      <RegisterLink>
-        Don't have an account?{" "}
-        <Link to="/register" style={{ color: "gray" }}>
-          Register here
+        <button disabled={!isChecked} type="submit" className="ui-btn">
+          Log in
+        </button>
+      </form>
+
+      <p className="mt-auto pt-8 text-center text-[15px] ui-muted">
+        New here?{" "}
+        <Link to="/register" className="ui-link">
+          Create an account
         </Link>
-        .
-      </RegisterLink>
-    </LoginPage>
+      </p>
+    </main>
   );
 };
 
 export default Login;
-
-const LoginPage = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 20px;
-  font-family: ${fontFamily};
-`;
-
-const LoginForm = styled.form`
-  width: 300px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  padding: 20px 40px 30px 30px;
-`;
-
-const Image = styled.img`
-  width: 200px;
-`;
-const TermBox = styled.div`
-  display: flex;
-  gap: 6px;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  margin: 10px 0;
-`;
-const Terms = styled.p`
-  font-size: 10px;
-  color: gray;
-  font-weight: 400;
-`;
-const Terms1 = styled.p`
-  font-size: 12px;
-  color: gray;
-  font-weight: 400;
-`;
-const Radio = styled.input`
-  font-size: 20px;
-  color: ${secondaryColor};
-`;
-
-const FormField = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin: 10px 0;
-  width: 100%;
-`;
-
-const Input = styled.input`
-  padding: 15px;
-  outline: 0;
-  border: none;
-  border-radius: 10px;
-  background: ${InputColor};
-`;
-
-const Button = styled.button`
-  background-color: ${(props) => (props.disabled ? "gray" : primaryColor)};
-  color: white;
-  padding: 15px;
-  border: none;
-  width: 100%;
-  border-radius: 10px;
-  cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
-`;
-
-const RegisterLink = styled.p`
-  margin-top: 5px;
-  font-size: 14px;
-  color: gray;
-`;
-
-// Styled component for the checked state of the radio button

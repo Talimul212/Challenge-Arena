@@ -1,11 +1,15 @@
 /* eslint-disable react/prop-types */
 import LoaderHub from "../Loader/LoaderHub";
+import EmptyState from "./EmptyState";
 
-// Shows the loader, an "empty" text, or the list itself.
+// Shows the loader, the "nothing here yet" picture, or the list itself.
+// empty: a title, or { icon, emoji, title, text, action } (see EmptyState).
 const ListState = ({ isLoading, items, empty, children }) => {
   if (isLoading) return <LoaderHub type={"classMate"} />;
   if (!items?.length) {
-    return <p className="text-center text-gray-400 py-10">{empty}</p>;
+    return (
+      <EmptyState {...(typeof empty === "string" ? { title: empty } : empty)} />
+    );
   }
   return children;
 };

@@ -25,6 +25,10 @@ const Main = () => {
         <Outlet />
       </Suspense>
 
+      {/* room for the floating bottom bar */}
+      {!excludeRoute.includes(path) && (
+        <div className="h-6" aria-hidden="true" />
+      )}
       {!excludeRoute.includes(path) && (
         <MobileBar>
           <BottomBar />

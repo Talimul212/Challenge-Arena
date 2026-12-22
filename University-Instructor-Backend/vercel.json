@@ -1,11 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
+  "fluid": true,
+  "regions": [
+    "bom1"
+  ],
   "builds": [
     {
       "src": "index.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["middleware/uploader/upload/images/**"]
+        "includeFiles": [
+          "middleware/uploader/upload/images/**"
+        ]
       }
     }
   ],

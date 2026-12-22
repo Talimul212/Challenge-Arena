@@ -62,6 +62,9 @@ const BloodRequests = define("UniversityBloodRequests", "universitybloodrequests
   neededAt: { type: Date, required: [true, "Date and time are required"] },
   note: text("Note", 300, false),
   phone,
+  // The student found blood: the request is no longer shown to students.
+  isClosed: { type: Boolean, default: false },
+  closedAt: Date,
 });
 
 const Donors = define("UniversityDonors", "universitydonors", {
@@ -136,9 +139,33 @@ const Posts = define("UniversityPosts", "universityposts", {
       votes: [{ type: mongoose.Schema.Types.ObjectId }],
     },
   ],
+  // Everyone who reacted, whatever the reaction (old app versions count these).
   likes: [{ type: mongoose.Schema.Types.ObjectId }],
+  editedAt: Date,
+  // The kind of each reaction. A like without an entry here is a "like".
+  reactions: [
+    {
+      _id: false,
+      user: { type: mongoose.Schema.Types.ObjectId },
+      kind: { type: String, enum: ["like", "love", "care", "angry"] },
+    },
+  ],
   comments: [
-    { user: student, text: text("Comment", 500), createdAt: Date },
+    {
+      user: student,
+      text: text("Comment", 500),
+      createdAt: Date,
+      // A reply: the _id of the comment it answers (replies are one level).
+      replyTo: { type: mongoose.Schema.Types.ObjectId, default: null },
+      editedAt: Date,
+      reactions: [
+        {
+          _id: false,
+          user: { type: mongoose.Schema.Types.ObjectId },
+          kind: { type: String, enum: ["like", "love", "care", "angry"] },
+        },
+      ],
+    },
   ],
 });
 
@@ -162,6 +189,8 @@ const Notifications = define(
   {
     user: { type: mongoose.Schema.Types.ObjectId, default: null }, // null = many
     department: { type: String, default: null }, // null = every department
+    // The student who did it (posted, asked for a tutor): they don't get it.
+    from: { type: mongoose.Schema.Types.ObjectId, default: null },
     text: text("Text", 300),
     link: String,
   },

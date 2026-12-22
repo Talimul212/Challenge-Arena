@@ -1,132 +1,77 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react-refresh/only-export-components */
-import styled from "styled-components";
-import { primaryColor, secondaryColor } from "../Color/Color";
 import { Link } from "react-router-dom";
 import { imageUrl } from "../../helpers/imageUrl";
-import { shortDate } from "../../helpers/format";
+import { timeAgo } from "../../helpers/format";
 
 export const adPrice = ({ option, price }) =>
   option === "Sell" ? `৳ ${price}` : option;
 
-const BookCards = ({ department, books }) => {
-  return (
-    <DepartmentContainer>
-      <DepartmentTitle>Department of {department}</DepartmentTitle>
-      <BooksContainer>
-        {books.map((book) => (
-          <BookCard key={book._id}>
-            <Link to={`/booksDetalis/${book._id}`}>
-              <BookImage src={imageUrl(book.photoURL)} alt={book.title} loading="lazy" />
-              <BookAuthor>{book.author?.name || "Former student"}</BookAuthor>
-              <BookDetails>
-                <BookTitle title={`${book.title}`}>
-                  {book.title.length > 15
-                    ? `${book.title.slice(0, 15)}..`
-                    : book.title}
-                </BookTitle>
-
-                <div
-                  style={{
-                    marginBottom: "-8px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <BookPrice>{adPrice(book)}</BookPrice>
-                  <BookDate>{shortDate(book.createdAt)}</BookDate>
-                </div>
-              </BookDetails>
-            </Link>
-          </BookCard>
-        ))}
-      </BooksContainer>
-    </DepartmentContainer>
-  );
+// A tag on the photo for free and swap ads.
+const TAGS = {
+  Donate: ["🎁 Free", "bg-[#E0569A]"],
+  Exchange: ["🔄 Swap", "bg-[#2E8BD8]"],
 };
+const isNew = (ad) => Date.now() - new Date(ad.createdAt) < 2 * 864e5;
+
+// The ads of one department, two in a row.
+const BookCards = ({ department, books }) => (
+  <section className="w-full mt-2" aria-label={`Department of ${department}`}>
+    <h2 className="text-[16px] font-bold mb-2.5 px-1 flex items-center gap-2">
+      🏛️ {department}
+      <span className="text-[12px] font-semibold ui-muted bg-white rounded-full px-2 py-0.5">
+        {books.length} ad{books.length === 1 ? "" : "s"}
+      </span>
+    </h2>
+    <div className="grid grid-cols-2 gap-3">
+      {books.map((book) => {
+        const tag = TAGS[book.option];
+        return (
+          <Link
+            key={book._id}
+            to={`/booksDetalis/${book._id}`}
+            className="bg-white rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(19,32,26,0.06)] min-w-0 active:scale-[0.98] duration-150"
+          >
+            <span className="relative block">
+              <img
+                src={imageUrl(book.photoURL)}
+                alt={book.title}
+                loading="lazy"
+                className="w-full aspect-square object-cover bg-[#E3E9E6]"
+              />
+              {tag && (
+                <span
+                  className={`absolute left-2 top-2 text-[11px] font-bold text-white rounded-full px-2 py-0.5 ${tag[1]}`}
+                >
+                  {tag[0]}
+                </span>
+              )}
+              {isNew(book) && (
+                <span className="absolute right-2 top-2 text-[11px] font-bold text-[#B4236C] bg-white/95 rounded-full px-2 py-0.5">
+                  ✨ New
+                </span>
+              )}
+            </span>
+            <div className="p-3">
+              <p className="text-[15px] font-bold text-[#00703B]">
+                {adPrice(book)}
+              </p>
+              <h3
+                className="text-[14px] font-semibold truncate"
+                title={book.title}
+              >
+                {book.title}
+              </h3>
+              <p className="text-[12px] ui-muted truncate mt-0.5">
+                {book.author?.name || "Former student"} ·{" "}
+                {timeAgo(book.createdAt)}
+              </p>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  </section>
+);
 
 export default BookCards;
-
-const DepartmentContainer = styled.div`
-  margin-bottom: 20px;
-  width: 95%;
-  margin: 0 auto;
-`;
-
-const DepartmentTitle = styled.h2`
-  font-size: 24px;
-  margin-top: 20px;
-  color: ${secondaryColor};
-  font-weight: 600;
-  margin-bottom: 5px;
-`;
-
-const BooksContainer = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-`;
-
-const BookCard = styled.div`
-  background-color: #ffffff;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  border-radius: 10px;
-  overflow: hidden;
-  width: calc(50% - 7.5px); /* two in a row */
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-`;
-
-const BookImage = styled.img`
-  width: 100vw;
-  height: 170px;
-  border-top-right-radius: 10px;
-  border-top-left-radius: 10px;
-  object-fit: cover;
-`;
-
-const BookDetails = styled.div`
-  width: 100%;
-  padding: 10px;
-`;
-
-const BookTitle = styled.h3`
-  font-size: 18px;
-  margin: 10px 0;
-  &:hover {
-    color: ${primaryColor};
-  }
-`;
-
-const BookAuthor = styled.p`
-  font-size: 14px;
-  margin-bottom: 5px;
-  color: white;
-  border-radius: 5px;
-  margin: -13px auto 0 auto;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 10;
-  position: relative;
-  width: 150px;
-  max-width: 90%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  text-align: center;
-  padding: 2px 10px 2px 10px;
-  background: ${primaryColor};
-`;
-
-const BookPrice = styled.p`
-  font-size: 14px;
-  color: red;
-  font-weight: bold;
-  margin-bottom: 5px;
-`;
-
-const BookDate = styled.p`
-  font-size: 14px;
-  color: gray;
-`;

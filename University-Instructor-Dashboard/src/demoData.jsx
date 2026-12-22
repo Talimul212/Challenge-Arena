@@ -10,6 +10,7 @@ import { MdOutlineEvent } from "react-icons/md";
 import { LiaDatabaseSolid } from "react-icons/lia";
 import { IoIosImages } from "react-icons/io";
 import { MdOutlineManageAccounts } from "react-icons/md";
+import { MdBloodtype } from "react-icons/md";
 // "roles" says who sees the page in the menu and can open it.
 export const sideBarData = [
   {
@@ -88,6 +89,13 @@ export const sideBarData = [
     roles: ["admin", "staff", "teacher"],
     title: "Notice & Event",
     icon: <MdOutlineEvent size={24} />,
+  },
+  {
+    id: 11,
+    route: "/UI/bloodBank",
+    roles: ["admin", "staff"],
+    title: "Blood Bank",
+    icon: <MdBloodtype size={24} />,
   },
   {
     id: 10,

@@ -1,8 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import styled from "styled-components";
-import { IoMdArrowBack } from "react-icons/io";
-import { BsTrash } from "react-icons/bs";
-import { TiMessages } from "react-icons/ti";
+import { LuArrowLeft, LuMessageSquare, LuTrash2 } from "react-icons/lu";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -13,6 +10,7 @@ import { imageUrl } from "../../helpers/imageUrl";
 import { removeItem } from "../../features/campus/serviceApi";
 import { useOpenChat } from "../../hooks/useOpenChat";
 import LoaderHub from "../../Components/Loader/LoaderHub";
+import { categoryName } from "../../Components/Slider/FilterSlider";
 
 const CartDetails = () => {
   const { id } = useParams();
@@ -45,125 +43,92 @@ const CartDetails = () => {
   };
 
   const seller = selectedItem?.author;
+  const isMine = seller?._id === currentUser?._id;
   return (
-    <Container>
-      {!selectedItem && <LoaderHub type={"classMate"} />}
-      {selectedItem && (
-        <>
-          <Div>
-            <Link
-              className=" text-white p-3 text-2xl ms-5 mt-4 fixed bg-[#2020209f] rounded-full "
-              to="/buySell"
-            >
-              <IoMdArrowBack />
-            </Link>
-
-            <img
-              src={imageUrl(selectedItem.photoURL)}
-              className="h-[66vh] w-full"
-              alt={selectedItem.title}
-            />
-
-            <h2 className="text-black ps-5">{selectedItem.title}</h2>
-            <p className="ms-5 px-2 text-white bg-[#38b6ff]">
-              {selectedItem.option === "Sell" ? (
-                <>
-                  <span className="text-3xl font-bold"> ৳ </span>
-                  {selectedItem.price}
-                </>
-              ) : (
-                `${selectedItem.option} it`
-              )}
-            </p>
-          </Div>
-          <Div1>
-            <p className="text-black">
-              <span className="font-bold">Sold by: </span>
-              <span className="text-gray-800">
-                {" "}
-                {seller?.name || "Former student"}
-              </span>
-            </p>
-            <p className="my-[-15px] text-black">
-              <span className="font-bold">Posted: </span>
-              <span className="text-gray-800">
-                {" "}
-                {dateTime(selectedItem.createdAt)}{" "}
-              </span>
-            </p>
-            <p className="text-black">
-              <span className="font-bold">Category: </span>
-              <span className="text-gray-800">
-                {" "}
-                {selectedItem.category}, {shortDepartment(selectedItem.department)}
-              </span>
-            </p>
-            {seller?._id === currentUser?._id ? (
-              <button
-                className="flex items-center gap-2 text-gray-500"
-                onClick={handleDelete}
-              >
-                <BsTrash /> Delete
-              </button>
-            ) : (
-              seller && (
-                <button
-                  className="flex items-center gap-2 text-[#38b6ff]"
-                  onClick={() => openChat(seller._id)}
-                >
-                  <TiMessages /> Message
-                </button>
-              )
-            )}
-          </Div1>
-          <Div1>
-            <p className="text-black">Description </p>
-            <p className="text-black whitespace-pre-wrap break-words w-full pe-5">
-              {selectedItem.description}
-            </p>
-          </Div1>
-        </>
+    <div className="min-h-screen bg-[#F4F7F5] pb-28">
+      <Link
+        aria-label="Back"
+        className="fixed z-20 top-[max(12px,env(safe-area-inset-top))] left-3 w-11 h-11 rounded-full bg-white/90 text-[#13201A] flex items-center justify-center shadow"
+        to="/buySell"
+      >
+        <LuArrowLeft size={22} aria-hidden="true" />
+      </Link>
+      {!selectedItem && (
+        <div className="pt-20 px-4">
+          <LoaderHub type={"classMate"} />
+        </div>
       )}
-    </Container>
+      {selectedItem && (
+        <div className="max-w-xl mx-auto">
+          <img
+            src={imageUrl(selectedItem.photoURL)}
+            className="w-full aspect-square max-h-[60vh] object-cover bg-[#E3E9E6]"
+            alt={selectedItem.title}
+          />
+          <div className="px-4 -mt-6 relative flex flex-col gap-3">
+            <div className="ui-card">
+              <p className="text-[24px] font-bold text-[#00703B]">
+                {selectedItem.option === "Sell"
+                  ? `৳ ${selectedItem.price}`
+                  : `${selectedItem.option} it`}
+              </p>
+              <h1 className="text-[18px] font-semibold mt-1 break-words">
+                {selectedItem.title}
+              </h1>
+              <div className="mt-3 rounded-2xl bg-[#F4F7F5] px-4">
+                <p className="flex justify-between gap-4 py-3 border-b border-[#E3E9E6] text-[14px]">
+                  <span className="ui-muted">Sold by</span>
+                  <span className="font-semibold text-right">
+                    {seller?.name || "Former student"}
+                  </span>
+                </p>
+                <p className="flex justify-between gap-4 py-3 border-b border-[#E3E9E6] text-[14px]">
+                  <span className="ui-muted">Posted</span>
+                  <span className="font-semibold text-right">
+                    {dateTime(selectedItem.createdAt)}
+                  </span>
+                </p>
+                <p className="flex justify-between gap-4 py-3 text-[14px]">
+                  <span className="ui-muted">Category</span>
+                  <span className="font-semibold text-right">
+                    {categoryName(selectedItem.category)},{" "}
+                    {shortDepartment(selectedItem.department)}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <div className="ui-card">
+              <h2 className="text-[16px] font-bold mb-1">Description</h2>
+              <p className="text-[15px] leading-[22px] text-[#3D4C44] whitespace-pre-wrap break-words">
+                {selectedItem.description}
+              </p>
+            </div>
+          </div>
+          {(isMine || seller) && (
+            <div className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-[#E3E9E6] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+              <div className="max-w-xl mx-auto">
+                {isMine ? (
+                  <button
+                    className="ui-btn-soft w-full !min-h-[52px] !text-[#B42318] !bg-[#FDECEC] flex items-center justify-center gap-2"
+                    onClick={handleDelete}
+                  >
+                    <LuTrash2 size={18} aria-hidden="true" /> Delete
+                  </button>
+                ) : (
+                  <button
+                    className="ui-btn w-full flex items-center justify-center gap-2"
+                    onClick={() => openChat(seller._id)}
+                  >
+                    <LuMessageSquare size={18} aria-hidden="true" /> Message
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 };
 
 export default CartDetails;
-const Container = styled.div`
-  max-width: 100%;
-  margin: 0 auto;
-
-  display: flex;
-  background: #ebebeb;
-  justify-content: space-between;
-  flex-direction: column; /* Adjust as needed */
-`;
-const Div = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: start;
-  align-items: start;
-  gap: 20px;
-  padding-bottom: 20px;
-  background: white;
-  color: #9b98983d;
-  font-size: 20px;
-  font-weight: 500;
-  li {
-    cursor: pointer;
-  }
-`;
-const Div1 = styled.div`
-  padding: 15px 0 15px 0;
-  margin-top: 18px;
-  display: flex;
-  padding-left: 20px;
-  flex-direction: column;
-  justify-content: start;
-  align-items: start;
-  gap: 20px;
-  background: white;
-  color: #0000003c;
-  font-size: 17px;
-  font-weight: 500;
-`;

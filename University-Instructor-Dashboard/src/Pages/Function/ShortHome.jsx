@@ -11,6 +11,7 @@ import Notice from "./Components/Notice/Notice";
 import Newsfeed from "./Components/Newsfeed/Newsfeed";
 import Inbox from "./Components/Inbox/Inbox";
 import Profile from "./Components/Profile/Profile";
+import BloodBank from "./Components/BloodBank/BloodBank";
 
 const ShortHome = () => {
   const { id } = useParams();
@@ -40,6 +41,8 @@ const ShortHome = () => {
         <Inbox />
       ) : id === "profile" ? (
         <Profile />
+      ) : id === "bloodBank" ? (
+        <BloodBank />
       ) : (
         ""
       )}

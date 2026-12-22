@@ -1,49 +1,63 @@
 /* eslint-disable react/prop-types */
 import { useState } from "react";
-import { FaEye } from "react-icons/fa";
+import { LuChevronRight } from "react-icons/lu";
 import CeCourseM from "../Modal/CeCourseM";
+
+// Colors of a grade: A green, B blue, C and D amber, F red.
+const lookOf = (grade = "") => {
+  if (grade === "F") return ["😕", "bg-[#FDECEC] text-[#B42318]"];
+  if (grade.startsWith("A")) {
+    return [grade === "A+" ? "🏅" : "🌟", "bg-[#E7F8EF] text-[#00703B]"];
+  }
+  if (grade.startsWith("B")) return ["👍", "bg-[#E8F5FF] text-[#0A6AA8]"];
+  return ["🙂", "bg-[#FFF1DB] text-[#9A5B00]"];
+};
 
 const CeCourseCard = ({ course }) => {
   const [isOpen, setIsOpen] = useState(false);
-
-  const handleToggle = () => {
-    setIsOpen(!isOpen);
-  };
-  const handleClose = () => {
-    setIsOpen(false);
-  };
+  const [emoji, color] = lookOf(course.cgpa);
   return (
-    <div className="w-full">
-      <div
-        role="alert"
-        className=" rounded-lg   flex justify-between items-center bg-white shadow-md border-[1px] mb-4"
+    <li className="list-none">
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label={`${course.courseName}: result`}
+        className="w-full text-left ui-card !p-3.5 flex items-center gap-3 active:scale-[0.99] duration-150"
       >
-        <div className="gap-4 flex items-center">
-          <div className="font-bold rounded-s-lg flex justify-center items-center  text-lg bg-[#00bf63]  h-[11vh] w-[10vw] text-white">
-            <p className="text-center">
-              {course.semesterCompleted}
-              <br />
-              (th)
-            </p>
-          </div>
-          <div className=" p-3">
-            <h3 className="font-bold text-sm">{course.courseName}</h3>
-            <div className="text-xs">
-              <p className="my-1">{course.teacherName}</p>
-              <p>{course.type}</p>
-            </div>
-          </div>
-        </div>
-        <button
-          onClick={handleToggle}
-          className="text-[#38b6ff]  p-3 hover:text-black"
+        <span
+          className={`w-12 h-12 shrink-0 rounded-2xl flex flex-col items-center justify-center leading-none ${color}`}
         >
-          <FaEye />
-        </button>
-      </div>
+          <span className="text-[17px] font-bold">{course.cgpa}</span>
+          <span className="text-[10px] font-semibold mt-0.5">
+            {Number(course.cgpaPoint ?? 0).toFixed(2)}
+          </span>
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[15px] font-semibold leading-5">
+            {course.courseName}
+          </span>
+          <span className="block text-[13px] ui-muted truncate mt-0.5">
+            {course.teacherName}
+            {course.type ? ` · ${course.type}` : ""}
+            {course.credits ? ` · ${course.credits} credits` : ""}
+          </span>
+        </span>
+        <span className="text-[22px] shrink-0" aria-hidden="true">
+          {emoji}
+        </span>
+        <LuChevronRight
+          size={20}
+          className="text-[#5B6B63] shrink-0"
+          aria-hidden="true"
+        />
+      </button>
 
-      <CeCourseM course={course} handleClose={handleClose} isOpen={isOpen} />
-    </div>
+      <CeCourseM
+        course={course}
+        handleClose={() => setIsOpen(false)}
+        isOpen={isOpen}
+      />
+    </li>
   );
 };
 

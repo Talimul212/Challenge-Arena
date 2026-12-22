@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { IoIosCamera } from "react-icons/io";
+import { LuImagePlus } from "react-icons/lu";
 import { Button, FormField, Input, TuitionForm } from "./TuitonForm";
 import { addItem } from "../../features/campus/serviceApi";
 import { uploadImage } from "../../helpers/uploadImage";
@@ -27,12 +27,12 @@ const PostForm = ({ onDone }) => {
 
   return (
     <div>
-      <p className="text-lg text-black font-bold ">Create post</p>
       <TuitionForm onSubmit={handlePost}>
         <FormField>
           <Input
             type="text"
             name="text"
+            aria-label="Post text"
             placeholder="What is on your mind?"
             maxLength={2000}
             required
@@ -40,9 +40,9 @@ const PostForm = ({ onDone }) => {
             onChange={(e) => setText(e.target.value)}
           />
         </FormField>
-        <label className="flex items-center gap-3 w-full py-3 text-gray-500 cursor-pointer">
-          <IoIosCamera size={"25px"} />
-          <span className="text-sm truncate">
+        <label className="flex items-center gap-3 w-full min-h-[52px] px-4 my-1 rounded-[14px] border border-dashed border-[#B9C6BF] text-[#00703B] font-semibold cursor-pointer">
+          <LuImagePlus size={22} aria-hidden="true" />
+          <span className="text-[15px] truncate">
             {file ? file.name : "Add a photo"}
           </span>
           <input
@@ -52,7 +52,7 @@ const PostForm = ({ onDone }) => {
             onChange={(e) => setFile(e.target.files[0] || null)}
           />
         </label>
-        <Button type="submit">POST</Button>
+        <Button type="submit">Post</Button>
       </TuitionForm>
     </div>
   );

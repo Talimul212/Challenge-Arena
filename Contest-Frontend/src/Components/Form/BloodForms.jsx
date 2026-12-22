@@ -50,14 +50,13 @@ export const BloodRequestForm = ({ onDone }) => {
       "bloodRequests",
       // The time of the phone, written so that the server understands it.
       { ...data, neededAt: new Date(data.neededAt).toISOString() },
-      "/blood/requests"
+      "/blood/requests",
     );
     isSending.current = false;
     if (item) onDone();
   };
   return (
     <div>
-      <p className="text-lg text-black font-bold ">Request blood</p>
       <TuitionForm onSubmit={handleSubmit}>
         <GroupSelect value={data.bloodGroup} onChange={handleChange} />
         <FormField>
@@ -78,12 +77,12 @@ export const BloodRequestForm = ({ onDone }) => {
             name="location"
             maxLength={120}
             required
-            placeholder="Location (hospital,city)"
+            placeholder="Location (hospital, city)"
             onChange={handleChange}
           />
         </FormField>
         <FormField>
-          <label className="text-xs text-gray-500" htmlFor="neededAt">
+          <label className="ui-label" htmlFor="neededAt">
             Needed on
           </label>
           <Input
@@ -112,7 +111,7 @@ export const BloodRequestForm = ({ onDone }) => {
             onChange={handleChange}
           />
         </FormField>
-        <Button type="submit">POST</Button>
+        <Button type="submit">Post request</Button>
       </TuitionForm>
     </div>
   );
@@ -158,9 +157,8 @@ export const DonorForm = ({ onDone }) => {
   };
   return (
     <div>
-      <p className="text-lg text-black font-bold ">My blood profile</p>
       {!data ? (
-        <p className="py-10 text-center text-gray-400">Loading...</p>
+        <p className="py-10 text-center ui-muted">Loading...</p>
       ) : (
         <TuitionForm onSubmit={handleSubmit}>
           <GroupSelect value={data.bloodGroup} onChange={handleChange} />
@@ -180,27 +178,27 @@ export const DonorForm = ({ onDone }) => {
               name="location"
               maxLength={120}
               required
-              placeholder="Location (area,city)"
+              placeholder="Location (area, city)"
               value={data.location}
               onChange={handleChange}
             />
           </FormField>
-          <div className="w-full">
-            <label className="label cursor-pointer gap-3 justify-start">
+          <div className="w-full my-1">
+            <label className="flex items-start gap-3 cursor-pointer rounded-[14px] bg-[#F4F7F5] p-3">
               <input
                 type="checkbox"
                 checked={data.isAvailable}
                 onChange={(e) =>
                   setData({ ...data, isAvailable: e.target.checked })
                 }
-                className="checkbox checked:bg-[#00bf63]"
+                className="checkbox checkbox-primary mt-0.5"
               />
-              <span className="label-text text-[13px]">
+              <span className="text-[14px] leading-5">
                 I can donate now. Other students can see my phone number.
               </span>
             </label>
           </div>
-          <Button type="submit">SAVE</Button>
+          <Button type="submit">Save</Button>
         </TuitionForm>
       )}
     </div>

@@ -11,7 +11,13 @@ import {
   listSuccess,
 } from "./campusSlice";
 
-export const loadList = async (dispatch, key, path = `/${key}`) => {
+// quiet: a refresh in the background, which shows no error.
+export const loadList = async (
+  dispatch,
+  key,
+  path = `/${key}`,
+  { quiet = false } = {},
+) => {
   dispatch(listStart({ key }));
   try {
     const res = await publicRequest.get(path);
@@ -19,7 +25,7 @@ export const loadList = async (dispatch, key, path = `/${key}`) => {
   } catch (err) {
     const error = getErrorMessage(err);
     dispatch(listFailure({ key, error }));
-    toast.error(error, { toastId: "load-error" });
+    if (!quiet) toast.error(error, { toastId: "load-error" });
   }
 };
 

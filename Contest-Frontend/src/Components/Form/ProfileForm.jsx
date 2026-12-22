@@ -2,20 +2,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/no-unescaped-entities */
 import { useEffect, useRef, useState } from "react";
-import { IoIosCamera } from "react-icons/io";
-import { IoPerson } from "react-icons/io5";
-import {
-  Button,
-  ButtonCondidtion,
-  Div2,
-  DivPerson,
-  Divim,
-  FieldName,
-  Form,
-  FormField,
-  Input,
-} from "../GobalStyle/AdsFormStyle";
-import { GoCheckCircleFill } from "react-icons/go";
+import { LuCamera, LuLock, LuUser } from "react-icons/lu";
 import { uploadImage } from "../../helpers/uploadImage";
 import { useDispatch, useSelector } from "react-redux";
 import { register, updateUser } from "../../features/auth/service";
@@ -60,7 +47,7 @@ const ProfileForm = ({ state }) => {
 
   const selectedFaculty = facultyData?.find(
     (item) =>
-      item.facultyName === (formData?.department || currentUser?.department)
+      item.facultyName === (formData?.department || currentUser?.department),
   );
   const batches = selectedFaculty ? selectedFaculty.batchlist : [];
 
@@ -81,8 +68,8 @@ const ProfileForm = ({ state }) => {
       name === "cgpa" || name === "credits"
         ? parseFloat(value)
         : name === "semester"
-        ? parseInt(value)
-        : value;
+          ? parseInt(value)
+          : value;
     setFormData((prevData) => ({
       ...prevData,
       // Batches belong to a department, so a new department needs a new batch.
@@ -119,7 +106,7 @@ const ProfileForm = ({ state }) => {
       semseter: formData.semester || currentUser.semseter,
     });
     await updateUser(dispatch, currentUser._id, formDataJson, () =>
-      navigate("/")
+      navigate("/"),
     );
   });
   const handleSubmit = sendOnce(async () => {
@@ -141,8 +128,11 @@ const ProfileForm = ({ state }) => {
     // Uploading needs a login, so the photo is added after the account exists.
     const photoURL = await uploadImage(file);
     if (photoURL) {
-      await updateUser(dispatch, newUser._id, JSON.stringify({ photoURL }), () =>
-        navigate("/")
+      await updateUser(
+        dispatch,
+        newUser._id,
+        JSON.stringify({ photoURL }),
+        () => navigate("/"),
       );
     } else {
       navigate("/");
@@ -158,455 +148,211 @@ const ProfileForm = ({ state }) => {
     !formData?.semester ||
     !isNumber(formData?.cgpa) ||
     !isNumber(formData?.credits);
+  const isEdit = !!currentUser;
+  const savedPhoto = currentUser?.photoURL?.filename;
+  const photo =
+    image || (isEdit && savedPhoto ? `${vercel}/images/${savedPhoto}` : null);
+  const semesters = Array.from({ length: 12 }, (_, i) => i + 1);
+
   return (
-    <>
-      {currentUser ? (
-        <div>
-          {image ? (
-            <Divim>
-              <img
-                src={image}
-                alt="Captured Image"
-                className="h-[180px] mt-[-20px]"
-              />
-            </Divim>
+    <div className="flex flex-col gap-4 pb-28">
+      <section className="flex flex-col items-center gap-2.5 pt-2 pb-1">
+        <div className="relative w-[104px] h-[104px]">
+          {photo ? (
+            <img
+              src={photo}
+              alt="Your photo"
+              className="w-full h-full rounded-full object-cover bg-white"
+            />
           ) : (
-            <Divim>
-              <img
-                src={`${vercel}/images/${currentUser?.photoURL?.filename}`}
-                alt="Captured Image"
-                className="h-[180px] mt-[-20px]"
-              />
-            </Divim>
+            <div className="w-full h-full rounded-full bg-[#E7F8EF] text-[#00703B] flex items-center justify-center">
+              <LuUser size={44} aria-hidden="true" />
+            </div>
           )}
-          <Div2>
-            <label
-              className={`ms-40  cursor-pointer  font-semibold text-white px-5 rounded  mt-0 bg-[#00bf63] `}
-              htmlFor="cameraInput"
-            >
-              Reupload
+          <label
+            htmlFor="cameraInput"
+            className="absolute -right-1 -bottom-1 w-11 h-11 rounded-full border-[3px] border-[#F4F7F5] bg-[#0F7A47] text-white flex items-center justify-center cursor-pointer"
+          >
+            <LuCamera size={20} aria-hidden="true" />
+            <span className="sr-only">
+              {photo ? "Change photo" : "Add photo"}
+            </span>
+          </label>
+          <input
+            id="cameraInput"
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageChange}
+          />
+        </div>
+        <span className="text-[13px] ui-muted">
+          {photo ? "Tap the camera to change your photo" : "Add a photo of you"}
+        </span>
+      </section>
+
+      <form
+        id="profileForm"
+        onSubmit={isEdit ? handleUpdate : handleSubmit}
+        className="ui-card flex flex-col gap-3.5"
+      >
+        <h2 className="text-base font-bold">About you</h2>
+        <div>
+          <label htmlFor="name" className="ui-label">
+            Name
+          </label>
+          <input
+            id="name"
+            className="ui-input"
+            type="text"
+            name="name"
+            minLength={2}
+            maxLength={80}
+            required
+            {...(isEdit
+              ? { defaultValue: currentUser.name }
+              : { value: formData.name || "" })}
+            onChange={handleChange}
+          />
+        </div>
+        <div>
+          <label htmlFor="studentId" className="ui-label">
+            Student ID
+          </label>
+          <input
+            id="studentId"
+            className={`ui-input ${isEdit ? "text-[#5B6B63]" : ""}`}
+            type="number"
+            name="studentId"
+            {...(isEdit
+              ? { value: currentUser.studentId, readOnly: true }
+              : { value: formData.studentId || "", onChange: handleChange })}
+          />
+        </div>
+        <div>
+          <label htmlFor="department" className="ui-label">
+            Department
+          </label>
+          <select
+            id="department"
+            className="ui-input !text-[15px]"
+            name="department"
+            {...(isEdit && { defaultValue: currentUser.department })}
+            onChange={handleChange}
+          >
+            <option value="">Select your department</option>
+            {facultyData?.map((item) => (
+              <option key={item?._id}>{item?.facultyName}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="batch" className="ui-label">
+            Batch
+          </label>
+          <select
+            id="batch"
+            className="ui-input !text-[15px]"
+            name="batch"
+            value={formData.batch ?? (isEdit ? currentUser.batch : "")}
+            onChange={handleChange}
+          >
+            {batches?.length > 0 ? (
+              <>
+                <option value="">Select your batch</option>
+                {batches.map((item, index) => (
+                  <option key={index} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </>
+            ) : (
+              <option value="">Select your department first</option>
+            )}
+          </select>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label htmlFor="semester" className="ui-label">
+              Semester
             </label>
-
+            <select
+              id="semester"
+              className="ui-input !px-2.5"
+              name="semester"
+              {...(isEdit && { defaultValue: currentUser.semseter })}
+              onChange={handleChange}
+            >
+              <option value="">–</option>
+              {semesters.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="cgpa" className="ui-label">
+              CGPA
+            </label>
             <input
-              id="cameraInput"
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }} // Hide the input element
-              onChange={handleImageChange}
+              id="cgpa"
+              className="ui-input !px-3"
+              type="number"
+              name="cgpa"
+              step="0.01"
+              min="0"
+              max="4"
+              inputMode="decimal"
+              {...(isEdit && { defaultValue: currentUser.cgpa })}
+              onChange={handleChange}
             />
-          </Div2>
-          <Form onSubmit={handleUpdate}>
-            <div className="flex gap-10">
-              <FormField>
-                <FieldName>Name</FieldName>
-                <Input
-                  type="text"
-                  name="name"
-                  minLength={2}
-                  maxLength={80}
-                  required
-                  defaultValue={currentUser.name}
-                  onChange={handleChange}
-                />
-              </FormField>
-              <FormField>
-                <FieldName>Student ID</FieldName>
-                <Input
-                  type="number"
-                  name="studentId"
-                  value={currentUser.studentId}
-                  readOnly
-                />
-              </FormField>
-            </div>
-            <FormField>
-              <FieldName>Department</FieldName>
-              <div>
-                <select
-                  className="w-full bg-transparent ms-[-5px] mt-1 border-b-[1px] text-sm border-black"
-                  name="department"
-                  defaultValue={currentUser.department}
-                  onChange={handleChange}
-                >
-                  <option
-                    style={{ cursor: "not-allowed" }}
-                    className="cursor-not-allowed text-gray-300"
-                    value=""
-                  >
-                    Select Department
-                  </option>
-                  {facultyData?.map((item) => (
-                    <option key={item?._id}>{item?.facultyName}</option>
-                  ))}
-                </select>
-              </div>
-            </FormField>
-            <div className="flex gap-10">
-              <FormField>
-                <FieldName>Batch (th)</FieldName>
-                <div>
-                  <select
-                    className=" bg-transparent w-full ms-[-5px] mt-1 border-b-[1px] text-sm border-black"
-                    name="batch"
-                    type="number"
-                    value={formData.batch ?? currentUser.batch}
-                    onChange={handleChange}
-                  >
-                    {batches?.length > 0 ? (
-                      <>
-                        <option
-                          style={{ cursor: "not-allowed" }}
-                          className="cursor-not-allowed text-gray-300"
-                          value=""
-                        >
-                          Select the batch
-                        </option>
-                        {batches.map((item, index) => (
-                          <option key={index} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </>
-                    ) : (
-                      <option disabled selected>
-                        Selcet department first
-                      </option>
-                    )}
-                  </select>
-                </div>
-              </FormField>
-              <FormField>
-                <FieldName>Semseter (th)</FieldName>
-                <div>
-                  <select
-                    className="w-full bg-transparent ms-[-5px] mt-1 border-b-[1px] text-sm border-black"
-                    name="semester"
-                    type="number"
-                    defaultValue={currentUser.semseter}
-                    onChange={handleChange}
-                  >
-                    <option
-                      style={{ cursor: "not-allowed" }}
-                      className="cursor-not-allowed text-gray-300"
-                    >
-                      Select the Semseter
-                    </option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
-                    <option value="11">11</option>
-                    <option value="12">12</option>
-                  </select>
-                </div>
-              </FormField>
-            </div>
-            <div className="flex gap-10">
-              <FormField>
-                <FieldName>CGPA</FieldName>
-                <div>
-                  <Input
-                    defaultValue={currentUser.cgpa}
-                    type="number"
-                    name="cgpa"
-                    step="0.01"
-                    min="0"
-                    max="4"
-                    onChange={handleChange}
-                  />
-                </div>
-              </FormField>
-              <FormField>
-                <FieldName>Credits</FieldName>
-                <div>
-                  <Input
-                    defaultValue={currentUser.credits}
-                    type="number"
-                    name="credits"
-                    step="0.5"
-                    min="0"
-                    max="250"
-                    onChange={handleChange}
-                  />
-                </div>
-              </FormField>
-            </div>
-            <div className="mt-10">
-              <ul
-                style={{
-                  fontSize: "13px",
-                  color: "gray",
-                  fontWeight: "500",
-                  listStyle: "none",
-                  paddingLeft: "3px",
-                }}
-              >
-                <li
-                  style={{
-                    position: "relative",
-                    marginBottom: "2px",
-                    fontSize: "13px",
-                  }}
-                >
-                  &#9733; Your CGPA, credits won't be public.
-                </li>
-                <li
-                  style={{
-                    marginBottom: "2px",
-                    fontSize: "13px",
-                  }}
-                >
-                  &#9733; These data are needed to give you relevant
-                  suggestions.
-                </li>
-                <li className="text-[13px]">
-                  &#9733; You can give fake data if you want{" "}
-                </li>
-              </ul>
-            </div>
-
-            <Button type="submit">
-              <GoCheckCircleFill className="shadow-xl rounded-full " />
-            </Button>
-          </Form>
-          <PasswordForm />
-        </div>
-      ) : (
-        <div>
-          {image ? (
-            <Divim>
-              <img
-                src={image}
-                alt="Captured Image"
-                className="h-[180px] mt-[-20px]"
-              />
-            </Divim>
-          ) : (
-            <DivPerson>
-              <IoPerson className="mt-7" size={"80px"} />
-            </DivPerson>
-          )}
-          <Div2>
-            {image ? (
-              <label
-                className={`ms-40  cursor-pointer  font-semibold text-white px-5 rounded  mt-0 bg-[#00bf63] `}
-                htmlFor="cameraInput"
-              >
-                Reupload
-              </label>
-            ) : (
-              <label
-                className="bg-white ms-56 p-2 rounded-full"
-                htmlFor="cameraInput"
-              >
-                <IoIosCamera size={"25px"} />
-              </label>
-            )}
+          </div>
+          <div>
+            <label htmlFor="credits" className="ui-label">
+              Credits
+            </label>
             <input
-              id="cameraInput"
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }} // Hide the input element
-              onChange={handleImageChange}
+              id="credits"
+              className="ui-input !px-3"
+              type="number"
+              name="credits"
+              step="0.5"
+              min="0"
+              max="250"
+              inputMode="decimal"
+              {...(isEdit && { defaultValue: currentUser.credits })}
+              onChange={handleChange}
             />
-          </Div2>
-          <Form onSubmit={handleSubmit}>
-            <div className="flex gap-10">
-              <FormField>
-                <FieldName>Name</FieldName>
-                <Input
-                  type="text"
-                  name="name"
-                  minLength={2}
-                  maxLength={80}
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                />
-              </FormField>
-              <FormField>
-                <FieldName>Student ID</FieldName>
-                <Input
-                  type="number"
-                  name="studentId"
-                  value={formData.studentId}
-                  onChange={handleChange}
-                />
-              </FormField>
-            </div>
-
-            <FormField>
-              <FieldName>Department</FieldName>
-              <div>
-                <select
-                  className="w-full bg-transparent ms-[-5px] mt-1 border-b-[1px] text-sm border-black"
-                  name="department"
-                  onChange={handleChange}
-                >
-                  <option
-                    style={{ cursor: "not-allowed" }}
-                    className="cursor-not-allowed text-gray-300"
-                    value=""
-                  >
-                    Select Department
-                  </option>
-                  {facultyData?.map((item) => (
-                    <option key={item?._id}>{item?.facultyName}</option>
-                  ))}
-                </select>
-              </div>
-            </FormField>
-
-            <div className="flex gap-10">
-              <FormField>
-                <FieldName>Batch (th)</FieldName>
-                <div>
-                  <select
-                    className=" bg-transparent w-full ms-[-5px] mt-1 border-b-[1px] text-sm border-black"
-                    name="batch"
-                    type="number"
-                    onChange={handleChange}
-                  >
-                    {batches?.length > 0 ? (
-                      <>
-                        <option
-                          style={{ cursor: "not-allowed" }}
-                          className="cursor-not-allowed text-gray-300"
-                          value=""
-                        >
-                          Select the batch
-                        </option>
-                        {batches.map((item, index) => (
-                          <option key={index} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </>
-                    ) : (
-                      <option disabled selected>
-                        Selcet department first
-                      </option>
-                    )}
-                  </select>
-                </div>
-              </FormField>
-              <FormField>
-                <FieldName>Semseter (th)</FieldName>
-                <div>
-                  <select
-                    className="w-full bg-transparent ms-[-5px] mt-1 border-b-[1px] text-sm border-black"
-                    name="semester"
-                    type="number"
-                    onChange={handleChange}
-                  >
-                    <option
-                      style={{ cursor: "not-allowed" }}
-                      className="cursor-not-allowed text-gray-300"
-                    >
-                      Select the Semseter
-                    </option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
-                    <option value="11">11</option>
-                    <option value="12">12</option>
-                  </select>
-                </div>
-              </FormField>
-            </div>
-            <div className="flex gap-10">
-              <FormField>
-                <FieldName>CGPA</FieldName>
-                <div>
-                  <Input
-                    type="number"
-                    name="cgpa"
-                    step="0.01"
-                    min="0"
-                    max="4"
-                    onChange={handleChange}
-                  />
-                </div>
-              </FormField>
-              <FormField>
-                <FieldName>Credits</FieldName>
-                <div>
-                  <Input
-                    type="number"
-                    name="credits"
-                    step="0.5"
-                    min="0"
-                    max="250"
-                    onChange={handleChange}
-                  />
-                </div>
-              </FormField>
-            </div>
-
-            <div className="mt-10">
-              <ul
-                style={{
-                  fontSize: "13px",
-                  color: "gray",
-                  fontWeight: "500",
-                  listStyle: "none",
-                  paddingLeft: "3px",
-                }}
-              >
-                <li
-                  style={{
-                    position: "relative",
-                    marginBottom: "2px",
-                    fontSize: "13px",
-                  }}
-                >
-                  &#9733; Your CGPA, credits won't be public.
-                </li>
-
-                <li
-                  style={{
-                    marginBottom: "2px",
-                    fontSize: "13px",
-                  }}
-                >
-                  &#9733; These data are needed to give you relevant
-                  suggestions.
-                </li>
-                <li className="text-[13px]">
-                  &#9733; You can give fake data if you want{" "}
-                </li>
-              </ul>
-            </div>
-            {!condition && image ? (
-              <Button type="submit">
-                <GoCheckCircleFill
-                  className={`${condition ? "" : "shadow-xl rounded-full "}`}
-                />
-              </Button>
-            ) : (
-              <ButtonCondidtion>
-                <GoCheckCircleFill
-                  className={`${condition ? "" : "shadow-xl rounded-full "}`}
-                />
-              </ButtonCondidtion>
-            )}
-          </Form>
+          </div>
         </div>
-      )}
-    </>
+        <div className="flex gap-2.5 items-start p-3 rounded-[14px] bg-[#E7F8EF] text-[13px] leading-[19px]">
+          <LuLock
+            size={18}
+            className="text-[#00703B] shrink-0 mt-px"
+            aria-hidden="true"
+          />
+          <span>
+            Your CGPA and credits are not public. They help the app show you
+            useful suggestions. You can leave them as a guess.
+          </span>
+        </div>
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 bg-white border-t border-[#E3E9E6] px-4 pt-3 pb-5"
+          style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}
+        >
+          <button
+            type="submit"
+            disabled={!isEdit && condition}
+            className="ui-btn w-full max-w-xl mx-auto"
+          >
+            {isEdit ? "Save changes" : "Create account"}
+          </button>
+        </div>
+      </form>
+
+      {isEdit && <PasswordForm />}
+    </div>
   );
 };
 

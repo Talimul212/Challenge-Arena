@@ -1,59 +1,14 @@
 import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import styled from "styled-components";
+import PageHero from "../../Components/Common/PageHero";
 import { send } from "../../features/campus/serviceApi";
 
-const ContactUsContainer = styled.div`
-  margin: 20px;
-`;
-
-const ContactForm = styled.form`
-  max-width: 400px;
-  margin: 0 auto;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-`;
-
-const FormTitle = styled.h2`
-  font-size: 24px;
-  margin-bottom: 20px;
-`;
-
-const FormGroup = styled.div`
-  margin-bottom: 20px;
-`;
-
-const Label = styled.label`
-  display: block;
-  font-weight: bold;
-  margin-bottom: 5px;
-`;
-
-const Input = styled.input`
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-`;
-
-const TextArea = styled.textarea`
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  resize: vertical;
-`;
-
-const SubmitButton = styled.button`
-  background-color: #3498db;
-  color: white;
-  padding: 10px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-`;
+const TOPICS = [
+  ["🔑", "I can't log in"],
+  ["📝", "My marks look wrong"],
+  ["🐞", "I found a problem in the app"],
+  ["💡", "I have an idea"],
+];
 
 const ContactUs = () => {
   const { currentUser } = useSelector((state) => state?.auth);
@@ -74,47 +29,87 @@ const ContactUs = () => {
     if (sent) setFormData((old) => ({ ...old, message: "" }));
   };
 
+  const addTopic = (line) =>
+    setFormData((old) => ({
+      ...old,
+      message: old.message ? `${old.message}\n${line}` : line,
+    }));
+
   return (
-    <ContactUsContainer>
-      <FormTitle>Contact Us</FormTitle>
-      <ContactForm onSubmit={handleSubmit}>
-        <FormGroup>
-          <Label htmlFor="name">Name:</Label>
-          <Input
+    <div className="mt-2 flex flex-col gap-3">
+      <PageHero
+        label="Contact us"
+        emoji="👋"
+        title="We are here to help"
+        text="Write to the admin team. They answer by email, mostly within a day."
+      />
+      <form onSubmit={handleSubmit} className="ui-card flex flex-col gap-3">
+        <div>
+          <label className="ui-label" htmlFor="name">
+            Name
+          </label>
+          <input
+            className="ui-input"
             type="text"
             id="name"
             name="name"
+            autoComplete="name"
             required
             value={formData.name}
             onChange={handleChange}
           />
-        </FormGroup>
-        <FormGroup>
-          <Label htmlFor="email">Email:</Label>
-          <Input
+        </div>
+        <div>
+          <label className="ui-label" htmlFor="email">
+            Email
+          </label>
+          <input
+            className="ui-input"
             type="email"
             id="email"
             name="email"
+            autoComplete="email"
             required
             value={formData.email}
             onChange={handleChange}
           />
-        </FormGroup>
-        <FormGroup>
-          <Label htmlFor="message">Message:</Label>
-          <TextArea
+        </div>
+        <div>
+          <label className="ui-label" htmlFor="message">
+            Message
+          </label>
+          <div
+            className="flex flex-wrap gap-1.5 mb-2"
+            role="group"
+            aria-label="Quick topics"
+          >
+            {TOPICS.map(([emoji, line]) => (
+              <button
+                key={line}
+                type="button"
+                onClick={() => addTopic(line)}
+                className="min-h-[34px] px-3 rounded-full bg-[#F0F2F1] text-[13px] font-medium text-[#2B3A33] active:scale-[0.97] duration-150"
+              >
+                {emoji} {line}
+              </button>
+            ))}
+          </div>
+          <textarea
+            className="ui-input !h-auto min-h-[130px] py-3"
             id="message"
             name="message"
-            rows="4"
+            rows="5"
             maxLength={2000}
             required
             value={formData.message}
             onChange={handleChange}
           />
-        </FormGroup>
-        <SubmitButton type="submit">Submit</SubmitButton>
-      </ContactForm>
-    </ContactUsContainer>
+        </div>
+        <button type="submit" className="ui-btn w-full mt-1">
+          Send message
+        </button>
+      </form>
+    </div>
   );
 };
 

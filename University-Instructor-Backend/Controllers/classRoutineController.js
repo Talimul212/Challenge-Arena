@@ -3,6 +3,7 @@ const { Courses } = require("../Models/coursesModel");
 const { httpError } = require("../middleware/errors");
 const { checkId, checkDepartment, sameName } = require("../Utils/validate");
 const { readRoutines, ownRoutine, readRows } = require("../Utils/routines");
+const { notifyStudents } = require("../Utils/notify");
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -115,10 +116,21 @@ const checkOthers = async ({ department, batch, day, courses }, id) => {
   }
 };
 
+// Tells the students of the routine's batch. Old routines tell nobody.
+const tellBatch = ({ department, batch, day }, isNew) =>
+  department &&
+  notifyStudents(
+    { department },
+    `${isNew ? "New class routine" : "Class routine changed"} for ${day}`,
+    "/buI/classes",
+    (student) => sameName(student.batch, batch)
+  );
+
 module.exports.addClassRoutine = async (req, res) => {
   const result = await ClassRoutine.create(
     await readRoutine(req.body, req.user)
   );
+  await tellBatch(result, true);
   res.status(201).json({
     status: true,
     message: "Class routine added successfully",
@@ -141,6 +153,7 @@ module.exports.updateClassRoutine = async (req, res) => {
   if (!routine) throw httpError(404, "Class routine not found");
   routine.set(await readRoutine(req.body, req.user, routine));
   await routine.save();
+  await tellBatch(routine, false);
   res.status(200).json({
     status: true,
     message: "Class routine updated successfully",

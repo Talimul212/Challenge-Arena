@@ -1,114 +1,70 @@
-import styled from "styled-components";
-import { SiGoogleclassroom } from "react-icons/si";
-import { GiThreeFriends } from "react-icons/gi";
-import { FaChalkboardTeacher, FaClipboardList } from "react-icons/fa";
-import { PiExamFill } from "react-icons/pi";
-import { primaryColor, secondaryColor } from "../Color/Color";
+/* eslint-disable react/prop-types */
 import { Link } from "react-router-dom";
-const FourCard = () => {
-  const items = [
-    {
-      id: 1,
-      route: "classes",
-      title: "Classes",
-      icon: <SiGoogleclassroom size={"20px"} />,
-    },
-    {
-      id: 2,
-      route: "classmate",
-      title: "Classmate",
-      icon: <GiThreeFriends size={"20px"} />,
-    },
-    {
-      id: 3,
-      route: "course",
-      title: "Course",
-      icon: <FaClipboardList size={"20px"} />,
-    },
-    {
-      id: 4,
-      route: "completeCourse",
-      title: "Complete Course",
-      icon: <FaClipboardList size={"20px"} />,
-    },
-    {
-      id: 5,
-      route: "teacher",
-      title: " Course Teacher",
-      icon: <FaChalkboardTeacher size={"20px"} />,
-    },
-    {
-      id: 6,
-      route: "examSchedules",
-      title: "Exam Schedules",
-      icon: <PiExamFill size={"20px"} />,
-    },
-  ];
 
-  return (
-    <Container>
-      {items.map((item, i) => (
-        <Div key={item.id}>
-          {i % 2 == 0 ? (
-            <Link to={`/buI/${item.route}`}>
-              <Div1>
-                <span>{item.icon}</span>
-                <span>{item.title}</span>
-              </Div1>
-            </Link>
-          ) : (
-            <Link to={`/buI/${item.route}`}>
-              <Div2>
-                <span>{item.icon}</span>
-                <span>{item.title}</span>
-              </Div2>
-            </Link>
-          )}
-        </Div>
+const study = [
+  ["/buI/classes", "📅", "Classes"],
+  ["/buI/classmate", "👥", "Classmates"],
+  ["/buI/course", "📘", "Courses"],
+  ["/buI/completeCourse", "✅", "Results"],
+  ["/buI/teacher", "🧑‍🏫", "Teachers"],
+  ["/buI/examSchedules", "📝", "Exams"],
+];
+
+const campus = [
+  ["/buI/noticeEvent", "📢", "Notices"],
+  ["/buI/tuition", "🎓", "Tuition"],
+  ["/buI/bloodBank", "🩸", "Blood bank"],
+  ["/buI/cgpa", "🧮", "CGPA"],
+  ["/buI/gellary", "📸", "Gallery"],
+  ["/buySell", "🛍️", "Buy & Sell"],
+  ["/buI/faculty", "🏛️", "Faculties"],
+  ["/buI/newsfeed", "📰", "Newsfeed"],
+];
+
+const Tile = ({ to, emoji, title, isSmall }) => (
+  <Link
+    to={to}
+    className={`ui-card !p-1.5 flex flex-col items-center justify-center text-[#13201A] active:scale-[0.97] duration-150 ${
+      isSmall ? "h-[88px] gap-1.5" : "h-24 gap-2"
+    }`}
+  >
+    <span
+      className={`rounded-full bg-[#F4F7F5] flex items-center justify-center leading-none ${
+        isSmall ? "w-10 h-10 text-[20px]" : "w-11 h-11 text-[22px]"
+      }`}
+      aria-hidden="true"
+    >
+      {emoji}
+    </span>
+    <span
+      className={`font-semibold text-center leading-4 ${
+        isSmall ? "text-[12px]" : "text-[13px]"
+      }`}
+    >
+      {title}
+    </span>
+  </Link>
+);
+
+// The shortcut grids on the home page. Each one can be moved or hidden.
+export const StudyTiles = () => (
+  <section className="flex flex-col gap-3" aria-label="Study shortcuts">
+    <h2 className="mx-1 text-base font-bold">Study 📚</h2>
+    <div className="grid grid-cols-3 gap-2.5">
+      {study.map(([to, emoji, title]) => (
+        <Tile key={to} to={to} emoji={emoji} title={title} />
       ))}
-    </Container>
-  );
-};
+    </div>
+  </section>
+);
 
-export default FourCard;
-const Container = styled.div`
-  width: 90%;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px;
-  justify-content: center;
-  margin-top: 10px;
-  margin-bottom: 100px;
-  /* Adjust as needed */
-`;
-const Div = styled.div``;
-const Div1 = styled.div`
-  display: flex;
-  width: 100px;
-  gap: 5px;
-  justify-content: center;
-  align-items: center;
-  height: 90px;
-  text-align: center;
-  color: aliceblue;
-  flex-direction: column;
-
-  border-radius: 10px;
-  background: ${primaryColor};
-  cursor: pointer;
-`;
-const Div2 = styled.div`
-  display: flex;
-  width: 100px;
-  gap: 5px;
-  height: 90px;
-  text-align: center;
-  border-radius: 10px;
-  flex-direction: column;
-  justify-content: center;
-  color: aliceblue;
-  align-items: center;
-  cursor: pointer;
-  background: ${secondaryColor};
-`;
+export const CampusTiles = () => (
+  <section className="flex flex-col gap-3" aria-label="Campus life shortcuts">
+    <h2 className="mx-1 text-base font-bold">Campus life 🎈</h2>
+    <div className="grid grid-cols-4 gap-2">
+      {campus.map(([to, emoji, title]) => (
+        <Tile key={to} to={to} emoji={emoji} title={title} isSmall />
+      ))}
+    </div>
+  </section>
+);

@@ -19,24 +19,32 @@ const receives = [
 ];
 
 const BloodFacts = () => (
-  <div className="bg-white mt-2 mx-3 shadow rounded-md px-4 py-3">
-    <ul className="text-sm text-gray-600">
-      {facts.map((fact) => (
-        <li key={fact} className="mb-2">
-          &#9733; {fact}
+  <div className="flex flex-col gap-3">
+    <ul className="ui-card flex flex-col gap-3">
+      {facts.map((fact, index) => (
+        <li key={fact} className="flex gap-3 text-[15px] leading-[22px]">
+          <span className="w-7 h-7 shrink-0 rounded-full bg-[#FDECEC] text-[#B42318] text-[13px] font-bold flex items-center justify-center">
+            {index + 1}
+          </span>
+          {fact}
         </li>
       ))}
     </ul>
-    <p className="font-bold text-black mt-4 mb-2">Who can receive from whom</p>
-    {receives.map(([group, from]) => (
-      <div key={group} className="flex gap-4 items-center text-sm mb-2">
-        <span className="bg-[#38b6ff] p-4 rounded-xl badge text-white w-14">
-          {group}
-        </span>
-        <span className="text-gray-600">{from}</span>
+    <div className="ui-card">
+      <p className="font-bold text-[16px]">Who can receive from whom</p>
+      <p className="text-[13px] ui-muted mb-3">
+        The big group gets blood from the groups under it.
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        {receives.map(([group, from]) => (
+          <div key={group} className="rounded-2xl bg-[#F4F7F5] p-3">
+            <p className="text-[18px] font-bold text-[#B42318]">{group}</p>
+            <p className="text-[13px] text-[#3D4C44] mt-0.5">{from}</p>
+          </div>
+        ))}
       </div>
-    ))}
-    <p className="text-xs text-gray-400 mt-3">
+    </div>
+    <p className="text-[13px] ui-muted px-1">
       This is general information. The hospital or the blood bank decides.
     </p>
   </div>
