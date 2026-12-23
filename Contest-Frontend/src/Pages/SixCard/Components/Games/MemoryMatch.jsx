@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Tabs from "../../../../Components/Common/Tabs";
 import { COLORS, buzz, shuffle, useBest } from "./gameKit";
+import { reportSolo } from "./onlineKit";
 import { GameShell, Result, ScoreBar } from "./parts";
 
 const FACES = ["📚", "🎓", "🧪", "💻", "🧮", "⚽", "🎨", "☕"];
@@ -59,7 +60,10 @@ const MemoryMatch = ({ onExit }) => {
         setOpen([]);
         if (Object.keys(nextOwner).length / 2 === PAIRS) {
           setSeconds(Math.max(1, Math.round((Date.now() - startedAt) / 1000)));
-          if (mode === "one") setIsNewBest(offerBest(nextMoves));
+          if (mode === "one") {
+            setIsNewBest(offerBest(nextMoves));
+            reportSolo("memory", nextMoves);
+          }
         }
       }, 350);
     } else {
@@ -103,7 +107,7 @@ const MemoryMatch = ({ onExit }) => {
   }
 
   return (
-    <GameShell emoji="🃏" title="Memory match" onExit={onExit}>
+    <GameShell emoji="🃏" title="Memory match" game="memory" onExit={onExit}>
       <Tabs label="Players" options={MODES} value={mode} onChange={restart} />
 
       {mode === "two" ? (

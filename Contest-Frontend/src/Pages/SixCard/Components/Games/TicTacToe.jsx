@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Tabs from "../../../../Components/Common/Tabs";
 import { COLORS, buzz } from "./gameKit";
+import { reportSolo } from "./onlineKit";
 import { GameShell, ScoreBar } from "./parts";
 
 const LINES = [
@@ -113,11 +114,13 @@ const TicTacToe = ({ onExit }) => {
       if (end) {
         setScores((old) => ({ ...old, [end.mark]: old[end.mark] + 1 }));
         buzz(end.mark === "draw" ? 20 : 60);
+        // A win or a draw against the phone: a point for the leaderboard.
+        if (mode !== "two" && end.mark !== "O") reportSolo("ttt");
       } else {
         setTurn(other(turn));
       }
     },
-    [board, turn],
+    [board, turn, mode],
   );
 
   // The phone plays "O" after a short think.
@@ -159,7 +162,7 @@ const TicTacToe = ({ onExit }) => {
   else status = isPhone ? "Your turn" : `${names[turn]}'s turn`;
 
   return (
-    <GameShell emoji="⭕" title="Tic-tac-toe" onExit={onExit}>
+    <GameShell emoji="⭕" title="Tic-tac-toe" game="ttt" onExit={onExit}>
       <Tabs
         label="Who to play"
         options={MODES}

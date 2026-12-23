@@ -7,12 +7,20 @@ const listeners = {
   notification: new Set(),
   post: new Set(),
   connect: new Set(),
+  messageUpdate: new Set(), // a chat message was edited, deleted or got a reaction
+  slides: new Set(), // the home slider changed in the dashboard
+  game: new Set(), // an online match changed
+  gameInvite: new Set(), // someone wants to play
 };
 let socket = null;
 let isWanted = false;
 
 const tell = (event, data) =>
   listeners[event].forEach((listener) => listener(data));
+
+// Tells this app's own listeners, e.g. when the pulse check finds a change
+// that the live connection missed.
+export const announce = (event, data) => tell(event, data);
 
 // Returns a function that stops listening.
 export const onRealtime = (event, listener) => {
@@ -34,8 +42,10 @@ export const connectRealtime = async () => {
   });
   socket = current;
   Object.keys(listeners).forEach((event) =>
-    current.on(event, (data) => tell(event, data))
+    current.on(event, (data) => tell(event, data)),
   );
+  // A message from the dashboard (admin, staff or a teacher) is a message too.
+  current.on("staffMessage", (data) => tell("message", data));
   // The library does not try again after these two, so do it here.
   const tryLater = (delay) =>
     setTimeout(() => socket === current && current.connect(), delay);

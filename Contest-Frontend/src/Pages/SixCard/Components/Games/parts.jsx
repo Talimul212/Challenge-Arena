@@ -1,9 +1,27 @@
 /* eslint-disable react/prop-types */
 import { LuChevronLeft } from "react-icons/lu";
+import { useSearchParams } from "react-router-dom";
 import { COLORS } from "./gameKit";
 
-// The top of every game: back to all games, and the game's name.
-export const GameShell = ({ emoji, title, onExit, children }) => (
+// "Online" at the top of a game: play it with other students.
+const OnlineButton = ({ game }) => {
+  const [, setParams] = useSearchParams();
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        setParams({ online: game }, { state: { fromGames: true } })
+      }
+      className="ms-auto h-10 px-3.5 rounded-full bg-[#0F7A47] text-white text-[13px] font-semibold flex items-center gap-1.5 active:scale-95 duration-150 shadow-[0_2px_8px_rgba(15,122,71,0.25)]"
+    >
+      <span aria-hidden="true">🌐</span> Online
+    </button>
+  );
+};
+
+// The top of every game: back to all games, the game's name and, in a game
+// that can be played online, the "Online" button.
+export const GameShell = ({ emoji, title, onExit, game, children }) => (
   <div className="flex flex-col gap-4 pt-1 ui-fade">
     <div className="flex items-center gap-3">
       <button
@@ -18,6 +36,7 @@ export const GameShell = ({ emoji, title, onExit, children }) => (
         <span aria-hidden="true">{emoji}</span>
         {title}
       </h2>
+      {game && <OnlineButton game={game} />}
     </div>
     {children}
   </div>

@@ -30,9 +30,16 @@ export const timeAgo = (date) => {
 export const shortDepartment = (name = "") =>
   name.match(/\(([^)]+)\)/)?.[1]?.trim() || name.replace(/^Bachelor of /i, "");
 
+// The badge on a chat from the dashboard: "Admin", "Teacher" or "Staff".
+export const staffLabel = (role) =>
+  ({ admin: "Admin", teacher: "Teacher" })[role] || "Staff";
+
 // 950, "1.2K", "3M": short numbers for counts.
 export const shortCount = (n) => {
   if (n < 1000) return String(n);
   if (n < 1e6) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`;
   return `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
 };
+
+// The reactions on a chat message (the server accepts only these).
+export const CHAT_REACTIONS = ["👍", "❤️", "😂", "😮", "😢"];

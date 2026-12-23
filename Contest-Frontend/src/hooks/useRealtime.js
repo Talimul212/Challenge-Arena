@@ -5,19 +5,21 @@ import { toast } from "react-toastify";
 import { loadList } from "../features/campus/serviceApi";
 import { itemAdded } from "../features/campus/campusSlice";
 import {
+  announce,
   connectRealtime,
   disconnectRealtime,
   onRealtime,
 } from "../helpers/realtime";
+import { publicRequest } from "../requestMethod";
 import { emojiOf, isForMe } from "./useNotifications";
 
-const CHECK_EVERY = 30 * 1000;
+const CHECK_EVERY = 10 * 1000;
 
 // Keeps the app connected while a student is logged in, and shows what is new.
 // The live connection brings news and messages at once. The server can run in several
 // copies, and a copy tells only the phones connected to it, so the app also
-// looks for new notifications and messages every 30 seconds: nothing is
-// missed.
+// asks every 10 seconds "is there something new?" (a very small answer) and
+// loads the lists only when there is: nothing waits for a refresh.
 export const useRealtime = () => {
   const myId = useSelector((state) => state?.auth?.currentUser?._id);
   const dispatch = useDispatch();
@@ -121,10 +123,25 @@ export const useRealtime = () => {
     const stopConnect = onRealtime("connect", refresh);
     const onVisible = () => document.visibilityState === "visible" && refresh();
     document.addEventListener("visibilitychange", onVisible);
-    const timer = setInterval(
-      () => document.visibilityState === "visible" && refresh(),
-      CHECK_EVERY,
-    );
+    let last = null;
+    const check = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await publicRequest.get("/pulse");
+        const now = res.data.data;
+        const isNew =
+          last &&
+          (now.notification !== last.notification || now.chat !== last.chat);
+        // The home slider changed in the dashboard.
+        if (last && now.slides !== last.slides) announce("slides");
+        last = now;
+        if (isNew) refresh();
+      } catch {
+        // Offline: the next check comes soon.
+      }
+    };
+    check();
+    const timer = setInterval(check, CHECK_EVERY);
     return () => {
       stopChats();
       stopMessages();

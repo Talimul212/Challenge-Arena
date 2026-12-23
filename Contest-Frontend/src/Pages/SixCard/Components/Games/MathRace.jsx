@@ -4,6 +4,7 @@ import { LuX } from "react-icons/lu";
 import Tabs from "../../../../Components/Common/Tabs";
 import { useNoScroll } from "../../../../hooks/useOnlyOneMenu";
 import { COLORS, buzz, random, shuffle, useBest } from "./gameKit";
+import { reportSolo } from "./onlineKit";
 import { GameShell, Result } from "./parts";
 
 const SOLO_TIME = 60; // seconds
@@ -93,6 +94,7 @@ const Solo = () => {
         clearInterval(tick);
         setPhase("done");
         setIsNewBest(offerBest(scoreRef.current));
+        reportSolo("math", scoreRef.current);
         buzz(80);
       }
     }, 100);
@@ -404,7 +406,7 @@ const MathRace = ({ onExit }) => {
   const [isDueling, setIsDueling] = useState(false);
 
   return (
-    <GameShell emoji="⚡" title="Quick math" onExit={onExit}>
+    <GameShell emoji="⚡" title="Quick math" game="math" onExit={onExit}>
       <Tabs label="Players" options={MODES} value={mode} onChange={setMode} />
       {mode === "solo" ? (
         <Solo />

@@ -7,7 +7,7 @@ export const HOME_PARTS = [
   ["numbers", "🎯", "My numbers", "CGPA, credits and semester"],
   ["news", "✨", "What's new", "Next exam, latest notice, new alerts"],
   ["classes", "📅", "Your classes", "Today's classes and rooms"],
-  ["quote", "💡", "Thought of the day", "A short quote to start the day"],
+  ["quote", "💡", "News and quotes", "Notices, events and a quote of the day"],
   ["study", "📚", "Study shortcuts", "Classes, courses, results, exams"],
   ["campus", "🎈", "Campus life shortcuts", "Notices, tuition, blood bank…"],
   ["play", "🎮", "Break time", "Quick games and news for your field"],

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/logo/BU.png";
 import Avatar from "../Common/Avatar";
-import { shortDate, shortTime } from "../../helpers/format";
+import { shortDate, shortTime, staffLabel } from "../../helpers/format";
 
 const dayOf = (date) => new Date(date).toDateString();
 const when = (date) => {
@@ -17,6 +17,8 @@ const when = (date) => {
 const ChatCard = ({ chat, myId }) => {
   const last = chat.lastMessage;
   const isClass = chat.kind === "class";
+  const isStaff = chat.kind === "staff";
+  const hasLogo = isClass || isStaff;
   const sender =
     last?.sender === myId
       ? "You: "
@@ -44,19 +46,19 @@ const ChatCard = ({ chat, myId }) => {
       }`}
     >
       <span className="relative shrink-0">
-        {isClass ? (
+        {hasLogo ? (
           <span className="w-12 h-12 rounded-full bg-[#F4F7F5] flex items-center justify-center overflow-hidden">
             <img src={logo} alt="" className="w-10 h-10 object-contain" />
           </span>
         ) : (
           <Avatar person={chat} className="w-12 h-12 rounded-full" />
         )}
-        {isClass && (
+        {hasLogo && (
           <span
             className="absolute -right-1 -bottom-1 w-6 h-6 rounded-full bg-white shadow-[0_1px_4px_rgba(19,32,26,0.18)] flex items-center justify-center text-[12px] leading-none"
             aria-hidden="true"
           >
-            👥
+            {isStaff ? "🏫" : "👥"}
           </span>
         )}
       </span>
@@ -73,6 +75,11 @@ const ChatCard = ({ chat, myId }) => {
           {isClass && (
             <span className="shrink-0 text-[11px] font-semibold text-[#0A6AA8] bg-[#E8F5FF] rounded-full px-2 py-0.5">
               Class
+            </span>
+          )}
+          {isStaff && (
+            <span className="shrink-0 text-[11px] font-semibold text-[#9A5B00] bg-[#FFF1DB] rounded-full px-2 py-0.5">
+              {staffLabel(chat.staffRole)}
             </span>
           )}
           {last && (

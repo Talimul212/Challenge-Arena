@@ -1,8 +1,10 @@
 /* eslint-disable react/prop-types */
 import { Suspense, lazy } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import PageHero, { HeroStat } from "../../../../Components/Common/PageHero";
+import PageHero from "../../../../Components/Common/PageHero";
 import { readBest } from "./gameKit";
+import { ActiveMatch, InviteList, OnlineNow, TopThree } from "./Lobby";
+import { useLobby } from "./onlineKit";
 
 // Each game is downloaded only when it is opened.
 const GAMES = [
@@ -11,7 +13,7 @@ const GAMES = [
     emoji: "⭕",
     title: "Tic-tac-toe",
     text: "Three in a row wins.",
-    modes: "vs phone · 2 players",
+    modes: "vs phone · online",
     background: "from-[#E7F8EF] to-[#F6FBF8]",
     Game: lazy(() => import("./TicTacToe")),
   },
@@ -20,7 +22,7 @@ const GAMES = [
     emoji: "🃏",
     title: "Memory match",
     text: "Find all 8 pairs.",
-    modes: "1 or 2 players",
+    modes: "Solo · online",
     best: ["memory", "moves"],
     background: "from-[#F1ECFF] to-[#F9F7FF]",
     Game: lazy(() => import("./MemoryMatch")),
@@ -30,7 +32,7 @@ const GAMES = [
     emoji: "⚡",
     title: "Quick math",
     text: "Beat the 60-second clock.",
-    modes: "Solo · 2-player duel",
+    modes: "Solo · online",
     best: ["math", "right"],
     background: "from-[#FFF1DB] to-[#FFF9EF]",
     Game: lazy(() => import("./MathRace")),
@@ -40,12 +42,18 @@ const GAMES = [
     emoji: "🔤",
     title: "Word scramble",
     text: "Fix the mixed-up words.",
-    modes: "1 or 2 players",
+    modes: "Solo · online",
     best: ["words", "points"],
     background: "from-[#E8F5FF] to-[#F5FAFF]",
     Game: lazy(() => import("./WordScramble")),
   },
 ];
+
+const OnlineMatch = lazy(() => import("./OnlineMatch"));
+const Leaderboard = lazy(() => import("./Leaderboard"));
+const OnlinePlay = lazy(() =>
+  import("./Lobby").then((module) => ({ default: module.OnlinePlay })),
+);
 
 const Loading = () => (
   <p role="status" className="py-16 text-center ui-muted">
@@ -53,13 +61,17 @@ const Loading = () => (
   </p>
 );
 
-// Small games for a study break. They need no internet and no account:
-// play against the phone, or with a friend on the same phone.
+// Small games for a study break: alone or with a friend on one phone (no
+// internet needed), or online with other students, for the leaderboard.
+// The address says what is open: ?play=ttt, ?online=ttt, ?match=<id> or
+// ?view=board, so the phone's back button works.
 const Games = () => {
   const [params, setParams] = useSearchParams();
   const { state } = useLocation();
   const navigate = useNavigate();
   const open = GAMES.find((game) => game.id === params.get("play"));
+  const onlineGame = GAMES.find((game) => game.id === params.get("online"));
+  const matchId = params.get("match");
 
   // Opening a game adds a step, so the phone's back button returns here.
   const exit = () => {
@@ -67,31 +79,40 @@ const Games = () => {
     else setParams({}, { replace: true });
   };
 
-  if (open) {
-    const { Game } = open;
-    return (
-      <Suspense fallback={<Loading />}>
-        <Game onExit={exit} />
-      </Suspense>
-    );
-  }
+  let screen = null;
+  if (matchId) screen = <OnlineMatch key="match" id={matchId} onExit={exit} />;
+  else if (onlineGame)
+    screen = <OnlinePlay game={onlineGame.id} onExit={exit} />;
+  else if (params.get("view") === "board")
+    screen = <Leaderboard onExit={exit} />;
+  else if (open) screen = <open.Game onExit={exit} />;
+  if (screen) return <Suspense fallback={<Loading />}>{screen}</Suspense>;
 
+  return (
+    <Hub onOpen={(next) => setParams(next, { state: { fromGames: true } })} />
+  );
+};
+
+const Hub = ({ onOpen }) => {
+  const { lobby, isFailed, reload } = useLobby();
   return (
     <div className="flex flex-col gap-4 pt-1">
       <PageHero
         name="Games"
         label="Study break"
-        title="Play a quick game"
-        text="Four small games for a short break. Play against the phone, or with a friend on one phone."
+        title="Play, win, climb the board"
+        text="Play alone, with a friend on one phone, or online with students from the university."
         emoji="🎮"
         theme="violet"
       >
-        <div className="flex flex-wrap gap-2 mt-3">
-          <HeroStat>🕹️ 4 games</HeroStat>
-          <HeroStat>📴 Works offline</HeroStat>
-          <HeroStat>👥 2 players</HeroStat>
-        </div>
+        <TopThree lobby={lobby} onOpen={() => onOpen({ view: "board" })} />
       </PageHero>
+
+      <ActiveMatch active={lobby?.active} />
+      <InviteList invites={lobby?.invites} onAnswer={reload} />
+      <OnlineNow lobby={lobby} isFailed={isFailed} />
+
+      <h3 className="mx-1 -mb-1 text-[17px] font-bold">🕹️ Pick a game</h3>
 
       <div className="grid grid-cols-2 gap-3">
         {GAMES.map((game) => {
@@ -100,9 +121,7 @@ const Games = () => {
             <button
               key={game.id}
               type="button"
-              onClick={() =>
-                setParams({ play: game.id }, { state: { fromGames: true } })
-              }
+              onClick={() => onOpen({ play: game.id })}
               className={`relative overflow-hidden text-left rounded-[22px] p-4 bg-gradient-to-br ${game.background} shadow-[0_1px_2px_rgba(19,32,26,0.06)] active:scale-[0.97] duration-150 flex flex-col min-h-[172px]`}
             >
               <span
@@ -133,7 +152,8 @@ const Games = () => {
       </div>
 
       <p className="text-[12px] leading-4 ui-muted text-center px-6">
-        Best scores are saved on this phone only.
+        Online win: 3 points · draw: 1 · each round alone: 1 (up to 20 a day).
+        Your best scores alone go to the leaderboard too.
       </p>
     </div>
   );

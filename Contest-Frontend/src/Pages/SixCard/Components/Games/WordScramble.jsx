@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { LuLightbulb, LuShuffle, LuSkipForward } from "react-icons/lu";
 import Tabs from "../../../../Components/Common/Tabs";
 import { COLORS, buzz, shuffle, useBest } from "./gameKit";
+import { reportSolo } from "./onlineKit";
 import { GameShell, Result, ScoreBar } from "./parts";
 
 // Campus and study words, each with a small clue.
@@ -94,7 +95,10 @@ const WordScramble = ({ onExit }) => {
     const next = index + 1;
     if (next >= round.length) {
       setState("done");
-      if (mode === "one") setIsNewBest(offerBest(nextScores[0]));
+      if (mode === "one") {
+        setIsNewBest(offerBest(nextScores[0]));
+        reportSolo("words", nextScores[0]);
+      }
       buzz(80);
       return;
     }
@@ -200,7 +204,7 @@ const WordScramble = ({ onExit }) => {
   }
 
   return (
-    <GameShell emoji="🔤" title="Word scramble" onExit={onExit}>
+    <GameShell emoji="🔤" title="Word scramble" game="words" onExit={onExit}>
       <Tabs label="Players" options={MODES} value={mode} onChange={restart} />
 
       {mode === "two" ? (

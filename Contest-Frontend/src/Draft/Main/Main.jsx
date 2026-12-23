@@ -3,9 +3,11 @@ import { Outlet, useLocation } from "react-router-dom";
 import NavBar from "../../Components/NavBar/Navbar/NavBar";
 import BottomBar from "../../Components/BottomBar/BottomBar";
 import { useRealtime } from "../../hooks/useRealtime";
+import { useGameInvites } from "../../hooks/useGameInvites";
 
 const Main = () => {
   useRealtime();
+  useGameInvites();
   const location = useLocation();
   const path = location.pathname.split("/")[1];
   const excludeRoute = [
