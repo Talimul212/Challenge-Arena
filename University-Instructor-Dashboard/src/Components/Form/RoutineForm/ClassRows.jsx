@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
-const INPUT =
-  "focus:outline-none border-b-[1px] mb-2 w-full border-gray-400 bg-transparent";
+import { LuX } from "react-icons/lu";
+import { INPUT } from "../../../helpers/ui";
+import Dropdown from "../../Common/Dropdown";
 
 const Select = ({ label, options, value, onChange }) => (
-  <select
+  <Dropdown
     aria-label={label}
     className={INPUT}
     required
@@ -17,7 +18,7 @@ const Select = ({ label, options, value, onChange }) => (
     {[...new Set([...options, ...(value ? [value] : [])])].map((option) => (
       <option key={option}>{option}</option>
     ))}
-  </select>
+  </Dropdown>
 );
 
 // The classes of one day. courses: the courses of the selected batch.
@@ -46,15 +47,18 @@ const ClassRows = ({ value = [], onChange, courses, teachers }) => {
     ]);
 
   return (
-    <div>
+    <div className="space-y-2">
       {value.map((row, index) => (
-        <div key={index} className="flex items-center gap-3">
+        <div
+          key={index}
+          className="grid gap-2 rounded-2xl bg-[#F7FAF8] p-2 ring-1 ring-slate-200/70 sm:grid-cols-[136px_136px_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center"
+        >
           {["start", "end"].map((name) => (
             <input
               key={name}
               type="time"
               aria-label={name === "start" ? "Start time" : "End time"}
-              className={`${INPUT} max-w-[110px]`}
+              className={`${INPUT} px-2`}
               required
               value={row[name]}
               onChange={(e) => set(index, { [name]: e.target.value })}
@@ -75,23 +79,25 @@ const ClassRows = ({ value = [], onChange, courses, teachers }) => {
           <button
             type="button"
             title="Remove class"
-            className="text-[#d33]"
+            aria-label="Remove class"
+            className="grid h-10 w-10 place-items-center justify-self-end rounded-full text-slate-500 ring-1 ring-slate-200 hover:bg-red-50 hover:text-red-700"
             onClick={() => onChange(value.filter((_, i) => i !== index))}
           >
-            ✕
+            <LuX size={16} aria-hidden="true" />
           </button>
         </div>
       ))}
       <button
         type="button"
-        className="text-[#00bf63] text-sm font-semibold"
+        className="inline-flex items-center rounded-full px-1 text-sm font-semibold text-[#0F7A47] hover:underline"
         onClick={add}
       >
         + Add a class
       </button>
       {!courses.length && (
-        <p className="text-gray-400 text-sm">
-          Select a batch that has courses. Courses are added on the Courses page.
+        <p className="text-sm text-slate-500">
+          Select a batch that has courses. Courses are added on the Courses
+          page.
         </p>
       )}
     </div>

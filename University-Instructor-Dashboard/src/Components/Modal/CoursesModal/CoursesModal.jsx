@@ -1,143 +1,100 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-const CoursesModal = ({ modalData, type }) => {
+import { LuBookMarked, LuX } from "react-icons/lu";
+
+const Info = ({ label, children }) => (
+  <div className="rounded-2xl bg-[#F1F6F3] px-4 py-3">
+    <dt className="text-[11px] font-semibold text-slate-500">{label}</dt>
+    <dd className="mt-0.5 break-words text-sm font-semibold text-[#0B1F14]">
+      {children || "–"}
+    </dd>
+  </div>
+);
+
+// One course with its books. Opened with showModal() on #my_modal_4.
+const CoursesModal = ({ course }) => {
+  const books = course?.relatedBooks || [];
   return (
-    <div>
-      {type == "teachersCourse" ? (
-        <dialog id="my_modal_4" className="modal">
-          <div className="modal-box">
-            <form method="dialog">
-              {/* if there is a button in form, it will close the modal */}
-              <button className="bg-[#00bf63] hover:text-black text-white rounded-full text-sm w-5 absolute right-2 top-2">
-                ✕
-              </button>
-            </form>
-            <div>
-              {modalData?.map((item, i) => (
-                <div key={item?._id} className="mb-5">
-                  <p className=" font-medium">Course: {i + 1}</p>
-                  <div>
-                    <span className="font-medium text-[#00bf63]">
-                      Course Name:{" "}
+    <dialog
+      id="my_modal_4"
+      className="modal bg-[#0B1F14]/40"
+      aria-labelledby="h-course"
+    >
+      <div className="modal-box max-w-2xl rounded-[28px] bg-white p-0 shadow-[0_30px_80px_-30px_rgba(5,20,12,0.6)] ring-1 ring-slate-100">
+        <form method="dialog">
+          <button
+            title="Close"
+            aria-label="Close"
+            className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-[#17603D] hover:text-white"
+          >
+            <LuX size={18} aria-hidden="true" />
+          </button>
+        </form>
+        <div className="rounded-t-[28px] bg-gradient-to-br from-[#0C8253] via-[#0A6E46] to-[#07532F] px-6 pb-5 pt-6 text-white">
+          <span className="rounded-full bg-[#9BE15D] px-2.5 py-0.5 text-xs font-bold text-[#0B1F14]">
+            {course?.courseCode}
+          </span>
+          <h3
+            id="h-course"
+            className="mt-2 pe-10 text-xl font-bold tracking-tight"
+          >
+            {course?.courseName}
+          </h3>
+          <p className="mt-0.5 text-sm text-white/75">{course?.department}</p>
+        </div>
+        <div className="px-6 pb-6">
+          <dl className="mt-4 grid gap-2 sm:grid-cols-3">
+            <Info label="Credits">{course?.credits}</Info>
+            <Info label="Hours">{course?.hours}</Info>
+            <Info label="Type">{course?.type}</Info>
+            <Info label="Teacher">{course?.teacherName}</Info>
+            <div className="sm:col-span-2">
+              <Info label="Batches">{course?.batch?.join(", ")}</Info>
+            </div>
+          </dl>
+          <h4 className="mt-6 flex items-center gap-2 text-sm font-bold text-[#0B1F14]">
+            <LuBookMarked
+              size={16}
+              aria-hidden="true"
+              className="text-[#0F7A47]"
+            />
+            Related books: {books.length}
+          </h4>
+          {books.length ? (
+            <ol className="mt-3 space-y-2">
+              {books.map((book, i) => (
+                <li
+                  key={book._id || i}
+                  className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 ring-1 ring-slate-200/70"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#E3F6EB] text-xs font-bold text-[#0F7A47]">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-[#0B1F14]">
+                      {book.title}
                     </span>
-                    {item?.courseName}
-                  </div>
-                  <div className="flex mt-2 justify-between gap-3">
-                    <div>
-                      <span className="font-medium text-[#00bf63]">
-                        Credits:{" "}
+                    {book.author && (
+                      <span className="text-xs text-slate-500">
+                        by {book.author}
                       </span>
-                      {item?.credits}
-                    </div>
-                    <div>
-                      {" "}
-                      <span className="font-medium text-[#00bf63]">
-                        hours: {"  "}
-                      </span>
-                      {item?.hours}
-                    </div>
-                    <div>
-                      <span className="font-medium text-[#00bf63]">
-                        Course Type:{" "}
-                      </span>{" "}
-                      {item?.type}
-                    </div>
-                  </div>
-                </div>
+                    )}
+                  </span>
+                </li>
               ))}
-            </div>
-          </div>
-        </dialog>
-      ) : type == "courseDetails" ? (
-        <>
-          <dialog id="my_modal_4" className="modal">
-            <div className="modal-box p-0 w-[41%] py-4 max-w-5xl flex justify-between flex-col items-center">
-              <form method="dialog">
-                {/* if there is a button in form, it will close the modal */}
-                <button className="bg-[#00bf63] hover:text-black text-white rounded-full text-sm w-5 absolute right-2 top-2">
-                  ✕
-                </button>
-              </form>
-              <h3 className="font-bold text-lg mb-2">Course Details:</h3>
-
-              <div className="flex justify-start gap-2">
-                <div>
-                  <p className="flex gap-2">
-                    <span className="text-[#00bf63]">Course Name: </span>{" "}
-                    {modalData?.courseName}
-                  </p>
-                  <div className="mt-3 flex justify-between">
-                    <p className="flex gap-2">
-                      {" "}
-                      <span className="text-[#00bf63]">Course Teacher:</span>
-                      {modalData?.teacherName}
-                    </p>
-                    <p className="flex gap-2">
-                      {" "}
-                      <span className="text-[#00bf63]">Course Code:</span>
-                      {modalData?.courseCode}
-                    </p>
-                  </div>
-                  <div className="flex justify-between mt-4">
-                    <p className=" flex gap-2">
-                      <span className="text-[#00bf63]">Credits: </span>
-                      {modalData?.credits}
-                    </p>
-                    <p className="flex gap-2">
-                      {" "}
-                      <span className="text-[#00bf63]">Course Hours:</span>
-                      {modalData?.hours}
-                    </p>
-                    <p className="flex gap-2">
-                      {" "}
-                      <span className="text-[#00bf63]">Course Type:</span>
-                      {modalData?.type}
-                    </p>
-                  </div>
-
-                  <p className="mt-5 gap-3 flex  justify-center items-center">
-                    {" "}
-                    <span className="text-[#00bf63]">Course Department:</span>
-                    {modalData?.department}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </dialog>
-        </>
-      ) : (
-        <>
-          <dialog id="my_modal_3" className="modal">
-            <div className="modal-box">
-              <form method="dialog">
-                {/* if there is a button in form, it will close the modal */}
-                <button className="bg-[#00bf63] hover:text-black text-white rounded-full text-sm w-5 absolute right-2 top-2">
-                  ✕
-                </button>
-              </form>
-              <h3 className="font-bold text-lg mb-2">
-                {modalData?.length} Related Books List:
-              </h3>
-              {modalData?.map((item, i) => (
-                <div className="flex justify-start gap-2" key={item._id}>
-                  <p className="font-[500]">{i + 1}.</p>
-                  <div>
-                    <p className="flex gap-2">
-                      <span className="text-[#00bf63]">Books Name: </span>{" "}
-                      {item?.title}
-                    </p>
-                    <p className="py-2 flex gap-2">
-                      <span className="text-[#00bf63]">Author: </span>
-                      {item?.author}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </dialog>
-        </>
-      )}
-    </div>
+            </ol>
+          ) : (
+            <p className="mt-3 rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-center text-sm text-slate-500">
+              No book added yet.
+            </p>
+          )}
+        </div>
+      </div>
+      <form method="dialog" className="modal-backdrop">
+        <button tabIndex={-1} aria-hidden="true">
+          close
+        </button>
+      </form>
+    </dialog>
   );
 };
 

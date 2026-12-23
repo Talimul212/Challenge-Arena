@@ -1,16 +1,30 @@
 /* eslint-disable react/prop-types */
-// The departments beside the picture of a routine page.
-const DepartmentList = ({ names, selected, onSelect }) =>
-  names.map((name, i) => (
-    <p
-      key={name}
-      onClick={() => onSelect(name)}
-      className={`${i < names.length - 1 ? "border-b-2" : ""} ${
-        name === selected ? "text-[#00bf63]" : ""
-      } p-2  cursor-pointer hover:text-[#00bf63] duration-700`}
-    >
-      {name}
-    </p>
-  ));
+import { facultyShort } from "../../helpers/students";
+import { TAB_OFF, TAB_ON } from "../../helpers/ui";
+
+// The department tabs of a routine page. The tab shows the short name; the
+// full name is there for screen readers and as a tooltip.
+const DepartmentList = ({ names, selected, onSelect }) => (
+  <div
+    role="tablist"
+    aria-label="Departments"
+    className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+  >
+    {names.map((name) => (
+      <button
+        key={name}
+        type="button"
+        role="tab"
+        title={name}
+        aria-selected={name === selected}
+        onClick={() => onSelect(name)}
+        className={name === selected ? TAB_ON : TAB_OFF}
+      >
+        <span aria-hidden="true">{facultyShort(name)}</span>
+        <span className="sr-only">{name}</span>
+      </button>
+    ))}
+  </div>
+);
 
 export default DepartmentList;

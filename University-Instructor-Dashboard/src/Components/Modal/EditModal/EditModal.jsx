@@ -1,10 +1,17 @@
 /* eslint-disable react/prop-types */
 import { useRef, useState } from "react";
+import { LuX } from "react-icons/lu";
 import Checks from "../../Common/Checks";
+import PhotoPicker from "../../Common/PhotoPicker";
 import { uploadImage } from "../../../helpers/uploadImage";
-
-const INPUT =
-  "focus:outline-none border-b-[1px] mb-2 w-full border-gray-400 focus-visible:no-underline bg-transparent";
+import {
+  BTN_DARK,
+  BTN_GHOST,
+  INPUT,
+  LABEL,
+  TEXTAREA,
+} from "../../../helpers/ui";
+import Dropdown from "../../Common/Dropdown";
 
 const read = (value, values) =>
   typeof value === "function" ? value(values) : value;
@@ -15,12 +22,13 @@ const Books = ({ value = [], onChange }) => {
       value.map((book, i) => (i === index ? { ...book, [name]: text } : book))
     );
   return (
-    <div>
+    <div className="space-y-2">
       {value.map((book, index) => (
-        <div key={index} className="flex items-center gap-3">
+        <div key={index} className="flex items-center gap-2">
           <input
             className={INPUT}
             placeholder="Book Name"
+            aria-label={`Book ${index + 1} name`}
             required
             value={book.title || ""}
             onChange={(e) => set(index, "title", e.target.value)}
@@ -28,22 +36,24 @@ const Books = ({ value = [], onChange }) => {
           <input
             className={INPUT}
             placeholder="Author Name"
+            aria-label={`Book ${index + 1} author`}
             value={book.author || ""}
             onChange={(e) => set(index, "author", e.target.value)}
           />
           <button
             type="button"
             title="Remove book"
-            className="text-[#d33]"
+            aria-label="Remove book"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-500 ring-1 ring-slate-200 hover:bg-red-50 hover:text-red-700 hover:ring-red-200"
             onClick={() => onChange(value.filter((_, i) => i !== index))}
           >
-            ✕
+            <LuX size={16} aria-hidden="true" />
           </button>
         </div>
       ))}
       <button
         type="button"
-        className="text-[#00bf63] text-sm font-semibold"
+        className="inline-flex items-center rounded-full px-1 text-sm font-semibold text-[#0F7A47] hover:underline"
         onClick={() => onChange([...value, { title: "", author: "" }])}
       >
         + Add a book
@@ -77,12 +87,11 @@ const Field = ({ field, values, set }) => {
   }
   if (type === "photo") {
     return (
-      <input
-        className="block my-2 text-sm"
-        type="file"
-        accept="image/*"
+      <PhotoPicker
         name={name}
-        onChange={(e) => set(name, e.target.files[0])}
+        value={value}
+        round={field.round}
+        onChange={(file) => set(name, file)}
       />
     );
   }
@@ -96,7 +105,7 @@ const Field = ({ field, values, set }) => {
   if (type === "select") {
     const names = options.map((option) => option.value ?? option);
     return (
-      <select {...common}>
+      <Dropdown {...common}>
         <option value="" disabled={common.required}>
           {placeholder || "Select"}
         </option>
@@ -106,12 +115,18 @@ const Field = ({ field, values, set }) => {
             {option.label ?? option}
           </option>
         ))}
-      </select>
+      </Dropdown>
     );
   }
   if (type === "textarea") {
     return (
-      <textarea {...common} {...limits} rows={4} placeholder={placeholder} />
+      <textarea
+        {...common}
+        {...limits}
+        className={TEXTAREA}
+        rows={4}
+        placeholder={placeholder}
+      />
     );
   }
   return (
@@ -128,7 +143,14 @@ const Field = ({ field, values, set }) => {
 // One form for adding and editing. The parent shows it only while it is open.
 // fields: [{ name, label, type, options, required, showIf, resets, render }]
 // onSave gets the values and returns true when they were saved.
-const EditModal = ({ title, fields, values: start, onSave, onClose }) => {
+const EditModal = ({
+  title,
+  fields,
+  values: start,
+  onSave,
+  onClose,
+  wide = false,
+}) => {
   const [values, setValues] = useState(start || {});
   const [isSaving, setIsSaving] = useState(false);
   const isSending = useRef(false); // blocks a second tap while saving
@@ -164,31 +186,59 @@ const EditModal = ({ title, fields, values: start, onSave, onClose }) => {
   };
 
   return (
-    <div className="modal modal-open" role="dialog" aria-label={title}>
-      <div className="modal-box max-w-2xl text-left whitespace-normal">
-        <button
-          type="button"
-          title="Close"
-          onClick={onClose}
-          className="bg-[#00bf63] hover:text-black text-white rounded-full text-sm w-5 absolute right-2 top-2"
-        >
-          ✕
-        </button>
-        <h3 className="font-bold text-lg mb-4">{title}</h3>
-        <form onSubmit={handleSubmit}>
-          {shown.map((field) => (
-            <div key={field.name} className="mb-2">
-              <p className="text-[#00bf63] text-sm">{field.label}</p>
-              <Field field={field} values={values} set={set} />
-            </div>
-          ))}
+    <div
+      className="modal modal-open bg-[#0B1F14]/40"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        className={`modal-box max-h-[90vh] ${wide ? "max-w-3xl" : "max-w-2xl"} whitespace-normal rounded-[28px] bg-white p-0 text-left shadow-[0_30px_80px_-30px_rgba(5,20,12,0.6)] ring-1 ring-slate-100`}
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 bg-white px-6 py-4">
+          <h3 className="text-lg font-bold tracking-tight text-[#0B1F14]">
+            {title}
+          </h3>
           <button
-            type="submit"
-            disabled={isSaving}
-            className="bg-[#00bf63] disabled:bg-gray-400 mt-2 text-white font-semibold px-5 py-1 rounded shadow-lg"
+            type="button"
+            title="Close"
+            aria-label="Close"
+            onClick={onClose}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-[#17603D] hover:text-white"
           >
-            {isSaving ? "Saving..." : "SAVE"}
+            <LuX size={18} aria-hidden="true" />
           </button>
+        </div>
+        <form onSubmit={handleSubmit} className="px-6 pb-6 pt-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {shown.map((field) => {
+              const isWide =
+                ["checks", "books", "textarea", "photo"].includes(field.type) ||
+                field.render ||
+                field.wide;
+              const isGroup =
+                ["checks", "books", "photo"].includes(field.type) ||
+                field.render;
+              const Wrap = isGroup ? "div" : "label";
+              return (
+                <Wrap
+                  key={field.name}
+                  className={`block ${isWide ? "sm:col-span-2" : ""}`}
+                >
+                  <span className={LABEL}>{field.label}</span>
+                  <Field field={field} values={values} set={set} />
+                </Wrap>
+              );
+            })}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+            <button type="button" onClick={onClose} className={BTN_GHOST}>
+              Cancel
+            </button>
+            <button type="submit" disabled={isSaving} className={BTN_DARK}>
+              {isSaving ? "Saving..." : "Save"}
+            </button>
+          </div>
         </form>
       </div>
     </div>

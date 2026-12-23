@@ -1,23 +1,27 @@
-/* eslint-disable no-unused-vars */
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FcAddDatabase } from "react-icons/fc";
-import { LiaDatabaseSolid } from "react-icons/lia";
-import { MdCreditScore } from "react-icons/md";
-import CourseTables from "../../../../Components/Table/CourseTables/CourseTables";
 import { useDispatch, useSelector } from "react-redux";
+import { LuBookOpen, LuLandmark, LuPlus } from "react-icons/lu";
+import CourseTables from "../../../../Components/Table/CourseTables/CourseTables";
+import PageHead from "../../../../Components/Common/PageHead";
 import { getFaculty } from "../../../../features/Faculty/serviceApi";
 import LoaderHub from "../../../../Components/Loader/LoaderHub";
 import { getCourses } from "../../../../features/Courses/serviceApi";
 import { useMyFaculty } from "../../../../hooks/useMyFaculty";
 import { useSession } from "../../../../hooks/useSession";
+import { can } from "../../../../helpers/access";
+import { facultyShort } from "../../../../helpers/students";
+import { BTN_DARK, plural } from "../../../../helpers/ui";
+
 const Courses = () => {
   const { totalFaculty, isLoading } = useSelector(
     (state) => state?.facultyList
   );
   const { data } = useSelector((state) => state?.coursesList);
   const dispatch = useDispatch();
-  const { role } = useSession();
+  const session = useSession();
+  // Teachers change only the hours and books, so they add no courses.
+  const canAdd = session.role !== "teacher" && can(session, "courses", "edit");
   const facultyData = useMyFaculty();
   // The faculty page can open this page for one faculty.
   const [selected, setSelected] = useState(useLocation().state?.faculty);
@@ -35,131 +39,82 @@ const Courses = () => {
     return <LoaderHub type={"courses"} />;
   }
 
-  const len = (n) => {
-    const count = data?.filter((it) => it?.department === n);
-    return <p>{count?.length || 0}</p>;
-  };
-  //  === item?.facultyName ? it?.length : " 60"
-  // const FacultyData = [
-  //   {
-  //     id: 1,
-  //     FacultyName: " Computer Science & Engineering",
-  //     CourseCount: "60",
-  //     title: "CSE",
-  //     Credits: "164",
-  //   },
-  //   {
-  //     id: 2,
-  //     FacultyName: " Bachelor of Business Administration",
-  //     CourseCount: "60",
-  //     title: "BBA",
-  //     Credits: "164",
-  //   },
-  //   {
-  //     id: 3,
-  //     FacultyName: "  Bachelor of English",
-  //     CourseCount: "60",
-  //     title: "ENG",
-  //     Credits: "164",
-  //   },
-  //   {
-  //     id: 4,
-  //     FacultyName:
-  //       "   Bachelor of Social Science in Governance & Development Studies",
-  //     CourseCount: "60",
-  //     title: "GDS",
-  //     Credits: "164",
-  //   },
-  //   {
-  //     id: 5,
-  //     FacultyName: "   Bachelor of Hospitality &Tourism Management (HTM)",
-  //     CourseCount: "60",
-  //     title: "HTM",
-  //     Credits: "164",
-  //   },
-  // ];
+  const list = facultyData || [];
+  const countOf = (facultyName) =>
+    data?.filter((item) => item?.department === facultyName).length || 0;
+  const total = list.reduce((sum, item) => sum + countOf(item.facultyName), 0);
+
   return (
-    <div className="me-6">
-      <div className="flex justify-center gap-5 items-center flex-wrap ">
-        {facultyData?.map((item, i) => (
-          <div
-            key={item._id}
-            onClick={() => setSelected(item.facultyName)}
-            className={`${
-              type == item.facultyName
-                ? "bg-[#00bf63]  duration-1000"
-                : "bg-white duration-700 "
-            }card w-[395px] h-[140px]  rounded-md shadow-md cursor-pointer`}
+    <div className="space-y-5">
+      <PageHead
+        title="Courses"
+        note="Pick a faculty to see its courses, who teaches them, the books and the marks."
+        chips={[
+          { label: plural(total, "course"), Icon: LuBookOpen },
+          { label: plural(list.length, "faculty"), Icon: LuLandmark },
+        ]}
+      >
+        {canAdd && type && (
+          <Link
+            to={`/UI/${name}/coursesForm/${encodeURIComponent(type)}`}
+            className={BTN_DARK}
           >
-            <div className="card-body p-5">
-              <h2
-                className={`${
-                  type == item.facultyName
-                    ? "text-white duration-700 text-center "
-                    : " duration-700 text-center "
-                }text-center  font-semibold h-[70px] text-lg `}
+            <LuPlus size={16} aria-hidden="true" />
+            Add course
+          </Link>
+        )}
+      </PageHead>
+
+      {list.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="Faculties"
+          className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2"
+        >
+          {list.map((item) => {
+            const isOn = item.facultyName === type;
+            const count = countOf(item.facultyName);
+            return (
+              <button
+                key={item._id}
+                type="button"
+                role="tab"
+                aria-selected={isOn}
+                onClick={() => setSelected(item.facultyName)}
+                className={`w-[230px] shrink-0 rounded-[22px] p-4 text-left ring-1 transition duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#00bf63]/30 ${
+                  isOn
+                    ? "bg-[#0B1F14]/90 text-white ring-white/10 shadow-[0_16px_32px_-18px_rgba(5,20,12,0.8)]"
+                    : "bg-white text-[#0B1F14] ring-slate-200/70 hover:-translate-y-0.5 hover:ring-[#2E9E5B]/40"
+                }`}
               >
-                {item.facultyName}
-              </h2>
-              <div className="flex  justify-between items-center">
-                <div
-                  className={` ${
-                    type == item.facultyName
-                      ? "text-white duration-700 text-center "
-                      : "  text-center "
-                  }flex justify-between  items-center text-[#00bf63]`}
-                >
-                  <LiaDatabaseSolid size={24} />
-                  Courses:
-                  <p
-                    className={` ${
-                      type == item.facultyName
-                        ? "text-white duration-700 text-center "
-                        : " duration-700 text-center "
-                    } text-gray-500 font-semibold  ms-1`}
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xl font-bold tracking-tight">
+                    {facultyShort(item.facultyName)}
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      isOn
+                        ? "bg-[#9BE15D] text-[#0B1F14]"
+                        : "bg-[#E3F6EB] text-[#0F6B40]"
+                    }`}
                   >
-                    {len(item?.facultyName)}
-                  </p>
-                </div>
-                <div
-                  className={` ${
-                    type == item.facultyName
-                      ? "text-white duration-700 text-center flex justify-between items-center"
-                      : " duration-700 text-center text-[#38b6ff] flex justify-between items-center"
-                  } `}
+                    {count} {count === 1 ? "course" : "courses"}
+                  </span>
+                </span>
+                <span
+                  className={`mt-1 line-clamp-2 min-h-[2rem] text-xs ${
+                    isOn ? "text-white/70" : "text-slate-500"
+                  }`}
                 >
-                  <MdCreditScore size={24} />
-                  Credits:
-                  <p
-                    className={` ${
-                      type == item.facultyName
-                        ? "text-white duration-700 text-center "
-                        : " duration-700 text-center "
-                    } text-gray-500 font-semibold  ms-1`}
-                  >
-                    {" "}
-                    {item.totalCredits}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className=" duration-700 mt-6">
-        <div className="flex items-center justify-between  mt-2 text-lg font-semibold shadow-lg mb-1  bg-white rounded p-2 ">
-          <p>Department of {type}</p>
-          {role === "admin" && type && (
-            <Link
-              to={`/UI/${name}/coursesForm/${encodeURIComponent(type)}`}
-              className="bg-[#00bf63] duration-700 px-4 rounded shadow hover:text-[#38b6ff] border hover:bg-transparent hover:border-[#38b6ff]  text-white py-1"
-            >
-              <FcAddDatabase />
-            </Link>
-          )}
+                  {item.facultyName}
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <CourseTables data={data} type={type} name={name} />
-      </div>
+      )}
+
+      <CourseTables data={data} type={type} name={name} faculty={faculty} />
     </div>
   );
 };

@@ -1,50 +1,75 @@
 /* eslint-disable react/prop-types */
-import { FaClipboardCheck, FaEye, FaRegEdit } from "react-icons/fa";
-import { BsTrash } from "react-icons/bs";
+import {
+  LuClipboardCheck,
+  LuEye,
+  LuMessageCircle,
+  LuPencil,
+  LuTrash2,
+} from "react-icons/lu";
+
+const BUTTON =
+  "inline-grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors cursor-pointer";
+const NORMAL = `${BUTTON} hover:border-[#00bf63] hover:bg-[#E7F8EF] hover:text-[#0F7A47]`;
+const DANGER = `${BUTTON} hover:border-red-300 hover:bg-red-50 hover:text-red-700`;
 
 // The buttons of one table row. A button without a handler is not shown.
 const RowActions = ({
   onView,
+  onMessage,
   onMarks,
   onEdit,
   onDelete,
-  className = "mt-4",
+  className = "h-full",
 }) => (
-  <div className={`flex justify-start items-center gap-2 ${className}`}>
+  <div className={`flex justify-start items-center gap-1.5 ${className}`}>
     {onView && (
       <button
         title="View"
-        className="bg-[#00bf63] text-white border px-2 rounded shadow hover:bg-transparent hover:border-[#38b6ff] hover:text-[#38b6ff] cursor-pointer duration-700"
+        aria-label="View"
+        className={NORMAL}
         onClick={onView}
       >
-        <FaEye size={17} />
+        <LuEye size={16} aria-hidden="true" />
+      </button>
+    )}
+    {onMessage && (
+      <button
+        title="Message"
+        aria-label="Message"
+        className={NORMAL}
+        onClick={onMessage}
+      >
+        <LuMessageCircle size={16} aria-hidden="true" />
       </button>
     )}
     {onMarks && (
       <button
         title="Marks"
-        className="bg-[#00bf63] text-white border px-2 rounded shadow hover:bg-transparent hover:border-[#38b6ff] hover:text-[#38b6ff] cursor-pointer duration-700"
+        aria-label="Marks"
+        className={NORMAL}
         onClick={onMarks}
       >
-        <FaClipboardCheck size={17} />
+        <LuClipboardCheck size={16} aria-hidden="true" />
       </button>
     )}
     {onEdit && (
       <button
         title="Edit"
-        className="bg-[#00bf63] text-white border px-2 rounded shadow hover:bg-transparent hover:border-[#38b6ff] hover:text-[#38b6ff] cursor-pointer duration-700"
+        aria-label="Edit"
+        className={NORMAL}
         onClick={onEdit}
       >
-        <FaRegEdit size={17} />
+        <LuPencil size={16} aria-hidden="true" />
       </button>
     )}
     {onDelete && (
       <button
         title="Delete"
-        className="bg-[#38b6ff] text-white border px-2 rounded shadow hover:bg-transparent hover:border-[#d33] hover:text-[#d33] cursor-pointer duration-700"
+        aria-label="Delete"
+        className={DANGER}
         onClick={onDelete}
       >
-        <BsTrash size={17} />
+        <LuTrash2 size={16} aria-hidden="true" />
       </button>
     )}
   </div>

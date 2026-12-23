@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./Routers/Routers/router.jsx";

@@ -1,15 +1,26 @@
 /* eslint-disable react/prop-types */
-// The white title bar above a list, with an optional button on the right.
-const PageTitle = ({ title, icon, onAdd }) => (
-  <div className="flex items-center justify-between  mt-2 text-lg font-semibold shadow-lg mb-1  bg-white rounded p-2 ">
-    <p>{title}</p>
+import { BTN_DARK } from "../../helpers/ui";
+
+// The title row above a list, with an optional add button on the right.
+const PageTitle = ({ title, note, icon, onAdd, addLabel = "Add" }) => (
+  <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="min-w-0">
+      <h2 className="truncate text-[17px] font-bold tracking-tight text-[#0B1F14]">
+        {String(title).replace(/:$/, "")}
+      </h2>
+      {note && <p className="mt-0.5 text-sm text-slate-600">{note}</p>}
+    </div>
     {onAdd && (
       <button
+        type="button"
         title="Add"
         onClick={onAdd}
-        className="bg-[#00bf63] duration-700 px-4 rounded shadow hover:text-[#38b6ff] border hover:bg-transparent hover:border-[#38b6ff]  text-white py-1"
+        className={`${BTN_DARK} h-9`}
       >
-        {icon}
+        <span aria-hidden="true" className="text-base leading-none">
+          {icon}
+        </span>
+        {addLabel}
       </button>
     )}
   </div>

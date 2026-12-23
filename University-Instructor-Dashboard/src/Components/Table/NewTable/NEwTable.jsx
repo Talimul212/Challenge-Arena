@@ -1,16 +1,18 @@
-import { vercel } from "../../../helpers/api";
+/* eslint-disable react/prop-types */
 import { DataGrid } from "@mui/x-data-grid";
-import { useEffect, useState } from "react";
-import { FaAngleDown } from "react-icons/fa";
-import { FaChevronUp } from "react-icons/fa6";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../../../features/users/serviceApi";
 import NewStudentModale from "../../Modal/NewStudentModale/NewStudentModale";
 import EditModal from "../../Modal/EditModal/EditModal";
 import RowActions from "../../Common/RowActions";
-import LoaderHub from "../../Loader/LoaderHub";
 import { useMyFaculty } from "../../../hooks/useMyFaculty";
 import { remove, send } from "../../../helpers/send";
+import StudentAvatar from "../../Common/StudentAvatar";
+import { GRID_SX } from "../../../helpers/ui";
+import { can, canOpen } from "../../../helpers/access";
+import { useSession } from "../../../hooks/useSession";
 
 const between = (from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -55,25 +57,18 @@ const studentFields = (faculties) => [
   },
 ];
 
-const NEwTable = () => {
-  const [open, setOpen] = useState(true);
-  const hanlderOpen = () => {
-    setOpen(!open);
-  };
-
+// The students table with view, edit and delete. "students" is the list to show.
+const NEwTable = ({ students }) => {
   const { totalUser, isLoading } = useSelector((state) => state?.user);
   const [student, setStudent] = useState(null);
   const [editing, setEditing] = useState(null);
   const faculties = useMyFaculty();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const session = useSession();
+  const canChat = canOpen(session, "/UI/studentChat");
+  const canChange = can(session, "students", "edit");
 
-  useEffect(() => {
-    getUser(dispatch);
-  }, [dispatch]);
-
-  if (isLoading && !totalUser) {
-    return <LoaderHub type={"Student"} />;
-  }
   const toggleModal = (id) => {
     document.getElementById("my_modal_3").showModal();
     const single = totalUser.find((item) => item._id == id);
@@ -89,87 +84,91 @@ const NEwTable = () => {
     if (isDeleted) getUser(dispatch);
   };
   const columns = [
-    { field: "studentId", headerName: "S.ID", width: 90 },
+    { field: "studentId", headerName: "ID", width: 80 },
     {
-      field: "photoURL",
-      headerName: "",
-      renderCell: (params) => {
-        return (
-          <div className="">
-            <img
-              className="rounded"
-              src={`${vercel}/images/${params?.row?.photoURL?.filename}`}
-              alt="avatar"
-            />
-            {params.row.name}
+      field: "name",
+      headerName: "Student",
+      flex: 1.4,
+      minWidth: 230,
+      renderCell: ({ row }) => (
+        <div className="flex h-full min-w-0 items-center gap-3">
+          <StudentAvatar student={row} />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate font-semibold text-slate-900">{row.name}</p>
+            <p className="truncate text-xs text-slate-500">
+              {row.email || "No email"}
+            </p>
           </div>
-        );
-      },
-      width: 70,
+        </div>
+      ),
     },
-    { field: "name", headerName: "Name", width: 150 },
-    { field: "email", headerName: "Email", width: 200 },
-    { field: "department", headerName: "Department", width: 150 },
-    { field: "batch", headerName: "Batch", width: 90 },
-    { field: "semseter", headerName: "Semester", width: 90 },
-    { field: "gender", headerName: "Gender", width: 90 },
+    { field: "department", headerName: "Department", flex: 1.2, minWidth: 180 },
+    {
+      field: "batch",
+      headerName: "Batch",
+      flex: 1,
+      minWidth: 170,
+      renderCell: ({ row }) => (
+        <div className="flex h-full min-w-0 flex-col justify-center leading-tight">
+          <p className="truncate text-slate-800">{row.batch}</p>
+          {row.semseter && (
+            <p className="text-xs text-slate-500">Semester {row.semseter}</p>
+          )}
+        </div>
+      ),
+    },
     {
       field: "createdAt",
-      headerName: "Admission Data",
-      width: 120,
-      valueFormatter: (value) => value?.split("T")[0],
+      headerName: "Joined",
+      width: 110,
+      valueFormatter: (value) =>
+        value
+          ? new Date(value).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })
+          : "",
     },
     {
       field: "action",
-      headerName: "Action",
-      width: 150,
-      renderCell: (params) => {
-        return (
-          <RowActions
-            onView={() => toggleModal(params.row._id)}
-            onEdit={() => setEditing(params.row)}
-            onDelete={() => handleDelete(params.row)}
-          />
-        );
-      },
+      headerName: "Actions",
+      sortable: false,
+      width: canChat ? 170 : 130,
+      renderCell: (params) => (
+        <RowActions
+          onView={() => toggleModal(params.row._id)}
+          onMessage={
+            canChat
+              ? () => navigate(`/UI/studentChat?with=${params.row._id}`)
+              : undefined
+          }
+          onEdit={canChange ? () => setEditing(params.row) : undefined}
+          onDelete={canChange ? () => handleDelete(params.row) : undefined}
+        />
+      ),
     },
   ];
+
   return (
-    <div className="mt-5 me-6 mb-6">
-      <div id="student" style={{ height: open ? 400 : 15, width: "100%" }}>
-        <p className="flex items-center justify-between mt-2 text-lg font-semibold shadow-lg mb-1 bg-white rounded p-2">
-          New Student List:
-          {open ? (
-            <span onClick={hanlderOpen}>
-              <FaAngleDown />
-            </span>
-          ) : (
-            <span className="duration-300" onClick={hanlderOpen}>
-              <FaChevronUp />
-            </span>
-          )}
-        </p>
-        {!open ? (
-          ""
-        ) : (
-          <div className="duration-300">
-            <DataGrid
-              rows={
-                totalUser?.map((user, index) => ({ ...user, id: index + 1 })) ||
-                []
-              }
-              columns={columns}
-              className="shadow-lg bg-white"
-              initialState={{
-                pagination: {
-                  paginationModel: { page: 0, pageSize: 5 },
-                },
-              }}
-              rowSelection={false}
-            />
-          </div>
-        )}
-      </div>
+    <div className="p-3">
+      {isLoading && !totalUser ? (
+        <div className="m-5 h-64 animate-pulse rounded-2xl bg-slate-100" />
+      ) : (
+        <DataGrid
+          autoHeight
+          rowHeight={60}
+          rows={(students || []).map((user) => ({ ...user, id: user._id }))}
+          columns={columns}
+          sx={GRID_SX}
+          initialState={{
+            pagination: { paginationModel: { page: 0, pageSize: 10 } },
+          }}
+          pageSizeOptions={[10, 25, 50]}
+          rowSelection={false}
+          localeText={{ noRowsLabel: "No students match." }}
+        />
+      )}
       <NewStudentModale student={student} />
       {editing && (
         <EditModal

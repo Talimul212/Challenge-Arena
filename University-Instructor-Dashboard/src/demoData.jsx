@@ -1,107 +1,146 @@
-import { MdOutlineViewCompactAlt } from "react-icons/md";
-import { FaCodeBranch } from "react-icons/fa6";
-import { LiaChalkboardTeacherSolid } from "react-icons/lia";
-import { SiGoogleclassroom } from "react-icons/si";
-import { MdOutlineGroups } from "react-icons/md";
-import { PiNewspaperClipping } from "react-icons/pi";
-import { IoMdNotifications } from "react-icons/io";
-import { PiExamFill } from "react-icons/pi";
-import { MdOutlineEvent } from "react-icons/md";
-import { LiaDatabaseSolid } from "react-icons/lia";
-import { IoIosImages } from "react-icons/io";
-import { MdOutlineManageAccounts } from "react-icons/md";
-import { MdBloodtype } from "react-icons/md";
-// "roles" says who sees the page in the menu and can open it.
+import {
+  LuBookOpen,
+  LuBuilding2,
+  LuCalendarClock,
+  LuClipboardList,
+  LuDroplet,
+  LuFolderOpen,
+  LuGitBranch,
+  LuGraduationCap,
+  LuImage,
+  LuLayoutDashboard,
+  LuMail,
+  LuMegaphone,
+  LuMessagesSquare,
+  LuNewspaper,
+  LuUserCog,
+  LuUsers,
+} from "react-icons/lu";
+
+// The side menu groups, in order.
+export const menuGroups = ["Main", "Academics", "Campus life", "Admin"];
+
+// "areas" are the functions (see Accounts) that open the page: one is
+// enough. A page without areas is only for admins.
 export const sideBarData = [
   {
-    id: 1,
     route: "/",
-    roles: ["admin", "staff"],
-    title: "Over view",
-    icon: <MdOutlineViewCompactAlt size={24} />,
+    areas: ["overview"],
+    title: "Overview",
+    group: "Main",
+    Icon: LuLayoutDashboard,
   },
   {
-    id: 5,
     route: "/UI/faculty",
-    roles: ["admin", "staff"],
-    title: "Faculty",
-    icon: <MdOutlineGroups size={24} />,
+    areas: ["faculties"],
+    title: "Faculties",
+    group: "Academics",
+    Icon: LuBuilding2,
   },
   {
-    id: 2,
     route: "/UI/batch",
-    roles: ["admin", "staff"],
-    title: "Batch",
-    icon: <FaCodeBranch size={24} />,
+    areas: ["batches"],
+    title: "Batches",
+    group: "Academics",
+    Icon: LuGitBranch,
   },
   {
-    id: 3,
+    route: "/UI/students",
+    areas: ["students"],
+    title: "Students",
+    group: "Academics",
+    Icon: LuUsers,
+  },
+  {
     route: "/UI/teachers",
-    roles: ["admin", "staff"],
+    areas: ["teachers"],
     title: "Teachers",
-    icon: <LiaChalkboardTeacherSolid size={24} />,
+    group: "Academics",
+    Icon: LuGraduationCap,
   },
   {
-    id: 4,
     route: "/UI/courses",
-    roles: ["admin", "staff", "teacher"],
+    areas: ["courses", "marks"],
     title: "Courses",
-    icon: <LiaDatabaseSolid size={24} />,
+    group: "Academics",
+    Icon: LuBookOpen,
   },
   {
-    id: 5,
     route: "/UI/classes",
-    roles: ["admin", "staff", "teacher"],
-    title: "Classes Routine",
-    icon: <SiGoogleclassroom size={24} />,
+    areas: ["classes"],
+    title: "Class routine",
+    group: "Academics",
+    Icon: LuCalendarClock,
   },
   {
-    id: 6,
-    route: "/UI/newsfeed",
-    roles: ["admin", "staff", "teacher"],
-    title: "Newsfeed",
-    icon: <PiNewspaperClipping size={24} />,
-  },
-  {
-    id: 7,
-    route: "/UI/notifications",
-    roles: ["admin"],
-    title: "Notifications",
-    icon: <IoMdNotifications size={24} />,
-  },
-  {
-    id: 6,
     route: "/UI/examSchedules",
-    roles: ["admin", "staff", "teacher"],
-    title: "Exam Schedules ",
-    icon: <PiExamFill size={24} />,
+    areas: ["exams"],
+    title: "Exam schedules",
+    group: "Academics",
+    Icon: LuClipboardList,
   },
   {
-    id: 8,
-    route: "/UI/gallery",
-    roles: ["admin", "staff", "teacher"],
-    title: "Gallery",
-    icon: <IoIosImages size={24} />,
+    route: "/UI/newsfeed",
+    areas: ["newsfeed"],
+    title: "Newsfeed",
+    group: "Campus life",
+    Icon: LuNewspaper,
   },
   {
-    id: 9,
     route: "/UI/noticeEvent",
-    roles: ["admin", "staff", "teacher"],
-    title: "Notice & Event",
-    icon: <MdOutlineEvent size={24} />,
+    areas: ["notices"],
+    title: "Notices & events",
+    group: "Campus life",
+    Icon: LuMegaphone,
   },
   {
-    id: 11,
+    route: "/UI/gallery",
+    areas: ["gallery"],
+    title: "Gallery",
+    group: "Campus life",
+    Icon: LuImage,
+  },
+  {
+    route: "/UI/studentChat",
+    areas: ["chat"],
+    title: "Student chat",
+    group: "Campus life",
+    Icon: LuMessagesSquare,
+  },
+  {
     route: "/UI/bloodBank",
-    roles: ["admin", "staff"],
-    title: "Blood Bank",
-    icon: <MdBloodtype size={24} />,
+    areas: ["blood"],
+    title: "Blood bank",
+    group: "Campus life",
+    Icon: LuDroplet,
   },
   {
-    id: 10,
+    route: "/UI/notifications",
+    areas: ["inbox"],
+    title: "Messages",
+    group: "Admin",
+    Icon: LuMail,
+  },
+  {
+    route: "/UI/media",
+    title: "Media",
+    group: "Admin",
+    Icon: LuFolderOpen,
+  },
+  {
     route: "/UI/accounts",
-    roles: ["admin"],
     title: "Accounts",
-    icon: <MdOutlineManageAccounts size={24} />,
+    group: "Admin",
+    Icon: LuUserCog,
   },
 ];
+
+// The title shown in the top bar for a page.
+export const pageTitle = (path) => {
+  const page = sideBarData.find((item) => item.route === path);
+  if (page) return page.title;
+  if (path === "/UI/profile") return "Profile";
+  if (path === "/UI/teacherForm") return "Add teacher";
+  if (path.includes("/coursesForm/")) return "Course form";
+  return "Dashboard";
+};

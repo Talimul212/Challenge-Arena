@@ -1,66 +1,291 @@
-import PageTitle from "../../../../Components/Common/PageTitle";
-import RowActions from "../../../../Components/Common/RowActions";
-import { dateTime } from "../../../../helpers/format";
+/* eslint-disable react/prop-types */
+import { useState } from "react";
+import {
+  LuFlag,
+  LuInbox,
+  LuMail,
+  LuMessageCircle,
+  LuReply,
+  LuTrash2,
+} from "react-icons/lu";
+import EmptyState from "../../../../Components/Common/EmptyState";
+import PageHead from "../../../../Components/Common/PageHead";
+import SearchBox from "../../../../Components/Common/SearchBox";
+import Segments from "../../../../Components/Common/Segments";
+import { dateTime, fromNow } from "../../../../helpers/format";
 import { remove } from "../../../../helpers/send";
+import { BTN_DARK, BTN_LIGHT, PANEL, plural } from "../../../../helpers/ui";
 import { useSession } from "../../../../hooks/useSession";
+
+const isReport = (item) => item.kind === "report";
+
+const Initial = ({ item, className = "h-10 w-10 text-sm" }) => (
+  <span
+    aria-hidden="true"
+    className={`grid shrink-0 place-items-center rounded-full font-bold ${
+      isReport(item) ? "bg-red-50 text-red-700" : "bg-[#E3F6EB] text-[#0F7A47]"
+    } ${className}`}
+  >
+    {item.name?.charAt(0)?.toUpperCase() || "?"}
+  </span>
+);
+
+const KindChip = ({ item }) =>
+  isReport(item) ? (
+    <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
+      <LuFlag size={11} aria-hidden="true" />
+      Report
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#E3F6EB] px-2 py-0.5 text-[11px] font-bold text-[#0F6B40]">
+      <LuMail size={11} aria-hidden="true" />
+      Contact
+    </span>
+  );
+
+// The open message: who wrote it, the text, the reported chat and the
+// buttons to answer or delete it.
+const Reader = ({ item, onDelete }) => {
+  const subject = isReport(item)
+    ? "About your report in University Instructor"
+    : "Re: your message to University Instructor";
+  return (
+    <article
+      data-card
+      aria-label={`Message from ${item.name}`}
+      className={`${PANEL} flex min-h-[420px] flex-col p-6`}
+    >
+      <header className="flex flex-wrap items-start gap-4 border-b border-slate-100 pb-5">
+        <Initial item={item} className="h-12 w-12 text-base" />
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="text-lg font-bold text-[#0B1F14]">
+              {item.name}
+            </span>
+            <KindChip item={item} />
+          </p>
+          {item.email && (
+            <a
+              href={`mailto:${item.email}`}
+              className="text-sm font-semibold text-[#0F7A47] hover:underline"
+            >
+              {item.email}
+            </a>
+          )}
+          <p className="mt-0.5 text-xs text-slate-500">
+            {dateTime(item.createdAt)} · {fromNow(item.createdAt)}
+          </p>
+        </div>
+      </header>
+
+      {item.aboutName && (
+        <p className="mt-5 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
+          Reported a chat with <b>{item.aboutName}</b>
+        </p>
+      )}
+      <p className="mt-5 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-800">
+        {item.message}
+      </p>
+
+      {item.chat?.length > 0 && (
+        <section
+          aria-label="Last messages of the chat"
+          className="mt-6 rounded-[22px] bg-slate-50 p-4 ring-1 ring-slate-100"
+        >
+          <h3 className="mb-3 flex items-center gap-1.5 text-xs font-bold text-slate-500">
+            <LuMessageCircle size={13} aria-hidden="true" />
+            Last messages of the chat
+          </h3>
+          <ul className="space-y-2">
+            {item.chat.map((line, index) => {
+              const isMine = line.name === item.name;
+              return (
+                <li
+                  key={index}
+                  className={`flex ${isMine ? "justify-end" : "justify-start"}`}
+                >
+                  <span
+                    className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+                      isMine
+                        ? "rounded-br-md bg-[#17603D] text-white"
+                        : "rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-200"
+                    }`}
+                  >
+                    <span
+                      className={`block text-[11px] font-bold ${isMine ? "text-white/70" : "text-slate-500"}`}
+                    >
+                      {line.name}
+                    </span>
+                    <span className="break-words">{line.text}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <footer className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-6">
+        <button
+          type="button"
+          title="Delete"
+          onClick={onDelete}
+          className={`${BTN_LIGHT} hover:bg-red-50 hover:text-red-700`}
+        >
+          <LuTrash2 size={15} aria-hidden="true" />
+          Delete
+        </button>
+        {item.email && (
+          <a
+            href={`mailto:${item.email}?subject=${encodeURIComponent(subject)}`}
+            className={BTN_DARK}
+          >
+            <LuReply size={15} aria-hidden="true" />
+            Reply by email
+          </a>
+        )}
+      </footer>
+    </article>
+  );
+};
 
 // Messages from the Contact page and reported chats of the student app.
 const Inbox = () => {
   const { inbox, loadInbox } = useSession();
   const { data, error } = inbox;
+  const [kind, setKind] = useState("all");
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState(null);
+
+  const all = data || [];
+  const reports = all.filter(isReport).length;
+  const text = query.trim().toLowerCase();
+  const shown = all.filter(
+    (item) =>
+      (kind === "all" || item.kind === kind) &&
+      (!text ||
+        `${item.name} ${item.email} ${item.message} ${item.aboutName || ""}`
+          .toLowerCase()
+          .includes(text))
+  );
+  // The open message, or the newest one shown.
+  const open = shown.find((item) => item._id === openId) || shown[0];
+
   const handleDelete = async (item) => {
     if (await remove(`the message of ${item.name}`, `/inbox/${item._id}`)) {
+      const index = shown.indexOf(item);
+      setOpenId((shown[index + 1] || shown[index - 1])?._id || null);
       loadInbox();
     }
   };
+
   return (
-    <div className="me-6 mb-16">
-      <PageTitle title="Messages and Reports:" />
-      {!data?.length && (
-        <p className="bg-white rounded shadow p-6 text-center text-gray-400">
-          {error || (data ? "No messages" : "Loading...")}
-        </p>
-      )}
-      {data?.map((item) => (
-        <div
-          key={item._id}
-          className="bg-white rounded shadow p-4 mb-2 flex justify-between items-start gap-5"
-        >
-          <div className="min-w-0">
-            <p className="font-semibold">
-              <span
-                className={
-                  item.kind === "report" ? "text-[#d33]" : "text-[#00bf63]"
-                }
-              >
-                {item.kind === "report" ? "Report" : "Contact"}:{" "}
-              </span>
-              {item.name}
-              {item.aboutName && ` about ${item.aboutName}`}
-            </p>
-            <a href={`mailto:${item.email}`} className="text-sm text-[#38b6ff]">
-              {item.email}
-            </a>
-            <p className="mt-1 whitespace-pre-wrap break-words">
-              {item.message}
-            </p>
-            {item.chat?.length > 0 && (
-              <div className="border-s-2 border-[#00bf63] ps-3 mt-2 text-sm">
-                <p className="text-gray-400">Last messages of the chat</p>
-                {item.chat.map((line, index) => (
-                  <p key={index} className="break-words">
-                    <b>{line.name}:</b> {line.text}
-                  </p>
-                ))}
-              </div>
-            )}
-            <p className="text-sm text-gray-400 mt-1">
-              {dateTime(item.createdAt)}
-            </p>
-          </div>
-          <RowActions className="" onDelete={() => handleDelete(item)} />
+    <div className="space-y-5">
+      <PageHead
+        title="Messages"
+        note="Messages from the Contact page of the app, and chats that students reported."
+        chips={[
+          { label: plural(all.length, "message"), Icon: LuInbox },
+          { label: plural(reports, "report"), Icon: LuFlag },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Segments
+          label="Show"
+          items={[
+            { key: "all", label: "All", count: all.length },
+            { key: "contact", label: "Contact", count: all.length - reports },
+            { key: "report", label: "Reports", count: reports },
+          ]}
+          value={kind}
+          onChange={setKind}
+        />
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Search messages"
+          className="flex-1 sm:max-w-xs"
+        />
+      </div>
+
+      {!shown.length ? (
+        <div className={PANEL}>
+          <EmptyState
+            Icon={LuInbox}
+            title={
+              error ||
+              (!data
+                ? "Loading..."
+                : all.length
+                  ? "Nothing matches"
+                  : "No messages")
+            }
+            note={
+              data && !all.length && !error
+                ? "You are all caught up. New messages show here and on the mail button at the top."
+                : ""
+            }
+          />
         </div>
-      ))}
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+          <ul
+            aria-label="Message list"
+            className={`${PANEL} max-h-[70vh] space-y-1 overflow-y-auto p-2`}
+          >
+            {shown.map((item) => {
+              const isOn = item === open;
+              return (
+                <li key={item._id}>
+                  <button
+                    type="button"
+                    aria-current={isOn}
+                    onClick={() => setOpenId(item._id)}
+                    className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#00bf63]/30 ${
+                      isOn
+                        ? "bg-[#17603D] text-white shadow-[0_10px_22px_-14px_rgba(23,96,61,0.9)]"
+                        : "hover:bg-slate-50"
+                    }`}
+                  >
+                    <Initial item={item} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-bold">
+                          {item.name}
+                        </span>
+                        <span
+                          className={`shrink-0 text-[11px] ${isOn ? "text-white/60" : "text-slate-400"}`}
+                        >
+                          {fromNow(item.createdAt)}
+                        </span>
+                      </span>
+                      <span
+                        className={`mt-0.5 flex items-center gap-1 text-[11px] font-bold ${
+                          isOn
+                            ? "text-[#9BE15D]"
+                            : isReport(item)
+                              ? "text-red-700"
+                              : "text-[#0F7A47]"
+                        }`}
+                      >
+                        {isReport(item) ? "Report" : "Contact"}
+                        {item.aboutName && ` · about ${item.aboutName}`}
+                      </span>
+                      <span
+                        className={`mt-1 line-clamp-2 break-words text-xs ${isOn ? "text-white/75" : "text-slate-500"}`}
+                      >
+                        {item.message}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {open && <Reader item={open} onDelete={() => handleDelete(open)} />}
+        </div>
+      )}
     </div>
   );
 };

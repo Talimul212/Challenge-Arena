@@ -1,55 +1,47 @@
-import { MdLibraryAdd } from "react-icons/md";
-import BatchTable from "../../../../Components/Table/BatchTable/BatchTable";
-import BatchModal from "../../../../Components/Modal/BatchModal/BatchModal";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect, useState } from "react";
+import { LuLandmark, LuLayers, LuUsers } from "react-icons/lu";
+import BatchTable from "../../../../Components/Table/BatchTable/BatchTable";
 import { getFaculty } from "../../../../features/Faculty/serviceApi";
+import { getUser } from "../../../../features/users/serviceApi";
 import LoaderHub from "../../../../Components/Loader/LoaderHub";
+import PageHead from "../../../../Components/Common/PageHead";
 import { useMyFaculty } from "../../../../hooks/useMyFaculty";
+import { plural } from "../../../../helpers/ui";
+
 const Batch = () => {
   const { totalFaculty, isLoading } = useSelector(
     (state) => state?.facultyList
   );
+  const { totalUser } = useSelector((state) => state?.user);
   const facultyData = useMyFaculty();
-  const [data, setData] = useState({});
   const dispatch = useDispatch();
   useEffect(() => {
     getFaculty(dispatch);
+    getUser(dispatch); // to count the students of each batch
   }, [dispatch]);
 
   if (isLoading && !totalFaculty) {
     return <LoaderHub type={"batch"} />;
   }
-  const toggleModal = (id) => {
-    document.getElementById("my_modal_3").showModal();
-    const single = facultyData.find((item) => item._id == id);
-    setData(single);
-  };
+  const list = facultyData || [];
+  const batches = list.reduce(
+    (sum, item) => sum + (item.batchlist?.length || 0),
+    0
+  );
 
   return (
-    <div className="ms-[-20px] ">
-      <div
-        className=" flex justify-center flex-wrap gap-3 mb-8  mx-auto  
-      "
-      >
-        {facultyData?.map((item) => (
-          <div
-            key={item?._id}
-            className=" bg-white shadow-md flex items-center justify-between rounded text-md font-semibold  mb-1  p-2 w-[401px]"
-          >
-            {item?.facultyName}
-            <div>
-              <button onClick={() => toggleModal(item?._id)}>
-                <MdLibraryAdd className=" bg-white text-[#00bf63] hover:text-[#38b6ff] " />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <BatchModal data={data} />
-      <div>
-        <BatchTable facultyData={facultyData} />
-      </div>
+    <div className="space-y-5">
+      <PageHead
+        title="Batches"
+        note="Every faculty with its batches. A new name also moves the batch's students and courses."
+        chips={[
+          { label: plural(list.length, "faculty"), Icon: LuLandmark },
+          { label: plural(batches, "batch"), Icon: LuLayers },
+          { label: `${totalUser?.length ?? "…"} students`, Icon: LuUsers },
+        ]}
+      />
+      <BatchTable facultyData={list} students={totalUser || []} />
     </div>
   );
 };

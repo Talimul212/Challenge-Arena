@@ -5,14 +5,15 @@ import { getCourses } from "../features/Courses/serviceApi";
 import { getTeacherslist } from "../features/Teachers/serviceApi";
 import { useMyFaculty } from "./useMyFaculty";
 import { useSession } from "./useSession";
+import { can } from "../helpers/access";
 
 const OLD = "Old routines without a department";
 
 // The department that is open on a routine page, with its routines,
-// courses and teachers.
-export const useDepartment = (routines) => {
+// courses and teachers. area: "classes" or "exams".
+export const useDepartment = (routines, area) => {
   const dispatch = useDispatch();
-  const canChange = useSession().role !== "teacher";
+  const canChange = can(useSession(), area, "edit");
   const faculties = useMyFaculty();
   const { data: courses } = useSelector((state) => state?.coursesList);
   const { data: teachers } = useSelector((state) => state?.teachersList);

@@ -2,14 +2,15 @@ const MAX_SIDE = 800;
 
 // Makes a photo small before it is uploaded: a 5 MB phone photo becomes about
 // 100 KB, so it uploads fast and stays under the server's limit.
-export const prepareImage = async (file) => {
+// maxSide: the longest side in pixels (the Media page keeps more).
+export const prepareImage = async (file, maxSide = MAX_SIDE) => {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch (err) {
     throw new Error("This file is not a supported image");
   }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));

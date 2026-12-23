@@ -1,26 +1,61 @@
-import { vercel } from "../../../helpers/api";
-import { FaAngleDown } from "react-icons/fa";
-import { FaChevronUp } from "react-icons/fa6";
+/* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
-import FacutlyForm from "../../Form/FacutlyForm/FacutlyForm";
 import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import {
+  LuArrowUpRight,
+  LuLandmark,
+  LuLayers,
+  LuPlus,
+  LuUsers,
+} from "react-icons/lu";
+import { vercel } from "../../../helpers/api";
+import FacutlyForm from "../../Form/FacutlyForm/FacutlyForm";
 import { getFaculty } from "../../../features/Faculty/serviceApi";
 import LoaderHub from "../../Loader/LoaderHub";
 import { getUser } from "../../../features/users/serviceApi";
-import { Link } from "react-router-dom";
 import EditModal from "../../Modal/EditModal/EditModal";
 import RowActions from "../../Common/RowActions";
+import PageHead from "../../Common/PageHead";
+import EmptyState from "../../Common/EmptyState";
 import { remove, send } from "../../../helpers/send";
 import { useMyFaculty } from "../../../hooks/useMyFaculty";
 import { useSession } from "../../../hooks/useSession";
+import { BTN_DARK, PANEL, plural } from "../../../helpers/ui";
 
 const fields = [
-  { name: "facultyName", label: "Faculty name" },
+  { name: "facultyName", label: "Faculty name", wide: true },
   { name: "totalCredits", label: "Total Credits", type: "number", min: 1 },
-  { name: "photoURL", label: "New photo", type: "photo" },
+  { name: "photoURL", label: "Logo", type: "photo", wide: true },
 ];
+
+// The faculty's logo, or a building icon when there is none.
+const FacultyLogo = ({ photo }) => {
+  const [broken, setBroken] = useState(false);
+  if (!photo?.filename || broken) {
+    return (
+      <LuLandmark size={26} aria-hidden="true" className="text-[#0F7A47]" />
+    );
+  }
+  return (
+    <img
+      src={`${vercel}/images/${photo.filename}`}
+      className="h-11 w-11 object-contain"
+      alt=""
+      onError={() => setBroken(true)}
+    />
+  );
+};
+
+// One number in a faculty card.
+const Fact = ({ label, value }) => (
+  <div className="rounded-2xl bg-[#F1F6F3] px-3 py-2">
+    <dt className="text-[11px] font-semibold text-slate-500">{label}</dt>
+    <dd className="text-xl font-bold tabular-nums text-[#0B1F14]">{value}</dd>
+  </div>
+);
+
 const FacultyCard = () => {
-  const [open, setOpen] = useState("open");
   const [editing, setEditing] = useState(null);
   const { role } = useSession();
   const facultyData = useMyFaculty();
@@ -37,6 +72,7 @@ const FacultyCard = () => {
   if (isLoading && !totalFaculty) {
     return <LoaderHub type={"facultyCard"} />;
   }
+  const isAdmin = role === "admin";
   const reload = () => {
     getFaculty(dispatch);
     getUser(dispatch); // the students hold the name of the faculty
@@ -49,112 +85,116 @@ const FacultyCard = () => {
   const handleDelete = async ({ _id, facultyName }) => {
     if (await remove(facultyName, `/faculty/${_id}`)) reload();
   };
-  const departmentStudent = (e) => {
-    const student = totalUser?.filter((it) => it.department == e);
-    return <p>{student?.length}</p>;
-  };
-  const hanlderOpen = () => {
-    setOpen(!open);
-  };
-  // const facultyData = [
-  //   {
-  //     id: 1,
-  //     title: "B.Sc. in Computer Science & Engineering (CSE)",
-  //     image: CSE,
-  //   },
-  //   { id: 2, title: "Bachelor of Business Administration (BBA)", image: BBA },
-  //   { id: 3, title: "Bachelor of English", image: ENG },
-  //   {
-  //     id: 4,
-  //     title: "Bachelor of Hospitality &Tourism Management (HTM)",
-  //     image: HTM,
-  //   },
-  //   {
-  //     id: 5,
-  //     title:
-  //       "Bachelor of Social Science in Governance & Development Studies (GDS)",
-  //     image: GDS,
-  //   },
-  //   { id: 6, title: "✅Master of Business Administration (MBA)", image: MBA },
-  // ];
-  return (
-    <div className="flex  justify-between ">
-      <div className=" flex flex-wrap justify-start gap-2 ">
-        {facultyData?.map((item) => (
-          <div
-            key={item?._id}
-            className=" bg-white card-bordered lg:w-[272px] md:w-64  rounded shadow-md "
-          >
-            <div className=" flex flex-col justify-between items-center py-3">
-              <div>
-                <img
-                  src={`${vercel}/images/${item?.photoURL?.filename}`}
-                  className="w-16"
-                  alt={item?.photoURL?.filename}
-                />
-              </div>
+  const studentsOf = (name) =>
+    totalUser?.filter((item) => item.department == name).length || 0;
+  const list = facultyData || [];
+  const students = list.reduce(
+    (sum, item) => sum + studentsOf(item.facultyName),
+    0
+  );
+  const batches = list.reduce(
+    (sum, item) => sum + (item.batchlist?.length || 0),
+    0
+  );
 
-              <div className=" text-center  mt-3">
-                <h2 className=" text-[15px] h-[40px] ">
-                  <span className=" font-semibold"> {item?.facultyName}</span>
-                </h2>
-                <p className="text-md mt-8">
-                  {" "}
-                  Total <span className="text-[#00bf62] "> Students</span>:
-                  {departmentStudent(item?.facultyName)}
-                </p>
-              </div>
-            </div>
-            <div className="card-actions justify-center mb-2">
-              <Link
-                to="/UI/courses"
-                state={{ faculty: item?.facultyName }}
-                className=" font-[500] text-gray-500"
+  return (
+    <div className="space-y-5">
+      <PageHead
+        title="Faculties"
+        note="Every faculty with its students, batches and credits. Open one to see its courses."
+        chips={[
+          { label: plural(list.length, "faculty"), Icon: LuLandmark },
+          { label: plural(students, "student"), Icon: LuUsers },
+          { label: plural(batches, "batch"), Icon: LuLayers },
+        ]}
+      >
+        {isAdmin && (
+          <button
+            type="button"
+            className={BTN_DARK}
+            onClick={() => document.getElementById("facultyName")?.focus()}
+          >
+            <LuPlus size={16} aria-hidden="true" />
+            Add faculty
+          </button>
+        )}
+      </PageHead>
+
+      <div
+        className={`grid items-start gap-5 ${
+          isAdmin ? "xl:grid-cols-[minmax(0,1fr)_340px]" : ""
+        }`}
+      >
+        {list.length ? (
+          <ul className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+            {list.map((item) => (
+              <li
+                key={item._id}
+                data-card
+                className={`${PANEL} card-bordered flex flex-col p-5 transition duration-300 hover:-translate-y-0.5`}
               >
-                Go Detalis
-              </Link>
-              {role === "admin" && (
-                <RowActions
-                  className=""
-                  onEdit={() => setEditing(item)}
-                  onDelete={() => handleDelete(item)}
-                />
-              )}
-            </div>
+                <div className="flex items-start justify-between gap-3">
+                  <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70">
+                    <FacultyLogo photo={item.photoURL} />
+                  </span>
+                  {isAdmin && (
+                    <RowActions
+                      className=""
+                      onEdit={() => setEditing(item)}
+                      onDelete={() => handleDelete(item)}
+                    />
+                  )}
+                </div>
+                <h3 className="mt-4 line-clamp-2 min-h-[2.75rem] text-[15px] font-bold leading-snug text-[#0B1F14]">
+                  {item.facultyName}
+                </h3>
+                <dl className="mt-4 grid grid-cols-3 gap-2">
+                  <Fact label="Students" value={studentsOf(item.facultyName)} />
+                  <Fact label="Batches" value={item.batchlist?.length || 0} />
+                  <Fact label="Credits" value={item.totalCredits ?? "–"} />
+                </dl>
+                <Link
+                  to="/UI/courses"
+                  state={{ faculty: item.facultyName }}
+                  className="mt-4 flex h-10 items-center justify-between rounded-full bg-[#0B1F14]/[0.06] px-4 text-sm font-semibold text-[#0B1F14] transition hover:bg-[#0B1F14] hover:text-white"
+                >
+                  See courses
+                  <LuArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className={PANEL}>
+            <EmptyState
+              Icon={LuLandmark}
+              title="No faculties yet"
+              note={
+                isAdmin
+                  ? "Add the first faculty with the form beside this."
+                  : "An admin adds the faculties."
+              }
+            />
           </div>
-        ))}
-      </div>
-      {role === "admin" && (
-        <div className="w-[59vw] me-5">
-          <div className=" bg-white  rounded shadow-md h-[8vh]">
-            <p className=" flex items-center justify-between text-lg font-semibold  mb-1   p-2 ">
+        )}
+        {isAdmin && (
+          <aside
+            aria-labelledby="h-add-faculty"
+            className={`${PANEL} p-5 xl:sticky xl:top-28`}
+          >
+            <h3
+              id="h-add-faculty"
+              className="text-[17px] font-bold tracking-tight text-[#0B1F14]"
+            >
               Add New Faculty
-              {open ? (
-                <span
-                  className=" duration-700 cursor-pointer "
-                  onClick={hanlderOpen}
-                >
-                  <FaAngleDown />
-                </span>
-              ) : (
-                <span
-                  className=" duration-700 cursor-pointer "
-                  onClick={hanlderOpen}
-                >
-                  <FaChevronUp size={12} />
-                </span>
-              )}
+            </h3>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Its logo, name and the credits a student needs.
             </p>
-            {open ? (
-              <></>
-            ) : (
-              <div className={`${open ? "" : "h-[100px]"} duration-700`}>
-                <FacutlyForm open={open} />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+            <FacutlyForm />
+          </aside>
+        )}
+      </div>
       {editing && (
         <EditModal
           title="Edit faculty"

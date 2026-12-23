@@ -1,16 +1,19 @@
-/* eslint-disable react/prop-types */
-/* eslint-disable no-unused-vars */
 import { useDispatch } from "react-redux";
 import { useRef, useState } from "react";
-import { uploadImage } from "../../../helpers/uploadImage";
 import { toast } from "react-toastify";
+import { LuImagePlus } from "react-icons/lu";
+import { uploadImage } from "../../../helpers/uploadImage";
 import { addFaculty } from "../../../features/Faculty/serviceApi";
-const FacutlyForm = ({ open }) => {
+import { BTN_DARK, INPUT, LABEL } from "../../../helpers/ui";
+
+// The "Add New Faculty" form: a logo, a name and the total credits.
+const FacutlyForm = () => {
   const [file, setFile] = useState(null);
   const [image, setImage] = useState(null);
   const [formData, setFormData] = useState({});
   const dispatch = useDispatch();
   const isSending = useRef(false); // blocks a second tap while saving
+  const [isSaving, setIsSaving] = useState(false);
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -19,17 +22,14 @@ const FacutlyForm = ({ open }) => {
     }));
   };
   const handleImageChange = (event) => {
-    const file = event.target.files[0];
+    const picked = event.target.files[0];
+    setFile(picked);
+    if (!picked) return;
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setImage(reader.result);
-    };
-    setFile(event.target.files[0]);
-    if (file) {
-      reader.readAsDataURL(file);
-    }
+    reader.onloadend = () => setImage(reader.result);
+    reader.readAsDataURL(picked);
   };
-  const handleTuitons = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSending.current) return;
     const form = e.currentTarget;
@@ -38,6 +38,7 @@ const FacutlyForm = ({ open }) => {
       return;
     }
     isSending.current = true;
+    setIsSaving(true);
     const photoURL = await uploadImage(file);
     const formDataJson = {
       facultyName: formData.facultyName,
@@ -46,6 +47,7 @@ const FacutlyForm = ({ open }) => {
     };
     const isSaved = photoURL && (await addFaculty(dispatch, formDataJson));
     isSending.current = false;
+    setIsSaving(false);
     if (!isSaved) return;
     form.reset();
     setFormData({});
@@ -53,89 +55,64 @@ const FacutlyForm = ({ open }) => {
     setImage(null);
   };
   return (
-    <div
-      className={`${
-        open ? "" : " duration-700"
-      }   bg-white w-full duration-700 rounded mt-2   shadow-md p-2`}
-    >
-      <div>
-        {image ? (
-          <div className=" mt-2 mb-2 flex justify-center">
-            <div className="avatar ">
-              <div className="w-24 rounded-full ring ring-success ring-offset-base-100 ring-offset-2">
-                <img
-                  src={image}
-                  alt="Captured Image"
-                  className="h-[140px] w-[20vw] mx-auto rounded-full"
-                />
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="duration-700 mt-2 mb-2 flex justify-center">
-            <div className="avatar ">
-              <div className="w-24 rounded-full ring ring-success ring-offset-base-100 ring-offset-2 text-center pt-[40px] text-gray-300 font-semibold text-sm">
-                Upload Here
-              </div>
-            </div>
-          </div>
-        )}
-        {image ? (
-          <label
-            className={`ms-[143px]  cursor-pointer  font-semibold text-white px-5 rounde bg-[#00bf63] pb-1 rounded`}
-            htmlFor="cameraInput"
-          >
-            Reupload
-          </label>
-        ) : (
-          <label
-            className={`ms-[152px]  cursor-pointer  font-semibold text-white px-5 rounde pb-1 rounded bg-[#00bf63] `}
-            htmlFor="cameraInput"
-          >
-            Upload
-          </label>
-        )}
+    <form className="mt-4 space-y-4" onSubmit={handleSubmit} noValidate>
+      <label
+        htmlFor="cameraInput"
+        className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3 transition hover:border-[#2E9E5B] hover:bg-[#F3FAF5] has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#00bf63]/25"
+      >
+        <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#E3F6EB] text-[#0F7A47]">
+          {image ? (
+            <img src={image} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <LuImagePlus size={24} aria-hidden="true" />
+          )}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-[#0B1F14]">
+            {image ? "Change the logo" : "Add the faculty logo"}
+          </span>
+          <span className="block text-xs text-slate-500">
+            {file ? file.name : "A square picture looks best"}
+          </span>
+        </span>
         <input
           id="cameraInput"
           type="file"
           accept="image/*"
-          style={{ display: "none" }} // Hide the input element
+          className="sr-only"
           onChange={handleImageChange}
         />
-      </div>
-      <form className="mt-5" onSubmit={handleTuitons}>
-        <div>
-          <input
-            className="focus:outline-none border-b-[1px] mb-2 w-full border-gray-400 focus-visible:no-underline"
-            type="text"
-            name="facultyName"
-            placeholder="Faculty name"
-            onChange={handleInputChange}
-          />
-        </div>
-        <div className="mt-2">
-          <input
-            className="focus:outline-none border-b-[1px] mb-2 w-full border-gray-400 focus-visible:no-underline"
-            type="number"
-            name="totalCredits"
-            placeholder="Total Credits"
-            onChange={handleInputChange}
-          />
-        </div>
-        {image && formData?.facultyName && formData?.totalCredits ? (
-          <button
-            className="bg-[#00bf63] mt-2 text-white font-semibold px-3  py-[1px] shadow rounded"
-            type="submit"
-          >
-            POST
-          </button>
-        ) : (
-          <button className="bg-gray-400 mt-2 text-white font-semibold px-3  py-[1px] shadow rounded">
-            POST
-          </button>
-        )}
-      </form>
-    </div>
+      </label>
+      <label className="block">
+        <span className={LABEL}>Faculty name</span>
+        <input
+          id="facultyName"
+          className={INPUT}
+          type="text"
+          name="facultyName"
+          placeholder="Bachelor of Law (LLB)"
+          onChange={handleInputChange}
+        />
+      </label>
+      <label className="block">
+        <span className={LABEL}>Total credits</span>
+        <input
+          className={INPUT}
+          type="number"
+          min="1"
+          name="totalCredits"
+          placeholder="160"
+          onChange={handleInputChange}
+        />
+      </label>
+      <button
+        type="submit"
+        disabled={isSaving}
+        className={`${BTN_DARK} w-full`}
+      >
+        {isSaving ? "Adding..." : "Add faculty"}
+      </button>
+    </form>
   );
 };
 
