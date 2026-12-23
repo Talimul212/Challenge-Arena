@@ -13,6 +13,7 @@ const { httpError } = require("../middleware/errors");
 const { pick, checkId, checkDepartment } = require("../Utils/validate");
 const { usePhoto, removePhoto } = require("../Utils/photos");
 const { notifyUsers, notifyAll } = require("../Utils/notify");
+const { send, rooms } = require("../config/realtime");
 const { EMAIL } = require("../Utils/patterns");
 
 const AUTHOR = "name photoURL gender studentId";
@@ -314,12 +315,39 @@ module.exports.addContact = async (req, res) => {
   if (!EMAIL.test(String(data.email || "").trim())) {
     throw httpError(400, "Please enter a valid email");
   }
-  await Inbox.create({ ...data, kind: "contact", from: req.user.id });
+  const item = await Inbox.create({ ...data, kind: "contact", from: req.user.id });
+  // The dashboard shows it at once.
+  send(rooms.area("inbox"), "inbox", { _id: item._id, kind: item.kind, name: item.name });
   ok(res, null, "Thank you. Your message is sent.", 201);
 };
 
-module.exports.getInbox = async (req, res) =>
-  ok(res, await Inbox.find().sort({ createdAt: -1 }).limit(LIMIT).lean());
+// Each person has their own "new" messages: the ones they have not opened.
+const forReader = (item, me) => {
+  const { seenBy, ...rest } = item;
+  return { ...rest, isSeen: (seenBy || []).some((id) => String(id) === String(me)) };
+};
+
+module.exports.getInbox = async (req, res) => {
+  const items = await Inbox.find().sort({ createdAt: -1 }).limit(LIMIT).lean();
+  ok(res, items.map((item) => forReader(item, req.user.id)));
+};
+
+module.exports.seeInbox = async (req, res) => {
+  const result = await Inbox.updateOne(
+    { _id: checkId(req.params.id) },
+    { $addToSet: { seenBy: req.user.id } }
+  );
+  if (!result.matchedCount) throw httpError(404, "Message not found");
+  ok(res, { _id: req.params.id });
+};
+
+module.exports.seeAllInbox = async (req, res) => {
+  const result = await Inbox.updateMany(
+    { seenBy: { $ne: req.user.id } },
+    { $addToSet: { seenBy: req.user.id } }
+  );
+  ok(res, { count: result.modifiedCount }, "All messages are marked as seen");
+};
 
 module.exports.removeInbox = async (req, res) => {
   const item = await Inbox.findByIdAndDelete(checkId(req.params.id)).lean();

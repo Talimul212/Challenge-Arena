@@ -49,6 +49,8 @@ add("get", "/notifications", requireStudent, campus.getNotifications);
 
 add("post", "/contact", requireStudent, campus.addContact);
 add("get", "/inbox", requireAccess("inbox"), campus.getInbox);
+add("put", "/inbox/seen", requireAccess("inbox"), campus.seeAllInbox);
+add("put", "/inbox/:id/seen", requireAccess("inbox"), campus.seeInbox);
 add("delete", "/inbox/:id", canChange("inbox"), campus.removeInbox);
 
 add("get", "/posts", requireAuth, post.getPosts);

@@ -26,6 +26,9 @@ const staffChatRoute = require("./routers/v1/staffChatRoute");
 const mediaRoute = require("./routers/v1/mediaRoute");
 const campusRoute = require("./routers/v1/campusRoute");
 const newsRoute = require("./routers/v1/newsRoute");
+const gameRoute = require("./routers/v1/gameRoute");
+const pulseRoute = require("./routers/v1/pulseRoute");
+const slideRoute = require("./routers/v1/slideRoute");
 
 if (!process.env.JWT_SEC) {
   throw new Error("JWT_SEC is missing. Add it to .env (see .env.example).");
@@ -73,6 +76,9 @@ app.use("/api/v1/accounts", accountRoute);
 app.use("/api/v1/chats", chatRoute);
 app.use("/api/v1/staffChats", staffChatRoute);
 app.use("/api/v1/media", mediaRoute);
+app.use("/api/v1/games", gameRoute);
+app.use("/api/v1/pulse", pulseRoute);
+app.use("/api/v1/slides", slideRoute);
 app.use("/api/v1", campusRoute);
 
 // must be last

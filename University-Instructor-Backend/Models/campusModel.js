@@ -211,6 +211,8 @@ const Inbox = define("UniversityInbox", "universityinbox", {
   about: { type: mongoose.Schema.Types.ObjectId, default: null },
   aboutName: String,
   chat: [{ _id: false, name: String, text: String, createdAt: Date }],
+  // The dashboard people who opened it; for them it is not new any more.
+  seenBy: { type: [mongoose.Schema.Types.ObjectId], default: undefined },
 });
 
 module.exports = {

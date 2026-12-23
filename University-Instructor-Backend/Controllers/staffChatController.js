@@ -3,10 +3,10 @@ const { Users } = require("../Models/userModel");
 const { httpError } = require("../middleware/errors");
 const { checkId } = require("../Utils/validate");
 const { send, rooms } = require("../config/realtime");
-const { findOrCreate, checkFlood } = require("./chatController");
+const { findOrCreate, checkFlood, changeMessage } = require("./chatController");
 
 // Chats between one dashboard person (anyone with the Student chat function)
-// and one student. The student app shows them in a later step.
+// and one student. The student sees them in Messages in the app and can reply.
 const PAGE = 30;
 const STUDENT = "name photoURL gender studentId department batch";
 const EVENT = "staffMessage";
@@ -169,7 +169,7 @@ module.exports.sendStaffMessage = async (req, res) => {
     ...saved.toObject(),
     sender: { _id: me.id, name: me.name, isStaff: true },
   };
-  // Other tabs of this person, and the student (the app listens later).
+  // Other tabs of this person, and the student (the app shows it in Messages).
   send(
     [rooms.desk(me.id), rooms.user(String(chat.student._id))],
     EVENT,
@@ -185,4 +185,29 @@ module.exports.readStaffChat = async (req, res) => {
     { $set: { [`reads.${req.user.id}`]: new Date() } }
   );
   res.status(200).json({ status: true });
+};
+
+// Edit or delete my own message, or react to any message of the chat.
+module.exports.editStaffMessage = async (req, res) => {
+  const chat = await findStaffChat(req.params.id, req.user);
+  const data = await changeMessage(chat, req.user, req.params.messageId, {
+    text: req.body?.text,
+  });
+  res.status(200).json({ status: true, data });
+};
+
+module.exports.deleteStaffMessage = async (req, res) => {
+  const chat = await findStaffChat(req.params.id, req.user);
+  const data = await changeMessage(chat, req.user, req.params.messageId, {
+    isDeleted: true,
+  });
+  res.status(200).json({ status: true, data });
+};
+
+module.exports.reactStaffMessage = async (req, res) => {
+  const chat = await findStaffChat(req.params.id, req.user);
+  const data = await changeMessage(chat, req.user, req.params.messageId, {
+    emoji: req.body?.emoji ?? null,
+  });
+  res.status(200).json({ status: true, data });
 };

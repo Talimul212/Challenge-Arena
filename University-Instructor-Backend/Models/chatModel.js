@@ -38,6 +38,15 @@ const messageSchema = mongoose.Schema(
       required: [true, "Please write a message"],
       maxlength: [2000, "Message is too long"],
     },
+    // The sender changed the text, or deleted the message (the text is then
+    // removed, and the chat shows "This message was deleted").
+    editedAt: Date,
+    deletedAt: Date,
+    // One emoji for each person: 👍 ❤️ 😂 😮 😢.
+    reactions: {
+      type: [{ _id: false, by: id, emoji: String }],
+      default: undefined,
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: false },

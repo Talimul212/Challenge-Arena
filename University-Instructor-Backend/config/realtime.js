@@ -12,6 +12,8 @@ const rooms = {
   // a student in the app with the same id.
   desk: (id) => `desk:${id}`,
   department: (name) => `department:${name}`,
+  // Dashboard people who can open one function, like "inbox".
+  area: (name) => `area:${name}`,
   // Also the unique key of the class chat.
   class: ({ department, batch }) => `class:${department}:${clean(batch)}`,
 };
@@ -28,8 +30,8 @@ const startRealtime = (server) => {
     try {
       await connectDB();
       const user = await readAccount(socket.handshake.auth?.token);
-      // Dashboard people need the "Student chat" function.
-      if (user.role !== "student" && !can(user, "chat")) {
+      // Dashboard people need the "Student chat" or the "Messages" function.
+      if (user.role !== "student" && !can(user, "chat") && !can(user, "inbox")) {
         throw new Error("Not allowed");
       }
       socket.data.user = user;
@@ -42,6 +44,7 @@ const startRealtime = (server) => {
     const { user } = socket.data;
     if (user.role !== "student") {
       socket.join(rooms.desk(user.id));
+      if (can(user, "inbox")) socket.join(rooms.area("inbox"));
       return;
     }
     socket.join([
