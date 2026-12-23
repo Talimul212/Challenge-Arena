@@ -5,8 +5,13 @@ import { TOKEN_KEY } from "../requestMethod";
 // requests; the server uses this connection to tell about new ones.
 const listeners = {
   staffMessage: new Set(),
+  messageUpdate: new Set(), // a message was edited, deleted or got a reaction
+  inbox: new Set(), // a new contact message or report
   connect: new Set(),
+  chatsChanged: new Set(), // only from this page: the check saw new messages
+  deskCheck: new Set(), // only from this page: check the counts again now
 };
+const LOCAL = ["chatsChanged", "deskCheck"];
 let socket = null;
 let users = 0;
 
@@ -18,6 +23,9 @@ export const onRealtime = (event, listener) => {
   listeners[event].add(listener);
   return () => listeners[event].delete(listener);
 };
+
+// Tells this page's listeners, without the server.
+export const announce = (event, data) => tell(event, data);
 
 // The first page that needs it opens the connection; the last one closes it.
 export const openRealtime = async () => {
@@ -31,9 +39,9 @@ export const openRealtime = async () => {
     reconnectionDelayMax: 15000,
   });
   socket = current;
-  Object.keys(listeners).forEach((event) =>
-    current.on(event, (data) => tell(event, data))
-  );
+  Object.keys(listeners)
+    .filter((event) => !LOCAL.includes(event))
+    .forEach((event) => current.on(event, (data) => tell(event, data)));
   // The library does not try again after these two, so do it here.
   const tryLater = (delay) =>
     setTimeout(() => socket === current && current.connect(), delay);

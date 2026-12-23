@@ -17,7 +17,7 @@ const ROLE_NAME = {
 // One look for every menu item: an icon in a small tile, then the name.
 // The page you are on is a white pill; the others light up on hover.
 const ITEM =
-  "group relative flex h-10 items-center gap-3 rounded-2xl px-1.5 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-white/80";
+  "group relative flex h-9 items-center gap-2.5 rounded-xl px-1.5 text-[13.5px] outline-none transition focus-visible:ring-2 focus-visible:ring-white/80";
 const ITEM_ON =
   "bg-white font-semibold text-[#17603D] shadow-[0_10px_22px_-12px_rgba(0,0,0,0.45)]";
 const ITEM_OFF = "font-medium text-white/85 hover:bg-white/10 hover:text-white";
@@ -41,12 +41,15 @@ const Badge = ({ count, isOn, small }) =>
 const Left = ({ open, onClose, isSmall, onToggleSmall }) => {
   const { pathname } = useLocation();
   const session = useSession();
-  const { role, name, inbox } = session;
+  const { role, name, newInbox, unreadChats } = session;
   const { totalUser } = useSelector((state) => state?.user);
   const pages = sideBarData.filter((item) => canOpen(session, item.route));
   // The phone menu always shows the names.
   const small = isSmall && !open;
-  const counts = { "/UI/notifications": inbox?.data?.length || 0 };
+  const counts = {
+    "/UI/notifications": newInbox || 0,
+    "/UI/studentChat": unreadChats || 0,
+  };
   const students = totalUser?.length || 0;
   const complete = students
     ? Math.round((totalUser.filter(hasFullProfile).length / students) * 100)
@@ -65,20 +68,20 @@ const Left = ({ open, onClose, isSmall, onToggleSmall }) => {
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-gradient-to-b from-[#4DB46A] to-[#22805A] text-white transition-[transform,width] duration-300 lg:inset-y-3 lg:left-3 lg:translate-x-0 lg:rounded-[28px] lg:bg-none lg:bg-transparent ${
           open ? "translate-x-0 shadow-2xl" : "-translate-x-full"
-        } ${small ? "lg:w-[84px]" : ""}`}
+        } ${small ? "lg:w-[72px]" : "lg:w-56"}`}
       >
         <div
-          className={`flex shrink-0 items-center gap-3 pt-4 ${
-            small ? "lg:justify-center lg:px-0" : "h-[72px] px-5 lg:pt-0"
+          className={`flex shrink-0 items-center gap-2.5 pt-4 ${
+            small ? "lg:justify-center lg:px-0" : "h-16 px-4 lg:pt-0"
           }`}
         >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white shadow-[0_8px_20px_-10px_rgba(0,0,0,0.4)]">
-            <img src={logo} alt="" className="h-7 w-7 object-contain" />
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white shadow-[0_8px_20px_-10px_rgba(0,0,0,0.4)]">
+            <img src={logo} alt="" className="h-6 w-6 object-contain" />
           </span>
           <div
             className={`min-w-0 flex-1 leading-tight ${small ? "lg:hidden" : ""}`}
           >
-            <p className="truncate text-[15px] font-extrabold tracking-tight text-white">
+            <p className="truncate text-[14px] font-extrabold tracking-tight text-white">
               University Instructor
             </p>
             <p className="text-xs font-medium text-white/75">
@@ -96,24 +99,9 @@ const Left = ({ open, onClose, isSmall, onToggleSmall }) => {
           </button>
         </div>
 
-        {/* Folds the menu into icons, from the edge of the panel. */}
-        <button
-          type="button"
-          onClick={onToggleSmall}
-          aria-label={small ? "Show the menu names" : "Make the menu small"}
-          title={small ? "Show the menu names" : "Make the menu small"}
-          className="absolute -right-3.5 top-[30px] z-10 hidden h-7 w-7 place-items-center rounded-full bg-white text-[#17603D] shadow-md ring-1 ring-slate-900/5 transition hover:bg-[#17603D] hover:text-white lg:grid"
-        >
-          {small ? (
-            <LuPanelLeftOpen size={15} aria-hidden="true" />
-          ) : (
-            <LuPanelLeftClose size={15} aria-hidden="true" />
-          )}
-        </button>
-
         <nav
           aria-label="Pages"
-          className={`flex-1 overflow-y-auto pb-3 [&::-webkit-scrollbar-thumb:hover]:bg-white/60 [&::-webkit-scrollbar-thumb]:bg-white/30 ${
+          className={`flex-1 overflow-y-auto pb-2 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:rgba(255,255,255,0.35)_transparent] [&::-webkit-scrollbar-thumb]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-white/35 [&::-webkit-scrollbar]:w-1 ${
             small ? "pt-3" : "pt-1"
           }`}
         >
@@ -123,7 +111,7 @@ const Left = ({ open, onClose, isSmall, onToggleSmall }) => {
             return (
               <div
                 key={group}
-                className={`mb-3 px-3 ${small ? "lg:mb-2 lg:px-[18px]" : ""}`}
+                className={`mb-2.5 px-2.5 ${small ? "lg:mb-2 lg:px-3.5" : ""}`}
               >
                 {small && index > 0 && (
                   <span
@@ -132,7 +120,7 @@ const Left = ({ open, onClose, isSmall, onToggleSmall }) => {
                   />
                 )}
                 <p
-                  className={`mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60 ${
+                  className={`mb-1 px-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/60 ${
                     small ? "lg:hidden" : ""
                   }`}
                 >
@@ -150,7 +138,7 @@ const Left = ({ open, onClose, isSmall, onToggleSmall }) => {
                         aria-current={isHere ? "page" : undefined}
                         className={`${ITEM} ${
                           small
-                            ? "lg:h-12 lg:w-12 lg:justify-center lg:px-0"
+                            ? "lg:h-11 lg:w-11 lg:justify-center lg:px-0"
                             : ""
                         } ${isHere ? ITEM_ON : ITEM_OFF}`}
                       >
@@ -223,6 +211,33 @@ const Left = ({ open, onClose, isSmall, onToggleSmall }) => {
             </div>
           </div>
         )}
+        {/* Folds the menu into icons (computers only). */}
+        <div
+          className={`hidden shrink-0 border-t border-white/15 px-2.5 py-2 lg:block ${
+            small ? "lg:px-3.5" : ""
+          }`}
+        >
+          <button
+            type="button"
+            onClick={onToggleSmall}
+            aria-label={small ? "Show the menu names" : "Make the menu small"}
+            title={small ? "Show the menu names" : "Make the menu small"}
+            className={`${ITEM} ${ITEM_OFF} w-full ${
+              small ? "lg:h-11 lg:w-11 lg:justify-center lg:px-0" : ""
+            }`}
+          >
+            <span
+              className={`grid h-7 w-7 shrink-0 place-items-center rounded-[10px] transition ${TILE_OFF}`}
+            >
+              {small ? (
+                <LuPanelLeftOpen size={16} aria-hidden="true" />
+              ) : (
+                <LuPanelLeftClose size={16} aria-hidden="true" />
+              )}
+            </span>
+            <span className={small ? "lg:sr-only" : ""}>Fold the menu</span>
+          </button>
+        </div>
       </aside>
     </>
   );

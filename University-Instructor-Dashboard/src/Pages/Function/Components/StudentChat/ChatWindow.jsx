@@ -9,19 +9,86 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import Swal from "sweetalert2";
 import {
   LuArrowLeft,
+  LuCheck,
   LuCheckCheck,
   LuInfo,
   LuMessageCircle,
+  LuPencil,
   LuSendHorizonal,
+  LuTrash2,
+  LuX,
 } from "react-icons/lu";
 import StudentAvatar from "../../../../Components/Common/StudentAvatar";
 import { publicRequest } from "../../../../requestMethod";
 import { getErrorMessage } from "../../../../helpers/errorMessage";
 import { BTN_LIGHT, PANEL } from "../../../../helpers/ui";
 import { shortDept } from "../../../../helpers/students";
-import { onRealtime } from "../../../../helpers/realtime";
+import { isLive, onRealtime } from "../../../../helpers/realtime";
+import { useSession } from "../../../../hooks/useSession";
+
+// The reactions on a chat message (the server accepts only these).
+const REACTIONS = ["👍", "❤️", "😂", "😮", "😢"];
+
+// The parts of a message that can change after it was sent.
+const sameContent = (a, b) =>
+  a.text === b.text &&
+  a.editedAt === b.editedAt &&
+  a.deletedAt === b.deletedAt &&
+  JSON.stringify(a.reactions || []) === JSON.stringify(b.reactions || []);
+
+// Puts edits, deletes and reactions into the messages that are shown.
+const withChanges = (old, items) => {
+  let isChanged = false;
+  const next = old.map((message) => {
+    const item = items.find((one) => one._id === message._id);
+    if (!item || sameContent(message, item)) return message;
+    isChanged = true;
+    return {
+      ...message,
+      text: item.text,
+      editedAt: item.editedAt,
+      deletedAt: item.deletedAt,
+      reactions: item.reactions || [],
+    };
+  });
+  return isChanged ? next : old;
+};
+
+// The small pill under a message: the emoji people chose, and how many.
+const Reactions = ({ reactions, myId, mine }) => {
+  if (!reactions?.length) return null;
+  const counts = new Map();
+  reactions.forEach((one) =>
+    counts.set(one.emoji, (counts.get(one.emoji) || 0) + 1),
+  );
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const hasMine = reactions.some((one) => String(one.by) === myId);
+  return (
+    <p
+      aria-label={`Reactions: ${top.map(([e, n]) => `${e} ${n}`).join(", ")}`}
+      className={`relative z-[1] -mt-1.5 flex w-fit items-center gap-0.5 rounded-full bg-white px-1.5 py-0.5 text-[13px] leading-none shadow-[0_1px_3px_rgba(15,40,25,0.2)] ${
+        mine ? "me-2 ms-auto" : "ms-2"
+      } ${hasMine ? "ring-1 ring-[#2E9E5B]" : ""}`}
+    >
+      {top.slice(0, 3).map(([emoji]) => (
+        <span key={emoji} aria-hidden="true">
+          {emoji}
+        </span>
+      ))}
+      {reactions.length > 1 && (
+        <span
+          aria-hidden="true"
+          className="ms-0.5 text-[11px] font-semibold text-slate-500"
+        >
+          {reactions.length}
+        </span>
+      )}
+    </p>
+  );
+};
 
 const PAGE = 30; // the server sends 30 messages at a time
 const MAX = 2000;
@@ -76,6 +143,8 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
   const list = useRef([]);
   const keep = useRef(null); // the scroll place to keep after older ones
   const stick = useRef(true); // go to the newest message after the change
+  const [editing, setEditing] = useState(null); // my message being edited
+  const myId = String(useSession()?._id || "");
 
   list.current = messages || [];
   const path = `/staffChats/${chat._id}/messages`;
@@ -111,22 +180,42 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
       setMessages((old) => (old ? merge(old, [message]) : old));
       if (!isMine(message)) onRead(chat._id);
     });
-    const stopConnect = onRealtime("connect", async () => {
+    const stopChange = onRealtime("messageUpdate", (item) => {
+      if (item.conversation !== chat._id) return;
+      setMessages((old) => (old ? withChanges(old, [item]) : old));
+    });
+    // Missed messages, and changes of the newest ones.
+    const catchUp = async () => {
+      if (document.visibilityState !== "visible") return;
       const last = [...list.current].reverse().find(isSaved);
       if (!last) return;
       try {
-        const res = await publicRequest.get(`${path}?after=${last._id}`);
-        if (res.data.data.length) {
+        const [after, recent] = await Promise.all([
+          publicRequest.get(`${path}?after=${last._id}`),
+          publicRequest.get(path),
+        ]);
+        if (after.data.data.length) {
           stick.current = isNearEnd();
-          setMessages((old) => (old ? merge(old, res.data.data) : old));
+          setMessages((old) => (old ? merge(old, after.data.data) : old));
+          onRead(chat._id);
         }
+        setMessages((old) => (old ? withChanges(old, recent.data.data) : old));
       } catch {
-        // the next message or a reload brings them
+        // the next check brings them
       }
-    });
+    };
+    const stopConnect = onRealtime("connect", catchUp);
+    // A safety net: often when the live connection is down, rarely when it works.
+    let ticks = 0;
+    const timer = setInterval(() => {
+      ticks += 1;
+      if (!isLive() || ticks % 4 === 0) catchUp();
+    }, 5000);
     return () => {
       stopMessage();
+      stopChange();
       stopConnect();
+      clearInterval(timer);
     };
   }, [chat._id, path, onRead]);
 
@@ -167,9 +256,70 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
     setIsLoadingOlder(false);
   };
 
+  // ---- Edit, delete, react
+  const saveChange = async (method, where, payload) => {
+    try {
+      const res = await publicRequest[method](`${path}/${where}`, payload);
+      setMessages((old) => withChanges(old || [], [res.data.data]));
+      return true;
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      return false;
+    }
+  };
+  const react = (message, emoji) => {
+    const others = (message.reactions || []).filter(
+      (one) => String(one.by) !== myId,
+    );
+    const isSame = (message.reactions || []).some(
+      (one) => String(one.by) === myId && one.emoji === emoji,
+    );
+    // Shown at once; the server's answer follows.
+    setMessages((old) =>
+      withChanges(old, [
+        {
+          ...message,
+          reactions: isSame ? others : [...others, { by: myId, emoji }],
+        },
+      ]),
+    );
+    saveChange("put", `${message._id}/reaction`, {
+      emoji: isSame ? null : emoji,
+    });
+  };
+  const startEdit = (message) => {
+    setEditing(message);
+    setText(message.text);
+    requestAnimationFrame(() => input.current?.focus());
+  };
+  const stopEdit = () => {
+    setEditing(null);
+    setText("");
+  };
+  const removeMessage = async (message) => {
+    const { isConfirmed } = await Swal.fire({
+      title: "Delete this message?",
+      text: `${firstName} will see "This message was deleted".`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Delete",
+    });
+    if (isConfirmed) saveChange("delete", message._id);
+  };
+
   const sendMessage = async () => {
     const body = text.trim();
     if (!body || body.length > MAX || !student) return;
+    if (editing) {
+      const message = editing;
+      stopEdit();
+      if (body !== message.text) {
+        await saveChange("put", message._id, { text: body });
+      }
+      input.current?.focus();
+      return;
+    }
     // Shown at once, and swapped for the saved one when the server answers.
     const tempId = `tmp-${Date.now()}`;
     stick.current = true;
@@ -190,7 +340,7 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
       setMessages((old) =>
         old.some((message) => message._id === saved._id)
           ? old.filter((message) => message._id !== tempId)
-          : old.map((message) => (message._id === tempId ? saved : message))
+          : old.map((message) => (message._id === tempId ? saved : message)),
       );
       onSent(chat, saved);
     } catch (err) {
@@ -202,6 +352,10 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
   };
 
   const handleKey = (e) => {
+    if (e.key === "Escape" && editing) {
+      stopEdit();
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       sendMessage();
@@ -258,9 +412,9 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
         aria-label={`Messages with ${name}`}
         className="flex-1 overflow-y-auto px-3 py-4 sm:px-5"
       >
-        <p className="mx-auto mb-4 flex w-fit max-w-full items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-center text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
+        <p className="mx-auto mb-4 flex w-fit max-w-full items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-center text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
           <LuInfo size={12} aria-hidden="true" className="shrink-0" />
-          Students see these messages in the app after its next update.
+          The student sees this chat in Messages in the app and can reply.
         </p>
 
         {hasMore && (
@@ -340,20 +494,106 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
                     joinsNext ? "mb-1" : "mb-3"
                   }`}
                 >
-                  <div className="max-w-[80%] sm:max-w-[65%]">
-                    <p
-                      className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-                        mine
-                          ? "rounded-br-md bg-[#17603D] text-white"
-                          : "rounded-bl-md bg-[#F3F6F4] text-slate-800 ring-1 ring-slate-100"
-                      } ${message.isPending ? "opacity-60" : ""}`}
-                    >
-                      <span className="sr-only">
-                        {mine ? "You: " : `${firstName}: `}
-                      </span>
-                      {message.text}
-                    </p>
-                    {!joinsNext && (
+                  <div
+                    className={`group relative flex max-w-[80%] flex-col sm:max-w-[65%] ${
+                      mine ? "items-end" : "items-start"
+                    }`}
+                  >
+                    {message.deletedAt ? (
+                      <p
+                        data-deleted
+                        className="rounded-2xl border border-dashed border-slate-300 px-3.5 py-2 text-sm italic text-slate-500"
+                      >
+                        🚫{" "}
+                        {mine
+                          ? "You deleted this message"
+                          : "This message was deleted"}
+                      </p>
+                    ) : (
+                      <p
+                        className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                          mine
+                            ? "rounded-br-md bg-[#17603D] text-white"
+                            : "rounded-bl-md bg-[#F3F6F4] text-slate-800 ring-1 ring-slate-100"
+                        } ${message.isPending ? "opacity-60" : ""} ${
+                          editing?._id === message._id
+                            ? "ring-2 ring-amber-400"
+                            : ""
+                        }`}
+                      >
+                        <span className="sr-only">
+                          {mine ? "You: " : `${firstName}: `}
+                        </span>
+                        {message.text}
+                      </p>
+                    )}
+                    {!message.deletedAt && (
+                      <Reactions
+                        reactions={message.reactions}
+                        myId={myId}
+                        mine={mine}
+                      />
+                    )}
+                    {isSaved(message) && !message.deletedAt && student && (
+                      <div
+                        data-tools
+                        className={`absolute top-1/2 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-full bg-white p-1 opacity-0 shadow-[0_6px_20px_-6px_rgba(15,40,25,0.35)] ring-1 ring-slate-100 transition focus-within:opacity-100 group-hover:opacity-100 ${
+                          mine ? "right-full me-2" : "left-full ms-2"
+                        }`}
+                      >
+                        {REACTIONS.map((emoji) => {
+                          const isPicked = message.reactions?.some(
+                            (one) =>
+                              String(one.by) === myId && one.emoji === emoji,
+                          );
+                          return (
+                            <button
+                              key={emoji}
+                              type="button"
+                              title={`React ${emoji}`}
+                              aria-label={`React ${emoji}`}
+                              aria-pressed={!!isPicked}
+                              onClick={() => react(message, emoji)}
+                              className={`grid h-8 w-8 place-items-center rounded-full text-base transition hover:scale-125 ${
+                                isPicked
+                                  ? "bg-emerald-50 ring-1 ring-[#2E9E5B]"
+                                  : ""
+                              }`}
+                            >
+                              {emoji}
+                            </button>
+                          );
+                        })}
+                        {mine && (
+                          <>
+                            <span
+                              aria-hidden="true"
+                              className="mx-0.5 h-5 w-px bg-slate-200"
+                            />
+                            <button
+                              type="button"
+                              title="Edit"
+                              aria-label="Edit message"
+                              onClick={() => startEdit(message)}
+                              className="grid h-8 w-8 place-items-center rounded-full text-slate-600 hover:bg-slate-100"
+                            >
+                              <LuPencil size={15} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Delete"
+                              aria-label="Delete message"
+                              onClick={() => removeMessage(message)}
+                              className="grid h-8 w-8 place-items-center rounded-full text-red-600 hover:bg-red-50"
+                            >
+                              <LuTrash2 size={15} aria-hidden="true" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    {(!joinsNext ||
+                      (message.editedAt && !message.deletedAt)) && (
                       <p
                         className={`mt-1 flex items-center gap-1 text-[11px] text-slate-400 ${
                           mine ? "justify-end" : ""
@@ -361,7 +601,10 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
                       >
                         {message.isPending
                           ? "Sending..."
-                          : clock(message.createdAt)}
+                          : !joinsNext && clock(message.createdAt)}
+                        {message.editedAt && !message.deletedAt && (
+                          <span>{joinsNext ? "Edited" : "· Edited"}</span>
+                        )}
                         {message === lastMine && isSeen && (
                           <>
                             <LuCheckCheck
@@ -389,6 +632,22 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
         }}
         className="border-t border-slate-100 p-3"
       >
+        {editing && (
+          <p className="mb-2 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-1.5 text-xs text-amber-800">
+            <LuPencil size={13} aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">
+              <b>Editing</b> · {editing.text}
+            </span>
+            <button
+              type="button"
+              onClick={stopEdit}
+              aria-label="Stop editing"
+              className="grid h-6 w-6 place-items-center rounded-full hover:bg-amber-100"
+            >
+              <LuX size={14} aria-hidden="true" />
+            </button>
+          </p>
+        )}
         <div className="flex items-end gap-2">
           <label htmlFor="chat-text" className="sr-only">
             Message to {name}
@@ -411,16 +670,22 @@ const ChatWindow = ({ chat, onBack, onSent, onRead }) => {
           />
           <button
             type="submit"
-            title="Send"
-            aria-label="Send"
+            title={editing ? "Save the change" : "Send"}
+            aria-label={editing ? "Save the change" : "Send"}
             disabled={!text.trim() || !student}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#17603D] text-white shadow-[0_10px_22px_-12px_rgba(23,96,61,0.9)] transition hover:bg-[#124D31] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2E9E5B]/30 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <LuSendHorizonal size={18} aria-hidden="true" />
+            {editing ? (
+              <LuCheck size={18} aria-hidden="true" />
+            ) : (
+              <LuSendHorizonal size={18} aria-hidden="true" />
+            )}
           </button>
         </div>
         <p className="mt-1.5 hidden px-1 text-[11px] text-slate-400 sm:block">
-          Enter sends · Shift + Enter starts a new line
+          {editing
+            ? "Enter saves · Esc stops editing"
+            : "Enter sends · Shift + Enter starts a new line · Point at a message to react"}
           {text.length > MAX - 200 && ` · ${text.length} of ${MAX} letters`}
         </p>
       </form>

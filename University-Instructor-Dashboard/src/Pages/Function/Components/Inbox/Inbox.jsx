@@ -1,6 +1,8 @@
 /* eslint-disable react/prop-types */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  LuBellDot,
+  LuCheckCheck,
   LuFlag,
   LuInbox,
   LuMail,
@@ -149,10 +151,25 @@ const Reader = ({ item, onDelete }) => {
   );
 };
 
+// True while this browser tab is on the screen.
+const usePageVisible = () => {
+  const [isVisible, setIsVisible] = useState(
+    () => document.visibilityState === "visible",
+  );
+  useEffect(() => {
+    const onChange = () => setIsVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+  return isVisible;
+};
+
 // Messages from the Contact page and reported chats of the student app.
 const Inbox = () => {
-  const { inbox, loadInbox } = useSession();
+  const { inbox, loadInbox, newInbox, isNewInbox, markSeen, markAllSeen } =
+    useSession();
   const { data, error } = inbox;
+  const isVisible = usePageVisible();
   const [kind, setKind] = useState("all");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState(null);
@@ -166,10 +183,19 @@ const Inbox = () => {
       (!text ||
         `${item.name} ${item.email} ${item.message} ${item.aboutName || ""}`
           .toLowerCase()
-          .includes(text))
+          .includes(text)),
   );
   // The open message, or the newest one shown.
   const open = shown.find((item) => item._id === openId) || shown[0];
+
+  // A message read on the screen for a moment is not new any more.
+  const openKey = open?._id;
+  const isOpenNew = !!open && isNewInbox(open);
+  useEffect(() => {
+    if (!openKey || !isOpenNew || !isVisible) return undefined;
+    const timer = setTimeout(() => markSeen(openKey), 700);
+    return () => clearTimeout(timer);
+  }, [openKey, isOpenNew, isVisible, markSeen]);
 
   const handleDelete = async (item) => {
     if (await remove(`the message of ${item.name}`, `/inbox/${item._id}`)) {
@@ -187,8 +213,16 @@ const Inbox = () => {
         chips={[
           { label: plural(all.length, "message"), Icon: LuInbox },
           { label: plural(reports, "report"), Icon: LuFlag },
+          { label: `${newInbox} new`, Icon: LuBellDot },
         ]}
-      />
+      >
+        {newInbox > 0 && (
+          <button type="button" onClick={markAllSeen} className={BTN_LIGHT}>
+            <LuCheckCheck size={15} aria-hidden="true" />
+            Mark all as seen
+          </button>
+        )}
+      </PageHead>
 
       <div className="flex flex-wrap items-center gap-3">
         <Segments
@@ -236,11 +270,13 @@ const Inbox = () => {
           >
             {shown.map((item) => {
               const isOn = item === open;
+              const isNew = isNewInbox(item);
               return (
                 <li key={item._id}>
                   <button
                     type="button"
                     aria-current={isOn}
+                    aria-label={`${isNew ? "New: " : ""}${item.name}`}
                     onClick={() => setOpenId(item._id)}
                     className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#00bf63]/30 ${
                       isOn
@@ -248,11 +284,32 @@ const Inbox = () => {
                         : "hover:bg-slate-50"
                     }`}
                   >
-                    <Initial item={item} />
+                    <span className="relative shrink-0">
+                      <Initial item={item} />
+                      {isNew && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-red-600 ring-2 ring-white"
+                        />
+                      )}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-bold">
-                          {item.name}
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate text-sm font-bold">
+                            {item.name}
+                          </span>
+                          {isNew && (
+                            <span
+                              className={`shrink-0 rounded-full px-1.5 text-[10px] font-bold uppercase leading-4 ${
+                                isOn
+                                  ? "bg-white/20 text-white"
+                                  : "bg-red-50 text-red-700"
+                              }`}
+                            >
+                              New
+                            </span>
+                          )}
                         </span>
                         <span
                           className={`shrink-0 text-[11px] ${isOn ? "text-white/60" : "text-slate-400"}`}

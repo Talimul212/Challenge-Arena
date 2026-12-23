@@ -11,6 +11,8 @@ import {
   LuLayoutDashboard,
   LuMail,
   LuMegaphone,
+  LuGalleryHorizontal,
+  LuGamepad2,
   LuMessagesSquare,
   LuNewspaper,
   LuUserCog,
@@ -92,6 +94,20 @@ export const sideBarData = [
     title: "Notices & events",
     group: "Campus life",
     Icon: LuMegaphone,
+  },
+  {
+    route: "/UI/homeSlider",
+    areas: ["notices"],
+    title: "Home slider",
+    group: "Campus life",
+    Icon: LuGalleryHorizontal,
+  },
+  {
+    // Only the admin (no areas): how students use the games.
+    route: "/UI/games",
+    title: "Games",
+    group: "Campus life",
+    Icon: LuGamepad2,
   },
   {
     route: "/UI/gallery",

@@ -13,6 +13,8 @@ import Gallery from "./Components/Gallery/Gallery";
 import Accounts from "./Components/Accounts/Accounts";
 import Media from "./Components/Media/Media";
 import Notice from "./Components/Notice/Notice";
+import HomeSlider from "./Components/HomeSlider/HomeSlider";
+import Games from "./Components/Games/Games";
 import Newsfeed from "./Components/Newsfeed/Newsfeed";
 import Inbox from "./Components/Inbox/Inbox";
 import Profile from "./Components/Profile/Profile";
@@ -61,6 +63,10 @@ const ShortHome = () => {
         <Media />
       ) : id === "noticeEvent" ? (
         <Notice />
+      ) : id === "homeSlider" ? (
+        <HomeSlider />
+      ) : id === "games" ? (
+        <Games />
       ) : id === "newsfeed" ? (
         <Newsfeed />
       ) : id === "notifications" ? (

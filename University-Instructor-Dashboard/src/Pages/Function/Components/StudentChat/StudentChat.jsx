@@ -11,6 +11,7 @@ import { getErrorMessage } from "../../../../helpers/errorMessage";
 import { BTN_DARK, PANEL, plural } from "../../../../helpers/ui";
 import { fromNow } from "../../../../helpers/format";
 import {
+  announce,
   closeRealtime,
   onRealtime,
   openRealtime,
@@ -68,11 +69,15 @@ const StudentChat = () => {
     setChats((old) =>
       old?.some((item) => item._id === id && item.isUnread)
         ? old.map((item) =>
-            item._id === id ? { ...item, isUnread: false } : item
+            item._id === id ? { ...item, isUnread: false } : item,
           )
-        : old
+        : old,
     );
-    publicRequest.put(`/staffChats/${id}/read`).catch(() => {});
+    // Then the unread count in the menu changes at once.
+    publicRequest
+      .put(`/staffChats/${id}/read`)
+      .then(() => announce("deskCheck"))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -84,15 +89,18 @@ const StudentChat = () => {
     openRealtime();
     const stopMessage = onRealtime("staffMessage", (message) => {
       const chat = known.current.find(
-        (item) => item._id === message.conversation
+        (item) => item._id === message.conversation,
       );
       if (chat) bump(chat, message);
       else loadChats();
     });
     const stopConnect = onRealtime("connect", loadChats);
+    // The check of the whole dashboard saw new messages.
+    const stopChanged = onRealtime("chatsChanged", loadChats);
     return () => {
       stopMessage();
       stopConnect();
+      stopChanged();
       closeRealtime();
     };
   }, [bump, loadChats]);
@@ -128,7 +136,7 @@ const StudentChat = () => {
     (item) =>
       !text ||
       item.student?.name?.toLowerCase().includes(text) ||
-      String(item.student?.studentId || "").includes(text)
+      String(item.student?.studentId || "").includes(text),
   );
   const newChat = (
     <button

@@ -37,11 +37,12 @@ const Top = ({ onMenu }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const session = useSession();
-  const { role, name, email, inbox } = session;
+  const { role, name, email, newInbox } = session;
   // The round white buttons on the right.
   const SOFT =
     "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:text-[#17603D] hover:ring-[#2E9E5B]/40";
-  const count = inbox.data?.length;
+  // Only the messages this person has not opened yet.
+  const count = newInbox;
   const canSearch = canOpen(session, "/UI/students");
   const [query, setQuery] = useState("");
   const searchBox = useRef(null);

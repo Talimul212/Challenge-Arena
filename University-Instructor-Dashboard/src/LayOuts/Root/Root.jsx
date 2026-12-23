@@ -1,11 +1,13 @@
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import Top from "../../Components/Bars/Top/Top";
 import Left from "../../Components/Bars/Left/Left";
 import "../../index.css";
-import { TOKEN_KEY } from "../../requestMethod";
+import { TOKEN_KEY, publicRequest } from "../../requestMethod";
+import { send } from "../../helpers/send";
 import { SessionContext } from "../../hooks/useSession";
 import { useData } from "../../hooks/useData";
+import { useDeskLive } from "../../hooks/useDeskLive";
 import { can, canOpen, homeOf } from "../../helpers/access";
 import { BTN_DARK, PANEL } from "../../helpers/ui";
 import { AppSkeleton } from "../../Components/Loader/Skeletons";
@@ -31,10 +33,64 @@ const Root = () => {
   const role = me.data?.role;
   const canInbox = can(me.data, "inbox") && !me.data?.mustChangePassword;
   const inbox = useData(canInbox ? "/inbox" : "");
+  // New messages, reports and student chats show up without a refresh.
+  const { unreadChats } = useDeskLive(me.data, inbox);
+  // A message is new until this person opens it. Opened ones count as seen
+  // at once, before the list loads again.
+  const [seenNow, setSeenNow] = useState(() => new Set());
+  const isNewInbox = useCallback(
+    (item) => !item.isSeen && !seenNow.has(item._id),
+    [seenNow],
+  );
+  const newInbox = (inbox.data || []).filter(isNewInbox).length;
+  const markSeen = useCallback(async (id) => {
+    setSeenNow((old) => new Set(old).add(id));
+    try {
+      await publicRequest.put(`/inbox/${id}/seen`);
+    } catch {
+      setSeenNow((old) => {
+        const next = new Set(old);
+        next.delete(id);
+        return next;
+      });
+    }
+  }, []);
+  const loadInbox = inbox.load;
+  const markAllSeen = useCallback(async () => {
+    if (await send("put", "/inbox/seen")) {
+      setSeenNow((old) => {
+        const next = new Set(old);
+        (inbox.data || []).forEach((item) => next.add(item._id));
+        return next;
+      });
+      loadInbox();
+    }
+  }, [inbox.data, loadInbox]);
   const session = useMemo(
-    () => ({ ...me.data, inbox, loadInbox: inbox.load, loadMe: me.load }),
+    () => ({
+      ...me.data,
+      inbox,
+      loadInbox,
+      newInbox,
+      isNewInbox,
+      markSeen,
+      markAllSeen,
+      loadMe: me.load,
+      unreadChats,
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [me.data, me.load, inbox.data, inbox.error, inbox.load],
+    [
+      me.data,
+      me.load,
+      inbox.data,
+      inbox.error,
+      loadInbox,
+      newInbox,
+      isNewInbox,
+      markSeen,
+      markAllSeen,
+      unreadChats,
+    ],
   );
 
   // The phone menu closes with Escape.
@@ -103,7 +159,7 @@ const Root = () => {
         />
         <div
           className={`transition-[padding] duration-300 lg:pe-3 lg:pt-3 ${
-            isSmall ? "lg:ps-[6.75rem]" : "lg:ps-[17.5rem]"
+            isSmall ? "lg:ps-24" : "lg:ps-[15.5rem]"
           }`}
         >
           <div className="min-h-screen bg-[#F3F6F4] lg:mb-3 lg:min-h-[calc(100vh-24px)] lg:rounded-[30px] lg:shadow-[0_30px_70px_-30px_rgba(5,45,25,0.6)]">

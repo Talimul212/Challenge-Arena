@@ -43,3 +43,150 @@
     }
   }
 }
+
+/* ---- Pop-ups (react-toastify, see Components/Common/Toaster.jsx): a white
+   card, a coloured edge, a round icon and a thin bar for the time left. The
+   ".ui-toaster" in front wins over the library's own styles. */
+.ui-toaster {
+  --toastify-toast-width: 380px;
+}
+.ui-toaster .Toastify__toast {
+  --tone: #17603d;
+  --tone-soft: #e3f6eb;
+  min-height: 0;
+  margin-bottom: 10px;
+  padding: 12px 10px 14px 16px;
+  align-items: center;
+  border-radius: 18px;
+  background: #fff;
+  color: #0b1f14;
+  font-family: inherit;
+  border: 1px solid rgba(11, 31, 20, 0.07);
+  box-shadow:
+    0 24px 48px -24px rgba(11, 31, 20, 0.5),
+    0 6px 14px -6px rgba(11, 31, 20, 0.12);
+}
+.ui-toaster .Toastify__toast::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tone);
+}
+.ui-toaster .Toastify__toast--success {
+  --tone: #0f9d58;
+  --tone-soft: #e3f6eb;
+}
+.ui-toaster .Toastify__toast--error {
+  --tone: #dc2626;
+  --tone-soft: #fee2e2;
+}
+.ui-toaster .Toastify__toast--info {
+  --tone: #0284c7;
+  --tone-soft: #e0f2fe;
+}
+.ui-toaster .Toastify__toast--warning {
+  --tone: #d97706;
+  --tone-soft: #fef3c7;
+}
+.ui-toaster .Toastify__toast-body {
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ui-toaster .Toastify__toast-icon {
+  width: 34px;
+  height: 34px;
+  margin-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-size: 17px;
+}
+.ui-toaster .Toastify__close-button {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: #94a3b8;
+  opacity: 1;
+}
+.ui-toaster .Toastify__close-button:hover,
+.ui-toaster .Toastify__close-button:focus-visible {
+  background: #f1f5f9;
+  color: #0b1f14;
+}
+.ui-toaster .Toastify__close-button > svg {
+  width: 12px;
+  height: 12px;
+}
+.ui-toaster .Toastify__progress-bar--wrp {
+  height: 3px;
+  border-radius: 0;
+}
+.ui-toaster .Toastify__progress-bar--bg {
+  background: var(--tone);
+  opacity: 0.08;
+}
+.ui-toaster .Toastify__progress-bar {
+  background: var(--tone);
+  opacity: 0.6;
+  border-radius: 0 3px 3px 0;
+}
+@media only screen and (max-width: 480px) {
+  .ui-toaster.Toastify__toast-container {
+    width: auto;
+    left: 12px;
+    right: 12px;
+    top: calc(env(safe-area-inset-top) + 10px);
+    padding: 0;
+    transform: none;
+  }
+  .ui-toaster .Toastify__toast {
+    margin-bottom: 8px;
+  }
+}
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ui-toast-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.97);
+  }
+}
+.ui-toaster .ui-toast-in {
+  animation: ui-toast-in 0.34s cubic-bezier(0.21, 1.02, 0.73, 1) both;
+}
+.ui-toaster .ui-toast-out {
+  animation: ui-toast-out 0.22s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-toaster .ui-toast-in,
+  .ui-toaster .ui-toast-out {
+    animation-duration: 1ms;
+  }
+}
