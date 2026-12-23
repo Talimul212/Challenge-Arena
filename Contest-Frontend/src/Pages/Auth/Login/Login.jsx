@@ -1,20 +1,25 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from "../../../assets/logo/BU.png";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
+import { LuHash, LuLoader2, LuLock } from "react-icons/lu";
 import { login } from "../../../features/auth/service";
 import PasswordField from "../../../Components/Form/PasswordField";
-import AuthLogo from "../AuthLogo";
+import AuthFrame from "../AuthFrame";
+
+// Only the student ID is remembered on this phone, never the password.
+const LAST_ID = "lastStudentId";
 
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const lastId = localStorage.getItem(LAST_ID) || "";
   const [formData, setFormData] = useState({
-    studentId: null,
+    studentId: lastId ? parseInt(lastId) : null,
     password: "",
   });
   const [isChecked, setIsChecked] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
   const isSending = useRef(false); // blocks a second tap while saving
 
   const handleInputChange = (e) => {
@@ -29,51 +34,68 @@ const Login = () => {
     e.preventDefault();
     if (isSending.current) return;
     isSending.current = true;
-    await login(dispatch, formData, () => navigate("/"));
+    setIsBusy(true);
+    await login(dispatch, formData, () => {
+      localStorage.setItem(LAST_ID, String(formData.studentId));
+      navigate("/");
+    });
     isSending.current = false;
+    setIsBusy(false);
   };
 
   return (
-    <main className="min-h-screen bg-white px-6 pt-10 pb-8 flex flex-col max-w-md mx-auto">
-      <AuthLogo src={logo} />
-      <h1 className="mt-7 text-[26px] font-bold tracking-tight">
-        Welcome back
-      </h1>
-      <p className="mt-1.5 text-[15px] ui-muted">
-        Log in with your student ID.
-      </p>
-
-      <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-4">
+    <AuthFrame
+      title="Welcome back 👋"
+      note="Log in with your student ID."
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/register" className="ui-link">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleLogin} className="flex flex-col gap-3.5">
         <div>
           <label htmlFor="studentId" className="ui-label">
             Student ID
           </label>
-          <input
-            id="studentId"
-            className="ui-input"
-            type="number"
-            inputMode="numeric"
-            name="studentId"
-            min="1"
-            required
-            placeholder="e.g. 10001"
-            onChange={handleInputChange}
-          />
+          <div className="relative">
+            <LuHash
+              size={18}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6B63]"
+            />
+            <input
+              id="studentId"
+              className="ui-input pl-11"
+              type="number"
+              inputMode="numeric"
+              name="studentId"
+              min="1"
+              required
+              autoComplete="username"
+              placeholder="e.g. 10001"
+              defaultValue={lastId}
+              onChange={handleInputChange}
+            />
+          </div>
         </div>
-        <div>
-          <PasswordField
-            id="password"
-            label="Password"
-            name="password"
-            required
-            autoComplete="current-password"
-            placeholder="Your password"
-            onChange={handleInputChange}
-          />
-          <div className="flex justify-end">
+
+        <PasswordField
+          id="password"
+          label="Password"
+          name="password"
+          required
+          autoComplete="current-password"
+          placeholder="Your password"
+          Icon={LuLock}
+          onChange={handleInputChange}
+          aside={
             <button
               type="button"
-              className="ui-link text-sm py-2"
+              className="ui-link text-sm"
               onClick={() =>
                 toast.info(
                   "Please ask your department office. They can set a new password for you.",
@@ -82,12 +104,16 @@ const Login = () => {
             >
               Forgot password?
             </button>
-          </div>
-        </div>
+          }
+        />
 
         <label
           htmlFor="radio"
-          className="flex gap-3 items-start text-sm leading-5 ui-muted"
+          className={`flex items-start gap-3 rounded-2xl px-3.5 py-3 text-sm leading-5 transition-colors ${
+            isChecked
+              ? "bg-[#E6F4EC] text-[#13201A]"
+              : "bg-[#F4F7F5] text-[#5B6B63]"
+          }`}
         >
           <input
             type="checkbox"
@@ -95,7 +121,7 @@ const Login = () => {
             name="radios"
             checked={isChecked}
             onChange={() => setIsChecked(!isChecked)}
-            className="w-5 h-5 shrink-0 accent-[#0F7A47]"
+            className="mt-px h-5 w-5 shrink-0 accent-[#0F7A47]"
           />
           <span>
             I accept the{" "}
@@ -104,24 +130,24 @@ const Login = () => {
             </Link>{" "}
             and the{" "}
             <Link to="/buI/termsConditions" className="ui-link">
-              Terms &amp; Conditions
-            </Link>{" "}
-            of University Instructor.
+              Terms
+            </Link>
+            .
           </span>
         </label>
 
-        <button disabled={!isChecked} type="submit" className="ui-btn">
-          Log in
+        <button
+          disabled={!isChecked || isBusy}
+          type="submit"
+          className="ui-btn shadow-[0_12px_24px_-12px_rgba(15,122,71,0.8)] disabled:shadow-none"
+        >
+          {isBusy && (
+            <LuLoader2 size={18} aria-hidden="true" className="animate-spin" />
+          )}
+          {isBusy ? "Logging in..." : "Log in"}
         </button>
       </form>
-
-      <p className="mt-auto pt-8 text-center text-[15px] ui-muted">
-        New here?{" "}
-        <Link to="/register" className="ui-link">
-          Create an account
-        </Link>
-      </p>
-    </main>
+    </AuthFrame>
   );
 };
 

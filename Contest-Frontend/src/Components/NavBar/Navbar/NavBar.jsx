@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { LuBell, LuMenu, LuPlus } from "react-icons/lu";
@@ -11,8 +18,9 @@ import { logOut } from "../../../features/auth/service";
 import { useOnlyOneMenu } from "../../../hooks/useOnlyOneMenu";
 import { useUnread } from "../../../hooks/useNotifications";
 import TutorsModal from "../../Modal/TutorsModal";
-import TuitonForm from "../../Form/TuitonForm";
-import PostForm from "../../Form/PostForm";
+// The forms are downloaded the first time "+" is used, so the app starts faster.
+const TuitonForm = lazy(() => import("../../Form/TuitonForm"));
+const PostForm = lazy(() => import("../../Form/PostForm"));
 
 const iconButton =
   "w-11 h-11 rounded-[14px] flex items-center justify-center text-[#13201A] shrink-0";
@@ -25,6 +33,9 @@ const Navbar = () => {
   const menuRef = useRef(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // the side menu
   const [isFormOpen, setIsFormOpen] = useState(false); // new post or tuition
+  // Once a form was opened it stays loaded (and keeps its closing animation).
+  const wasOpenedRef = useRef(false);
+  if (isFormOpen) wasOpenedRef.current = true;
   const [startKind, setStartKind] = useState("tutor"); // tuition type to start with
   const canAdd = path === "/buI/tuition" || path === "/buI/newsfeed";
   useEffect(() => {
@@ -119,14 +130,24 @@ const Navbar = () => {
         isOpen={isFormOpen}
         title={path === "/buI/newsfeed" ? "New post" : "New tuition post"}
       >
-        {path === "/buI/newsfeed" ? (
-          <PostForm onDone={() => setIsFormOpen(false)} />
-        ) : (
-          <TuitonForm
-            key={startKind}
-            startKind={startKind}
-            onDone={() => setIsFormOpen(false)}
-          />
+        {wasOpenedRef.current && (
+          <Suspense
+            fallback={
+              <p role="status" className="py-10 text-center ui-muted">
+                Loading...
+              </p>
+            }
+          >
+            {path === "/buI/newsfeed" ? (
+              <PostForm onDone={() => setIsFormOpen(false)} />
+            ) : (
+              <TuitonForm
+                key={startKind}
+                startKind={startKind}
+                onDone={() => setIsFormOpen(false)}
+              />
+            )}
+          </Suspense>
         )}
       </TutorsModal>
     </nav>

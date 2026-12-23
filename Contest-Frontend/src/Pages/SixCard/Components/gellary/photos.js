@@ -1,16 +1,16 @@
 // The gallery photos that come with the app, and how categories look.
 // New photos are added in the dashboard. Used by the gallery and the home page.
-import G1 from "../../../../assets/gallery/1st.jpg";
-import G2 from "../../../../assets/gallery/2ndAnd3th.jpg";
-import G3 from "../../../../assets/gallery/4thand5thT0.jpg";
-import G4 from "../../../../assets/gallery/4thand5thT1.jpg";
-import G5 from "../../../../assets/gallery/4thand5thT2.jpg";
-import G7 from "../../../../assets/gallery/4thand5thT3.jpg";
-import G8 from "../../../../assets/gallery/Bu.jpg";
-import G9 from "../../../../assets/gallery/Department_Tour.jpg";
-import G10 from "../../../../assets/gallery/DepartmentParty.jpg";
-import G11 from "../../../../assets/gallery/FootballTeam.jpg";
-import G12 from "../../../../assets/gallery/TeamCSE.jpg";
+import G1 from "../../../../assets/gallery/1st.webp";
+import G2 from "../../../../assets/gallery/2ndAnd3th.webp";
+import G3 from "../../../../assets/gallery/4thand5thT0.webp";
+import G4 from "../../../../assets/gallery/4thand5thT1.webp";
+import G5 from "../../../../assets/gallery/4thand5thT2.webp";
+import G7 from "../../../../assets/gallery/4thand5thT3.webp";
+import G8 from "../../../../assets/gallery/Bu.webp";
+import G9 from "../../../../assets/gallery/Department_Tour.webp";
+import G10 from "../../../../assets/gallery/DepartmentParty.webp";
+import G11 from "../../../../assets/gallery/FootballTeam.webp";
+import G12 from "../../../../assets/gallery/TeamCSE.webp";
 
 // The categories as the dashboard saves them, with a name and an emoji to show.
 const CATEGORIES = {

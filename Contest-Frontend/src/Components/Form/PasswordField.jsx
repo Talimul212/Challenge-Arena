@@ -3,19 +3,30 @@ import { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 // A password box with an eye button that shows or hides what is typed.
-const PasswordField = ({ id, label, ...inputProps }) => {
+// Optional: an icon in the box, and something next to the label (a link).
+const PasswordField = ({ id, label, Icon, aside, ...inputProps }) => {
   const [shown, setShown] = useState(false);
   return (
     <div>
-      <label htmlFor={id} className="ui-label">
-        {label}
-      </label>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="ui-label">
+          {label}
+        </label>
+        {aside}
+      </div>
       <div className="relative">
+        {Icon && (
+          <Icon
+            size={18}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6B63]"
+          />
+        )}
         <input
           id={id}
           {...inputProps}
           type={shown ? "text" : "password"}
-          className="ui-input pr-14"
+          className={`ui-input pr-14 ${Icon ? "pl-11" : ""}`}
         />
         <button
           type="button"

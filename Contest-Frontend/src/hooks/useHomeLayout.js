@@ -10,6 +10,7 @@ export const HOME_PARTS = [
   ["quote", "💡", "Thought of the day", "A short quote to start the day"],
   ["study", "📚", "Study shortcuts", "Classes, courses, results, exams"],
   ["campus", "🎈", "Campus life shortcuts", "Notices, tuition, blood bank…"],
+  ["play", "🎮", "Break time", "Quick games and news for your field"],
   ["moments", "📸", "Campus moments", "Happy photos from the gallery"],
 ];
 

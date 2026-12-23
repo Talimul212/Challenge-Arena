@@ -27,6 +27,8 @@ const NotificationList = lazy(
 const InfoPage = lazy(() => import("./Components/Info/InfoPage"));
 const ContactUs = lazy(() => import("../Contact/ContactUs"));
 const AboutUs = lazy(() => import("./Components/AboutUs/AboutUs"));
+const Games = lazy(() => import("./Components/Games/Games"));
+const News = lazy(() => import("./Components/News/News"));
 const CGPAAnalyzer = lazy(
   () => import("./Components/CGPAAnalyzer/CGPAAnalyzer"),
 );
@@ -84,6 +86,10 @@ const SixCardDetails = () => {
           <TuitionHome />
         ) : item === "bloodBank" ? (
           <BloodBank />
+        ) : item === "games" ? (
+          <Games />
+        ) : item === "news" ? (
+          <News />
         ) : (
           <></>
         )}

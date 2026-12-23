@@ -26,6 +26,8 @@ const titles = {
   "/buI/privacyPolicy": "Privacy Policy",
   "/buI/termsConditions": "Terms & Conditions",
   "/buI/bloodBank": "Blood bank",
+  "/buI/games": "Games",
+  "/buI/news": "News",
 };
 
 const TitlePath = () => {

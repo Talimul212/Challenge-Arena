@@ -6,6 +6,8 @@ import {
   LuBookOpen,
   LuBuilding2,
   LuCalculator,
+  LuGamepad2,
+  LuGlobe,
   LuGraduationCap,
   LuImage,
   LuInfo,
@@ -17,7 +19,7 @@ import {
 } from "react-icons/lu";
 import { useNoScroll } from "../../hooks/useOnlyOneMenu";
 
-// The same 12 pages as before, in three groups.
+// The pages in four groups.
 const groups = [
   {
     title: "Community",
@@ -44,6 +46,13 @@ const groups = [
       { route: "/buI/gellary", title: "Gallery", Icon: LuImage },
       { route: "/buI/notifications", title: "Alerts", Icon: LuBell },
       { route: "/buI/about", title: "About", Icon: LuInfo },
+    ],
+  },
+  {
+    title: "Break time",
+    items: [
+      { route: "/buI/games", title: "Games", Icon: LuGamepad2 },
+      { route: "/buI/news", title: "News", Icon: LuGlobe },
     ],
   },
 ];

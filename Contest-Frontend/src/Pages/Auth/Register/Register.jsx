@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import logo from "../../../assets/logo/BU.png";
 import { clear } from "../../../features/auth/authSlice";
 import PasswordField from "../../../Components/Form/PasswordField";
-import AuthLogo from "../AuthLogo";
+import AuthFrame from "../AuthFrame";
 
 const Register = () => {
   const dispatch = useDispatch();
@@ -41,16 +40,20 @@ const Register = () => {
     !formData.gender;
 
   return (
-    <main className="min-h-screen bg-white px-6 pt-8 pb-8 flex flex-col max-w-md mx-auto">
-      <AuthLogo src={logo} size={120} />
-      <h1 className="mt-6 text-[26px] font-bold tracking-tight">
-        Create your account
-      </h1>
-      <p className="mt-1.5 text-[15px] ui-muted">
-        Step 1 of 2. Next you add your department and batch.
-      </p>
-
-      <form onSubmit={handleRegister} className="mt-6 flex flex-col gap-4">
+    <AuthFrame
+      isLong
+      title="Create your account ✨"
+      note="Step 1 of 2. Next you add your department and batch."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link to="/login" className="ui-link">
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleRegister} className="flex flex-col gap-3.5">
         <div>
           <label htmlFor="name" className="ui-label">
             Full name
@@ -68,19 +71,39 @@ const Register = () => {
             onChange={handleInputChange}
           />
         </div>
-        <div>
-          <label htmlFor="gender" className="ui-label">
-            Gender
-          </label>
-          <select
-            id="gender"
-            name="gender"
-            className="ui-input"
-            onChange={handleInputChange}
-          >
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
+        {/* Two short boxes side by side, so the page fits a phone. */}
+        <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+          <div>
+            <label htmlFor="studentId" className="ui-label">
+              Student ID
+            </label>
+            <input
+              id="studentId"
+              className="ui-input"
+              type="number"
+              inputMode="numeric"
+              name="studentId"
+              min="1"
+              step="1"
+              required
+              placeholder="e.g. 10001"
+              onChange={handleInputChange}
+            />
+          </div>
+          <div>
+            <label htmlFor="gender" className="ui-label">
+              Gender
+            </label>
+            <select
+              id="gender"
+              name="gender"
+              className="ui-input"
+              onChange={handleInputChange}
+            >
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
         </div>
         <div>
           <label htmlFor="email" className="ui-label">
@@ -97,23 +120,6 @@ const Register = () => {
             onChange={handleInputChange}
           />
         </div>
-        <div>
-          <label htmlFor="studentId" className="ui-label">
-            Student ID
-          </label>
-          <input
-            id="studentId"
-            className="ui-input"
-            type="number"
-            inputMode="numeric"
-            name="studentId"
-            min="1"
-            step="1"
-            required
-            placeholder="e.g. 10001"
-            onChange={handleInputChange}
-          />
-        </div>
         <PasswordField
           id="password"
           label="Password"
@@ -125,18 +131,15 @@ const Register = () => {
           placeholder="6 or more characters"
           onChange={handleInputChange}
         />
-        <button disabled={isMissing} type="submit" className="ui-btn mt-2">
+        <button
+          disabled={isMissing}
+          type="submit"
+          className="ui-btn mt-1 shadow-[0_12px_24px_-12px_rgba(15,122,71,0.8)] disabled:shadow-none"
+        >
           Continue
         </button>
       </form>
-
-      <p className="mt-auto pt-8 text-center text-[15px] ui-muted">
-        Already have an account?{" "}
-        <Link to="/login" className="ui-link">
-          Log in
-        </Link>
-      </p>
-    </main>
+    </AuthFrame>
   );
 };
 

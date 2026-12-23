@@ -1,9 +1,7 @@
 import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import NavBar from "../../Components/NavBar/Navbar/NavBar";
-import Footer from "../../Components/Footer/Footer";
 import BottomBar from "../../Components/BottomBar/BottomBar";
-import styled from "styled-components";
 import { useRealtime } from "../../hooks/useRealtime";
 
 const Main = () => {
@@ -30,20 +28,12 @@ const Main = () => {
         <div className="h-6" aria-hidden="true" />
       )}
       {!excludeRoute.includes(path) && (
-        <MobileBar>
+        <div className="hidden max-[768px]:block cursor-pointer">
           <BottomBar />
-        </MobileBar>
+        </div>
       )}
-      {!excludeRoute.includes(path) && <Footer />}
     </div>
   );
 };
 
 export default Main;
-const MobileBar = styled.div`
-  display: none;
-  @media (max-width: 768px) {
-    display: block;
-    cursor: pointer;
-  }
-`;

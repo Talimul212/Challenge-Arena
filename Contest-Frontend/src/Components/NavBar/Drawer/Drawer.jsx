@@ -10,6 +10,8 @@ import {
   LuClipboardList,
   LuDroplet,
   LuFileText,
+  LuGamepad2,
+  LuGlobe,
   LuGraduationCap,
   LuHome,
   LuInfo,
@@ -43,6 +45,8 @@ const groups = [
       { to: "/buI/tuition", title: "Tuition", Icon: LuGraduationCap },
       { to: "/buI/bloodBank", title: "Blood bank", Icon: LuDroplet },
       { to: "/buySell", title: "Buy & Sell", Icon: LuShoppingCart },
+      { to: "/buI/games", title: "Games", Icon: LuGamepad2 },
+      { to: "/buI/news", title: "News", Icon: LuGlobe },
     ],
   },
   {

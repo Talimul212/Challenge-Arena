@@ -1,44 +1,23 @@
-/* eslint-disable no-unused-vars */
-import React from "react";
-
-import styled from "styled-components";
-import { secondaryColor } from "../Color/Color";
 import { Link } from "react-router-dom";
-const DesktopBar = () => {
-  return (
-    <Navigation>
-      <li>
-        <Link to="/">Profile</Link>
+
+// Links in the top bar on wide screens.
+const LINKS = [
+  ["/", "Profile"],
+  ["/buI/messages", "message"],
+  ["/buI/classes", "classes"],
+  ["/buI/about", "About"],
+];
+
+const DesktopBar = () => (
+  <ul className="hidden min-[769px]:flex items-center list-none">
+    {LINKS.map(([to, label]) => (
+      <li key={to} className="mx-[10px]">
+        <Link to={to} className="no-underline text-black">
+          {label}
+        </Link>
       </li>
-      <li>
-        <Link to="/buI/messages">message</Link>
-      </li>
-      <li>
-        <Link to="/buI/classes">classes</Link>
-      </li>
-      <li>
-        <Link to="/buI/about">About</Link>
-      </li>
-    </Navigation>
-  );
-};
+    ))}
+  </ul>
+);
 
 export default DesktopBar;
-
-const Navigation = styled.ul`
-  list-style: none;
-  display: flex;
-  align-items: center;
-
-  @media (max-width: 768px) {
-    display: none;
-  }
-
-  li {
-    margin: 0 10px;
-    a {
-      text-decoration: none;
-      color: black;
-    }
-  }
-`;

@@ -3,6 +3,7 @@ import { LuLayoutDashboard } from "react-icons/lu";
 import Profile, { MyNumbers } from "./Profile";
 import WhatsNew from "./WhatsNew";
 import CampusMoments from "./CampusMoments";
+import PlayAndNews from "./PlayAndNews";
 import CustomizeHome from "./CustomizeHome";
 import ClassCard from "../../../Components/Card/ClassCard";
 import { CampusTiles, StudyTiles } from "../../../Components/Card/FourCard";
@@ -17,6 +18,7 @@ const parts = {
   quote: QuoteBanner,
   study: StudyTiles,
   campus: CampusTiles,
+  play: PlayAndNews,
   moments: CampusMoments,
 };
 

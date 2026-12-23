@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import boy from "../../assets/avater/boy.png";
+import boy from "../../assets/avater/boy.webp";
 import girl from "../../assets/avater/girl.svg";
 import { vercel } from "../../helpers/api";
 

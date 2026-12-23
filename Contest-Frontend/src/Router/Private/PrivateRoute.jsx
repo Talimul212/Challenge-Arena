@@ -21,7 +21,8 @@ const PrivateRoute = ({ children }) => {
     );
   }
 
-  if (currentUser?.email) {
+  // Every student has an ID; the email is optional.
+  if (currentUser?.studentId || currentUser?.accessToken) {
     return children;
   }
 
