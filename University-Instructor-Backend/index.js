@@ -22,7 +22,10 @@ const examRoute = require("./routers/v1/examRoute");
 const fileUploadRoute = require("./routers/v1/fileUploadRoute");
 const accountRoute = require("./routers/v1/accountRoute");
 const chatRoute = require("./routers/v1/chatRoute");
+const staffChatRoute = require("./routers/v1/staffChatRoute");
+const mediaRoute = require("./routers/v1/mediaRoute");
 const campusRoute = require("./routers/v1/campusRoute");
+const newsRoute = require("./routers/v1/newsRoute");
 
 if (!process.env.JWT_SEC) {
   throw new Error("JWT_SEC is missing. Add it to .env (see .env.example).");
@@ -54,6 +57,8 @@ app.use(
 );
 app.get("/images/:filename", requireDB, asyncHandler(getImage));
 
+// News does not use the database, so it works even when the database is slow.
+app.use("/api/v1/news", newsRoute);
 app.use("/api/v1", requireDB);
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/users", userRouter);
@@ -66,6 +71,8 @@ app.use("/api/v1/examSchedules", examRoute);
 app.use("/api/v1/file-upload", fileUploadRoute);
 app.use("/api/v1/accounts", accountRoute);
 app.use("/api/v1/chats", chatRoute);
+app.use("/api/v1/staffChats", staffChatRoute);
+app.use("/api/v1/media", mediaRoute);
 app.use("/api/v1", campusRoute);
 
 // must be last

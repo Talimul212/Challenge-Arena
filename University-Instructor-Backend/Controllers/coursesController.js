@@ -6,6 +6,7 @@ const {
   checkId,
   checkDepartment,
   sameName,
+  checkOwnDepartment,
 } = require("../Utils/validate");
 const {
   updateRoutineCourse,
@@ -50,8 +51,12 @@ const checkCourse = async (course) => {
   }
 };
 
+const ONLY_HOURS = "Teachers can change only the hours and books of their courses";
+
 module.exports.addCourses = async (req, res) => {
+  if (req.user.role === "teacher") throw httpError(403, ONLY_HOURS);
   const course = new Courses(pick(req.body, FIELDS));
+  checkOwnDepartment(req.user, course.department);
   await checkCourse(course);
   await course.save();
   res.status(201).json({
@@ -89,6 +94,7 @@ module.exports.updateCourse = async (req, res) => {
     // A teacher can change only these two in their own course.
     course.set(pick(req.body, ["hours", "relatedBooks"]));
   } else {
+    checkOwnDepartment(req.user, req.body?.department);
     course.set(pick(req.body, FIELDS));
     const keys = ["department", "batch", "courseCode", "type"];
     // Old courses may have an old batch name; check only when it changes.
@@ -117,7 +123,11 @@ module.exports.updateCourse = async (req, res) => {
 };
 
 module.exports.removeCourse = async (req, res) => {
-  const course = await Courses.findById(checkId(req.params.id)).lean();
+  if (req.user.role === "teacher") throw httpError(403, ONLY_HOURS);
+  const course = await Courses.findOne({
+    _id: checkId(req.params.id),
+    ...(req.user.role !== "admin" && { department: req.user.department }),
+  }).lean();
   if (!course) throw httpError(404, "Course not found");
   await checkCourseIsFree(course);
   await Courses.deleteOne({ _id: course._id });

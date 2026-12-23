@@ -1,12 +1,16 @@
 const { Server } = require("socket.io");
 const { connectDB } = require("./db");
 const { readAccount } = require("../middleware/auth");
+const { can } = require("../Utils/permissions");
 const { clean } = require("../Utils/validate");
 
 let io = null;
 
 const rooms = {
   user: (id) => `user:${id}`,
+  // A dashboard person: kept apart from user:, because an admin can also be
+  // a student in the app with the same id.
+  desk: (id) => `desk:${id}`,
   department: (name) => `department:${name}`,
   // Also the unique key of the class chat.
   class: ({ department, batch }) => `class:${department}:${clean(batch)}`,
@@ -24,7 +28,10 @@ const startRealtime = (server) => {
     try {
       await connectDB();
       const user = await readAccount(socket.handshake.auth?.token);
-      if (user.role !== "student") throw new Error("Students only");
+      // Dashboard people need the "Student chat" function.
+      if (user.role !== "student" && !can(user, "chat")) {
+        throw new Error("Not allowed");
+      }
       socket.data.user = user;
       next();
     } catch (error) {
@@ -33,6 +40,10 @@ const startRealtime = (server) => {
   });
   io.on("connection", (socket) => {
     const { user } = socket.data;
+    if (user.role !== "student") {
+      socket.join(rooms.desk(user.id));
+      return;
+    }
     socket.join([
       rooms.user(user.id),
       rooms.department(user.department),

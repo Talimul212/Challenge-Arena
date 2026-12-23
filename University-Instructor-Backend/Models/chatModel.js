@@ -2,20 +2,27 @@ const mongoose = require("mongoose");
 
 const id = mongoose.Schema.Types.ObjectId;
 
-// A chat between two students, or the group chat of one class.
+// A chat between two students, the group chat of one class, or a chat
+// between a dashboard person and one student ("staff").
 const conversationSchema = mongoose.Schema(
   {
-    kind: { type: String, enum: ["direct", "class"], required: true },
-    // Makes sure that two students, or a class, have only one chat.
+    kind: { type: String, enum: ["direct", "class", "staff"], required: true },
+    // Makes sure that two people, or a class, have only one chat.
     key: { type: String, required: true, unique: true },
     title: String, // the batch name of a class chat
     members: [{ type: id, ref: "Users" }], // only for direct chats
+    // Only for staff chats: the student, and the dashboard person.
+    student: { type: id, ref: "Users" },
+    staff: {
+      type: { _id: false, id: id, kind: String, name: String, role: String },
+      default: undefined,
+    },
     blockedBy: [{ type: id }],
     lastMessage: {
       type: { _id: false, text: String, sender: id, senderName: String, createdAt: Date },
       default: undefined,
     },
-    reads: { type: Map, of: Date, default: {} }, // student id -> last read time
+    reads: { type: Map, of: Date, default: {} }, // person id -> last read time
   },
   { timestamps: true, collection: "universityconversations" }
 );

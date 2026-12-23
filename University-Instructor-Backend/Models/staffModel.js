@@ -36,6 +36,11 @@ const staffSchema = mongoose.Schema(
       default: null,
     },
     isActive: { type: Boolean, default: true },
+    // Functions that differ from the role (see Utils/permissions.js).
+    permissions: { type: Map, of: String },
+    // Set by an admin: a new password is needed after the next login.
+    mustChangePassword: { type: Boolean, default: false },
+    lastLoginAt: { type: Date, default: null },
   },
   { timestamps: true, collection: "universitystaffs" }
 );

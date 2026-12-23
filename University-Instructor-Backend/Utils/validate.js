@@ -44,6 +44,32 @@ const checkPassword = (password) => {
   return password;
 };
 
+// Dashboard accounts: at least 8 characters with letters and numbers.
+const STRONG_PASSWORD = 8;
+const checkStrongPassword = (password) => {
+  checkPassword(password);
+  const isStrong =
+    password.length >= STRONG_PASSWORD &&
+    /[a-z]/i.test(password) &&
+    /[0-9]/.test(password);
+  if (!isStrong) {
+    throw httpError(
+      400,
+      `Use at least ${STRONG_PASSWORD} characters with letters and numbers`
+    );
+  }
+  return password;
+};
+
+// Staff and teachers work only in their own department.
+const checkOwnDepartment = (user, department) => {
+  const isOther =
+    user.role !== "admin" &&
+    department !== undefined &&
+    department !== user.department;
+  if (isOther) throw httpError(403, "You can work only in your own department");
+};
+
 module.exports = {
   clean,
   sameName,
@@ -51,4 +77,6 @@ module.exports = {
   checkDepartment,
   checkId,
   checkPassword,
+  checkStrongPassword,
+  checkOwnDepartment,
 };

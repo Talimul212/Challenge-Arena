@@ -111,7 +111,7 @@ module.exports.addPost = async (req, res) => {
     post.options = names.map((name) => ({ text: name, votes: [] }));
   }
   await post.validate();
-  post.photoURL = await usePhoto(photoURL, req.user.id);
+  post.photoURL = await usePhoto(photoURL, req.user, null, "posts");
   await post.save();
   send(null, "post", { author: req.user.id });
   await notifyAll(

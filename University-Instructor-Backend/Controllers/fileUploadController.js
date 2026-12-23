@@ -1,4 +1,6 @@
 const { Images } = require("../Models/imageModel");
+const { Media } = require("../Models/mediaModel");
+const { mediaIdOf } = require("../Utils/storage");
 const { httpError } = require("../middleware/errors");
 
 const MAX_PHOTOS = 80; // for one student
@@ -35,7 +37,9 @@ module.exports.fileUpload = async (req, res) => {
   });
   if (
     req.user.role === "student" &&
-    (await Images.countDocuments({ owner })) >= MAX_PHOTOS
+    (await Images.countDocuments({ owner })) +
+      (await Media.countDocuments({ "owner.id": String(owner), provider: { $ne: "mongodb" } })) >=
+      MAX_PHOTOS
   ) {
     throw httpError(400, "You have too many photos. Please delete an old post.");
   }
@@ -55,6 +59,16 @@ module.exports.fileUpload = async (req, res) => {
 };
 
 module.exports.getImage = async (req, res) => {
+  // A file in Cloudinary or ImgBB: the browser goes there. Old links keep
+  // working, so the apps need no change to show these photos.
+  const id = mediaIdOf(req.params.filename);
+  if (id) {
+    const media = await Media.findById(id).select("url").lean();
+    if (!media?.url) throw httpError(404, "Image not found");
+    return res
+      .set("Cache-Control", "public, max-age=86400")
+      .redirect(302, media.url);
+  }
   const image = await Images.findOne({ filename: req.params.filename });
   if (!image) throw httpError(404, "Image not found");
   res

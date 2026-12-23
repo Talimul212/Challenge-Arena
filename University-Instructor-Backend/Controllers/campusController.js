@@ -201,7 +201,7 @@ module.exports.addAd = async (req, res) => {
   }
   const item = new Ads({ ...data, author: req.user.id });
   await item.validate();
-  item.photoURL = await usePhoto(req.body.photoURL, req.user.id);
+  item.photoURL = await usePhoto(req.body.photoURL, req.user, null, "ads");
   if (!item.photoURL?.filename) throw httpError(400, "Please add a photo");
   await item.save();
   ok(res, withAuthor(item, req.user), "Your ad is posted", 201);
@@ -218,7 +218,7 @@ module.exports.addGallery = async (req, res) => {
     createdBy: req.user.id,
   });
   await item.validate();
-  item.photoURL = await usePhoto(req.body.photoURL, req.user.id);
+  item.photoURL = await usePhoto(req.body.photoURL, req.user, null, "gallery");
   if (!item.photoURL?.filename) throw httpError(400, "Please add a photo");
   await item.save();
   await notifyAll(

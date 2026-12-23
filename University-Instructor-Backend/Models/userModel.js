@@ -60,9 +60,11 @@ const userSchema = mongoose.Schema(
       },
     },
 
+    // Optional: the dashboard can add a student with only an ID and a
+    // password. Filled-in emails must all be different: the database has
+    // that rule (see scripts/emailOptional.js).
     email: {
       type: String,
-      required: [true, "Email is required"],
       trim: true,
       lowercase: true,
       match: [EMAIL, "Please enter a valid email"],

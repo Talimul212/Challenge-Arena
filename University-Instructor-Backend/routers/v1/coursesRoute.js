@@ -6,16 +6,17 @@ const {
   updateCourse,
   removeCourse,
 } = require("../../Controllers/coursesController");
-const { requireAuth, requireRole } = require("../../middleware/auth");
+const { requireAuth, requireAccess } = require("../../middleware/auth");
 const { asyncHandler } = require("../../middleware/errors");
 
 const router = express.Router();
-const admin = requireRole("admin");
+// Teachers change only the hours and books of their own courses.
+const canChange = requireAccess("courses", "edit");
 
 router.get("/", requireAuth, asyncHandler(getCourses));
 router.get("/:department/:batch", requireAuth, asyncHandler(getBatchCourse));
-router.post("/", admin, asyncHandler(addCourses));
-router.put("/:id", requireRole("admin", "teacher"), asyncHandler(updateCourse));
-router.delete("/:id", admin, asyncHandler(removeCourse));
+router.post("/", canChange, asyncHandler(addCourses));
+router.put("/:id", canChange, asyncHandler(updateCourse));
+router.delete("/:id", canChange, asyncHandler(removeCourse));
 
 module.exports = router;

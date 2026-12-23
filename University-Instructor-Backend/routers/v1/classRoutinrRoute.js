@@ -6,12 +6,12 @@ const {
   removeClassRoutine,
 } = require("../../Controllers/classRoutineController");
 
-const { requireAuth, requireRole } = require("../../middleware/auth");
+const { requireAuth, requireAccess } = require("../../middleware/auth");
 const { asyncHandler } = require("../../middleware/errors");
 
 const router = express.Router();
 
-const canChange = requireRole("admin", "staff"); // staff: own department
+const canChange = requireAccess("classes", "edit"); // not admins: own department
 
 router.post("/", canChange, asyncHandler(addClassRoutine));
 

@@ -25,6 +25,23 @@ const findOrCreate = async (key, data) => {
   }
 };
 
+// Ten messages in ten seconds from one person is too fast.
+const checkFlood = async (chatId, senderId) => {
+  const recent = await Messages.find({ conversation: chatId })
+    .sort({ _id: -1 })
+    .limit(10)
+    .select("sender createdAt")
+    .lean();
+  const isFlood =
+    recent.length === 10 &&
+    recent.every((item) => same(item.sender, senderId)) &&
+    Date.now() - recent[9].createdAt < 10 * 1000;
+  if (isFlood) throw httpError(429, "Please wait a moment before sending more");
+};
+
+module.exports.findOrCreate = findOrCreate;
+module.exports.checkFlood = checkFlood;
+
 const classChat = (me) =>
   findOrCreate(rooms.class(me), { kind: "class", title: me.batch });
 
@@ -51,10 +68,11 @@ const findChat = async (id, me) => {
   const chat = await Conversations.findById(checkId(id))
     .populate("members", PERSON)
     .lean();
+  // Staff chats are opened in the dashboard only, for now.
   const isMine =
     chat?.kind === "class"
       ? chat.key === rooms.class(me)
-      : chat?.key.split(":").includes(me.id);
+      : chat?.kind === "direct" && chat.key.split(":").includes(me.id);
   if (!isMine) throw httpError(404, "Chat not found");
   return chat;
 };
@@ -126,16 +144,7 @@ module.exports.sendMessage = async (req, res) => {
   if (typeof req.body?.text !== "string") {
     throw httpError(400, "Please write a message");
   }
-  const recent = await Messages.find({ conversation: chat._id })
-    .sort({ _id: -1 })
-    .limit(10)
-    .select("sender createdAt")
-    .lean();
-  const isFlood =
-    recent.length === 10 &&
-    recent.every((item) => same(item.sender, me.id)) &&
-    Date.now() - recent[9].createdAt < 10 * 1000;
-  if (isFlood) throw httpError(429, "Please wait a moment before sending more");
+  await checkFlood(chat._id, me.id);
 
   const saved = await Messages.create({
     conversation: chat._id,

@@ -8,12 +8,13 @@ const {
   updateBatch,
   removeBatch,
 } = require("../../Controllers/facultyController");
-const { requireRole } = require("../../middleware/auth");
+const { requireRole, requireAccess } = require("../../middleware/auth");
 const { asyncHandler } = require("../../middleware/errors");
 
 const router = express.Router();
 const admin = requireRole("admin");
-const manager = requireRole("admin", "staff");
+// Not admins: the batches of their own department.
+const manager = requireAccess("batches", "edit");
 
 // Public: the register page needs the departments before login.
 router.get("/", asyncHandler(getFaculty));

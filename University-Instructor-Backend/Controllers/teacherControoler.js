@@ -5,7 +5,12 @@ const { ClassRoutine } = require("../Models/classRoutineModel");
 const { CompleteCourse } = require("../Models/completeCourseModel");
 const { httpError } = require("../middleware/errors");
 const { forgetAccount } = require("../middleware/auth");
-const { pick, checkId, checkDepartment } = require("../Utils/validate");
+const {
+  pick,
+  checkId,
+  checkDepartment,
+  checkOwnDepartment,
+} = require("../Utils/validate");
 const { usePhoto, removePhoto } = require("../Utils/photos");
 const { updateRoutineTeacher } = require("../Utils/routines");
 
@@ -19,8 +24,9 @@ const FIELDS = [
   "whatsappNumber",
 ];
 
-const readTeacher = async (body, id) => {
+const readTeacher = async (body, id, user) => {
   const data = pick(body, FIELDS);
+  checkOwnDepartment(user, data.department);
   if (data.department !== undefined || !id) {
     await checkDepartment(data.department);
   }
@@ -34,9 +40,9 @@ const readTeacher = async (body, id) => {
 };
 
 module.exports.addTeacher = async (req, res) => {
-  const teacher = new Teachers(await readTeacher(req.body, null));
+  const teacher = new Teachers(await readTeacher(req.body, null, req.user));
   await teacher.validate();
-  teacher.photoURL = await usePhoto(req.body.photoURL, req.user.id);
+  teacher.photoURL = await usePhoto(req.body.photoURL, req.user, null, "teachers");
   await teacher.save();
   res.status(201).json({
     status: true,
@@ -44,6 +50,12 @@ module.exports.addTeacher = async (req, res) => {
     data: teacher,
   });
 };
+
+// Not admins: only the teachers of the own department.
+const ownTeacher = (req) => ({
+  _id: checkId(req.params.id),
+  ...(req.user.role !== "admin" && { department: req.user.department }),
+});
 
 // Students see all teachers. Staff and teachers see their own department.
 module.exports.getTeachers = async (req, res) => {
@@ -55,13 +67,13 @@ module.exports.getTeachers = async (req, res) => {
 };
 
 module.exports.updateTeacher = async (req, res) => {
-  const teacher = await Teachers.findById(checkId(req.params.id));
+  const teacher = await Teachers.findOne(ownTeacher(req));
   if (!teacher) throw httpError(404, "Teacher not found");
   const { name, department, photoURL } = teacher.toObject();
 
-  teacher.set(await readTeacher(req.body, teacher._id));
+  teacher.set(await readTeacher(req.body, teacher._id, req.user));
   await teacher.validate();
-  const photo = await usePhoto(req.body.photoURL, req.user.id, photoURL);
+  const photo = await usePhoto(req.body.photoURL, req.user, photoURL, "teachers");
   if (photo) teacher.photoURL = photo;
   await teacher.save();
   if (photo) await removePhoto(photoURL);
@@ -92,7 +104,7 @@ module.exports.updateTeacher = async (req, res) => {
 };
 
 module.exports.removeTeacher = async (req, res) => {
-  const teacher = await Teachers.findById(checkId(req.params.id)).lean();
+  const teacher = await Teachers.findOne(ownTeacher(req)).lean();
   if (!teacher) throw httpError(404, "Teacher not found");
   const { name: teacherName, department } = teacher;
   const courses = await Courses.countDocuments({ teacherName, department });

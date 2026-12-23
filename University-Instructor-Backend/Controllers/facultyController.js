@@ -38,7 +38,7 @@ module.exports.addFaculty = async (req, res) => {
   const faculty = new FacultyList(pick(req.body, FIELDS));
   await faculty.validate();
   await checkName(faculty.facultyName, null);
-  faculty.photoURL = await usePhoto(req.body.photoURL, req.user.id);
+  faculty.photoURL = await usePhoto(req.body.photoURL, req.user, null, "faculties");
   await faculty.save();
   reply(res, "New Faculty added successfully", faculty, 201);
 };
@@ -55,7 +55,7 @@ module.exports.updateFaculty = async (req, res) => {
   const isRenamed = faculty.facultyName !== oldName;
   if (isRenamed) await checkName(faculty.facultyName, faculty._id);
 
-  const photo = await usePhoto(req.body.photoURL, req.user.id, photoURL);
+  const photo = await usePhoto(req.body.photoURL, req.user, photoURL, "faculties");
   if (photo) faculty.photoURL = photo;
   await faculty.save();
   if (photo) await removePhoto(photoURL);

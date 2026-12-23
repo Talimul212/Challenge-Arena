@@ -20,6 +20,7 @@ const {
   sameName,
 } = require("../Utils/validate");
 const { usePhoto, removePhoto } = require("../Utils/photos");
+const { removeFilesOf } = require("../Utils/storage");
 const { reconnect } = require("../config/realtime");
 
 const PROFILE_FIELDS = [
@@ -59,12 +60,13 @@ module.exports.addUser = async (req, res) => {
   const email = String(data.email || "").trim().toLowerCase();
   const studentId = Number(data.studentId);
 
-  if (!email || !Number.isSafeInteger(studentId) || studentId < 1) {
-    throw httpError(400, "A valid email and student ID are required");
+  if (!Number.isSafeInteger(studentId) || studentId < 1) {
+    throw httpError(400, "A valid student ID is required");
   }
   checkPassword(data.password);
+  // The email is optional; an empty one is not saved at all.
   const [emailUsed, idUsed] = await Promise.all([
-    Users.exists({ email }),
+    email ? Users.exists({ email }) : null,
     Users.exists({ studentId }),
     checkDepartment(data.department, [data.batch ?? ""]),
   ]);
@@ -73,7 +75,7 @@ module.exports.addUser = async (req, res) => {
 
   const user = await new Users({
     ...pick(data, PROFILE_FIELDS),
-    email,
+    ...(email && { email }),
     studentId,
     password: await bcrypt.hash(data.password, 10),
   }).save();
@@ -138,7 +140,7 @@ module.exports.updateUser = async (req, res) => {
   if (!current) throw httpError(404, "Student not found");
 
   const changes = pick(data, PROFILE_FIELDS);
-  const photo = await usePhoto(data.photoURL, req.user.id, current.photoURL);
+  const photo = await usePhoto(data.photoURL, req.user, current.photoURL, "profiles");
   if (photo) changes.photoURL = photo;
   const updated = await saveStudent(current, changes);
   // Remove the replaced photo, so old photos do not fill the database.
@@ -202,6 +204,7 @@ module.exports.removeStudent = async (req, res) => {
     CompleteCourse.deleteMany({ student: _id }),
     Notifications.deleteMany({ user: _id }),
     Images.deleteMany({ owner: _id }),
+    removeFilesOf(_id),
   ]);
   res.status(200).json({
     status: true,

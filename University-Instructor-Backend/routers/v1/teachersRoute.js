@@ -5,15 +5,16 @@ const {
   updateTeacher,
   removeTeacher,
 } = require("../../Controllers/teacherControoler");
-const { requireAuth, requireRole } = require("../../middleware/auth");
+const { requireAuth, requireAccess } = require("../../middleware/auth");
 const { asyncHandler } = require("../../middleware/errors");
 
 const router = express.Router();
-const admin = requireRole("admin");
+// Not admins: the teachers of their own department.
+const canChange = requireAccess("teachers", "edit");
 
 router.get("/", requireAuth, asyncHandler(getTeachers));
-router.post("/", admin, asyncHandler(addTeacher));
-router.put("/:id", admin, asyncHandler(updateTeacher));
-router.delete("/:id", admin, asyncHandler(removeTeacher));
+router.post("/", canChange, asyncHandler(addTeacher));
+router.put("/:id", canChange, asyncHandler(updateTeacher));
+router.delete("/:id", canChange, asyncHandler(removeTeacher));
 
 module.exports = router;
