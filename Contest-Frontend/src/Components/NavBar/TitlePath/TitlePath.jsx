@@ -36,24 +36,29 @@ const TitlePath = () => {
 
   if (pathname === "/") {
     return (
-      <div className="flex items-center gap-2 min-w-0 md:hidden">
-        <img
-          src={bulb}
-          alt=""
-          className="w-9 h-9 rounded-lg object-cover shrink-0"
-        />
-        {/* Two short lines, so the name is never cut off. */}
-        <span className="flex flex-col text-[14px] font-bold leading-[17px] tracking-tight">
-          <span className="text-[#00703B]">University</span>
-          <span>Instructor</span>
-        </span>
-      </div>
+      <>
+        <h1 className="hidden min-[769px]:block text-[22px] font-bold tracking-tight">
+          Home
+        </h1>
+        <div className="flex items-center gap-2 min-w-0 min-[769px]:hidden">
+          <img
+            src={bulb}
+            alt=""
+            className="w-9 h-9 rounded-lg object-cover shrink-0"
+          />
+          {/* Two short lines, so the name is never cut off. */}
+          <span className="flex flex-col text-[14px] font-bold leading-[17px] tracking-tight">
+            <span className="text-[#00703B]">University</span>
+            <span>Instructor</span>
+          </span>
+        </div>
+      </>
     );
   }
   const title = titles[pathname];
   if (!title) return null;
   return (
-    <h1 className="text-lg font-bold tracking-tight truncate min-w-0 md:hidden">
+    <h1 className="text-lg font-bold tracking-tight truncate min-w-0 min-[769px]:text-[22px]">
       {title}
     </h1>
   );

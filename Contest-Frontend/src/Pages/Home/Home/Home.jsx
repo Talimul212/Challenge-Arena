@@ -34,12 +34,17 @@ const Home = () => {
   );
 
   return (
-    <div className="max-w-xl mx-auto px-4 pt-1 pb-28 flex flex-col gap-4">
+    <div className="max-w-xl xl:max-w-[1040px] mx-auto px-4 pt-1 pb-28 flex flex-col gap-4">
       <Profile onCustomize={openEditor} />
-      {shown.map((id) => {
-        const Part = parts[id];
-        return <Part key={id} />;
-      })}
+      {/* Two columns on big screens. */}
+      {shown.length > 0 && (
+        <div className="flex flex-col gap-4 xl:block xl:columns-2 xl:gap-4 xl:[&>*]:break-inside-avoid xl:[&>*]:mb-4">
+          {shown.map((id) => {
+            const Part = parts[id];
+            return <Part key={id} />;
+          })}
+        </div>
+      )}
 
       {shown.length === 0 ? (
         <EmptyState

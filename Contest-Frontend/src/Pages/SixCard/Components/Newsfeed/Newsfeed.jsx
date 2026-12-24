@@ -70,7 +70,7 @@ const Newsfeed = () => {
       {hasNew && (
         <button
           onClick={showNew}
-          className="fixed z-50 top-[72px] left-1/2 -translate-x-1/2 bg-[#0F7A47] text-white text-sm font-semibold px-5 h-10 rounded-full shadow-lg"
+          className="fixed z-50 top-[72px] left-1/2 min-[769px]:left-[calc(50%+124px)] min-[769px]:top-[84px] -translate-x-1/2 bg-[#0F7A47] text-white text-sm font-semibold px-5 h-10 rounded-full shadow-lg"
         >
           New posts
         </button>

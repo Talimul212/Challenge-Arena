@@ -19,9 +19,11 @@ const Main = () => {
     "profile",
     "chatBox",
   ];
+  const hasBars = !excludeRoute.includes(path);
   return (
-    <div>
-      {!excludeRoute.includes(path) && <NavBar />}
+    // On wide screens the menu is a sidebar on the left: room for it.
+    <div className={hasBars ? "min-[769px]:pl-[248px]" : ""}>
+      {hasBars && <NavBar />}
       <Suspense fallback={null}>
         <Outlet />
       </Suspense>

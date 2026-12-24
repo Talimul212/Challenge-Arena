@@ -128,7 +128,7 @@ const CGPACalculator = () => {
 
       {isRingAway && (
         <span
-          className="ui-pop fixed z-20 top-[76px] right-[max(16px,calc(50%-272px))] whitespace-nowrap h-9 px-3.5 rounded-full bg-[#5B3FB0] text-white text-[13px] font-bold flex items-center shadow-[0_6px_16px_rgba(91,63,176,0.35)]"
+          className="ui-pop fixed z-20 top-[76px] right-[max(16px,calc(50%-272px))] min-[769px]:right-[max(16px,calc(50%-396px))] lg:right-[max(16px,calc(50%-488px))] whitespace-nowrap h-9 px-3.5 rounded-full bg-[#5B3FB0] text-white text-[13px] font-bold flex items-center shadow-[0_6px_16px_rgba(91,63,176,0.35)]"
           aria-hidden="true"
         >
           🎯 CGPA {cgpa || "0.00"}

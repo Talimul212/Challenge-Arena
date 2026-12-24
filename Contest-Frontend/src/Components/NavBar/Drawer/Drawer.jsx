@@ -1,81 +1,12 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  LuBookOpen,
-  LuBuilding2,
-  LuCalculator,
-  LuCalendarDays,
-  LuChevronRight,
-  LuClipboardList,
-  LuDroplet,
-  LuFileText,
-  LuGamepad2,
-  LuGlobe,
-  LuGraduationCap,
-  LuHome,
-  LuInfo,
-  LuLineChart,
-  LuLogOut,
-  LuMail,
-  LuStar,
-  LuMessageSquare,
-  LuNewspaper,
-  LuShieldCheck,
-  LuShoppingCart,
-  LuUsers,
-  LuX,
-} from "react-icons/lu";
+import { LuChevronRight, LuLogOut, LuX } from "react-icons/lu";
+import { MENU_GROUPS as groups } from "../menuGroups";
 import bulb from "../../../assets/logo/bulb.png";
 import Avatar from "../../Common/Avatar";
 import { shortDepartment } from "../../../helpers/format";
 import { useNoScroll } from "../../../hooks/useOnlyOneMenu";
-
-const groups = [
-  {
-    items: [
-      { to: "/", title: "Home", Icon: LuHome },
-      { to: "/buI/newsfeed", title: "Newsfeed", Icon: LuNewspaper },
-      { to: "/buI/messages", title: "Messages", Icon: LuMessageSquare },
-      { to: "/buI/classmate", title: "Classmates", Icon: LuUsers },
-    ],
-  },
-  {
-    title: "Campus life",
-    items: [
-      { to: "/buI/tuition", title: "Tuition", Icon: LuGraduationCap },
-      { to: "/buI/bloodBank", title: "Blood bank", Icon: LuDroplet },
-      { to: "/buySell", title: "Buy & Sell", Icon: LuShoppingCart },
-      { to: "/buI/games", title: "Games", Icon: LuGamepad2 },
-      { to: "/buI/news", title: "News", Icon: LuGlobe },
-    ],
-  },
-  {
-    title: "Study",
-    items: [
-      { to: "/buI/course", title: "Courses", Icon: LuBookOpen },
-      { to: "/buI/examSchedules", title: "Exams", Icon: LuClipboardList },
-      { to: "/buI/classes", title: "Class routine", Icon: LuCalendarDays },
-      { to: "/buI/faculty", title: "Faculty", Icon: LuBuilding2 },
-      { to: "/buI/cgpa", title: "CGPA calculator", Icon: LuCalculator },
-      { to: "/buI/cgpaAnalyzer", title: "CGPA analyzer", Icon: LuLineChart },
-    ],
-  },
-  {
-    title: "Help",
-    items: [
-      { to: "/buI/feedback", title: "Feedback", Icon: LuStar },
-      { to: "/buI/contact", title: "Contact us", Icon: LuMail },
-      {
-        to: "/buI/privacyPolicy",
-        title: "Privacy policy",
-        Icon: LuShieldCheck,
-      },
-      { to: "/buI/termsConditions", title: "Terms", Icon: LuFileText },
-      { to: "/buI/about", title: "About", Icon: LuInfo },
-    ],
-  },
-];
 
 const row =
   "h-11 px-3 rounded-[10px] flex items-center gap-3.5 text-[15px] leading-none";

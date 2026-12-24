@@ -109,4 +109,9 @@ const SixCardDetailsContainer = styled.div`
   margin: 0 auto;
   padding: 0 16px 112px;
   box-sizing: border-box;
+
+  /* Wider on computers, where the menu is a sidebar. */
+  @media (min-width: 1024px) {
+    max-width: 760px;
+  }
 `;

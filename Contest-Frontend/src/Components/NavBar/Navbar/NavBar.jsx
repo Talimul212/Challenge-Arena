@@ -9,9 +9,8 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { LuBell, LuMenu, LuPlus } from "react-icons/lu";
-import logo from "../../../assets/logo/BU.png";
 import Drawer from "../Drawer/Drawer";
-import DesktopBar from "../DesktopBar";
+import Sidebar from "../Sidebar";
 import TitlePath from "../TitlePath/TitlePath";
 import OptionsMenu from "../OptionsMenu";
 import { logOut } from "../../../features/auth/service";
@@ -54,18 +53,15 @@ const Navbar = () => {
   const logOutNow = () => logOut(dispatch, () => navigate("/login"));
 
   return (
-    <nav>
-      <div className="max-w-[1200px] mx-auto h-16 px-3 flex items-center gap-1">
-        <Link to="/" className="hidden md:flex items-center shrink-0">
-          <img src={logo} alt="University Instructor" className="w-14 h-14" />
-        </Link>
-        <DesktopBar />
+    <nav className="min-[769px]:sticky min-[769px]:top-0 min-[769px]:z-30 min-[769px]:bg-[#F4F7F5]/95">
+      <Sidebar currentUser={currentUser} onLogout={logOutNow} />
+      <div className="max-w-[1200px] mx-auto h-16 px-3 flex items-center gap-1 min-[769px]:h-[72px] min-[769px]:px-8 min-[769px]:gap-2">
         <button
           type="button"
           aria-label="Open menu"
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className={`${iconButton} md:hidden`}
+          className={`${iconButton} min-[769px]:hidden`}
         >
           <LuMenu size={24} aria-hidden="true" />
         </button>
