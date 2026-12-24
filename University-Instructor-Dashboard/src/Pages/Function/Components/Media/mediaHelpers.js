@@ -11,6 +11,7 @@ export const PLACES = [
   ["teachers", "Teachers", "🧑‍🏫"],
   ["profiles", "Student photos", "🎓"],
   ["faculties", "Faculties", "🏛️"],
+  ["slides", "Home slider", "🎞️"],
   ["library", "Media library", "📁"],
 ];
 const PLACE = Object.fromEntries(

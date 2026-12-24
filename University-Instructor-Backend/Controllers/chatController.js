@@ -282,11 +282,17 @@ module.exports.sendMessage = async (req, res) => {
     throw httpError(400, "Please write a message");
   }
   await checkFlood(chat._id, me.id);
+  const message = await postMessage(chat, me, req.body.text);
+  res.status(201).json({ status: true, data: message });
+};
 
+// Saves one message, updates the chat list and tells the members. Calls use
+// it too, for lines like "📞 Audio call · 2:31".
+const postMessage = async (chat, me, text) => {
   const saved = await Messages.create({
     conversation: chat._id,
     sender: me.id,
-    text: req.body.text,
+    text,
   });
   await Conversations.updateOne(
     { _id: chat._id },
@@ -321,7 +327,7 @@ module.exports.sendMessage = async (req, res) => {
         : chat.members.map((member) => rooms.user(String(member._id)));
     send(to, "message", message);
   }
-  res.status(201).json({ status: true, data: message });
+  return message;
 };
 
 module.exports.readChat = async (req, res) => {
@@ -412,3 +418,6 @@ module.exports.reactMessage = async (req, res) => {
   });
   res.status(200).json({ status: true, data });
 };
+
+module.exports.findChat = findChat;
+module.exports.postMessage = postMessage;

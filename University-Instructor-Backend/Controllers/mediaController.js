@@ -6,6 +6,7 @@ const { Staffs } = require("../Models/staffModel");
 const { Teachers } = require("../Models/teacherModel");
 const { FacultyList } = require("../Models/facultyModel");
 const { Gallery, Posts, Ads } = require("../Models/campusModel");
+const { Slides } = require("../Models/slideModel");
 const { httpError } = require("../middleware/errors");
 const { checkId } = require("../Utils/validate");
 const cloudinary = require("../Utils/storage/cloudinary");
@@ -46,7 +47,7 @@ const whereUsed = async (filenames) => {
   const map = new Map();
   if (!filenames.length) return map;
   const has = { "photoURL.filename": { $in: filenames } };
-  const [students, teachers, gallery, posts, ads, faculties] = await Promise.all([
+  const [students, teachers, gallery, posts, ads, faculties, slides] = await Promise.all([
     Users.find({ ...has, studentId: { $exists: true } })
       .select("name studentId photoURL.filename")
       .lean(),
@@ -55,6 +56,9 @@ const whereUsed = async (filenames) => {
     Posts.find(has).select("text photoURL.filename").lean(),
     Ads.find(has).select("title photoURL.filename").lean(),
     FacultyList.find(has).select("facultyName photoURL.filename").lean(),
+    Slides.find({ $or: [has, { "video.filename": { $in: filenames } }] })
+      .select("title text photoURL.filename video.filename")
+      .lean(),
   ]);
   const add = (list, place, label, link) =>
     list.forEach((item) =>
@@ -72,6 +76,13 @@ const whereUsed = async (filenames) => {
   add(posts, "posts", (item) => (item.text ? `Post: ${item.text.slice(0, 50)}` : "A post"), "/UI/newsfeed");
   add(ads, "ads", (item) => `Ad: ${item.title}`, null);
   add(faculties, "faculties", (item) => item.facultyName, "/UI/faculty");
+  slides.forEach((item) =>
+    map.set(item.photoURL?.filename || item.video?.filename, {
+      place: "slides",
+      label: `Home slider: ${(item.title || item.text).slice(0, 50)}`,
+      link: "/UI/homeSlider",
+    })
+  );
   return map;
 };
 

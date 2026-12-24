@@ -26,6 +26,16 @@ const slideSchema = mongoose.Schema(
     startsAt: { type: Date, default: Date.now }, // shown from
     endsAt: { type: Date, default: null }, // shown until (null: no end)
     department: { type: String, default: null }, // null = every department
+    // A picture (uploaded like other photos) or a video from the Media
+    // library. A slide has one of them, or neither.
+    photoURL: {
+      type: { _id: false, originalname: String, mimetype: String, filename: String, size: Number },
+      default: undefined,
+    },
+    video: {
+      type: { _id: false, url: String, thumb: String, filename: String, name: String },
+      default: undefined,
+    },
     isOn: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
     createdBy: { type: mongoose.Schema.Types.ObjectId, required: true },

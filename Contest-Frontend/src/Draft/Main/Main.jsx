@@ -4,6 +4,7 @@ import NavBar from "../../Components/NavBar/Navbar/NavBar";
 import BottomBar from "../../Components/BottomBar/BottomBar";
 import { useRealtime } from "../../hooks/useRealtime";
 import { useGameInvites } from "../../hooks/useGameInvites";
+import CallLayer from "../../Components/Calls/CallLayer";
 
 const Main = () => {
   useRealtime();
@@ -34,6 +35,7 @@ const Main = () => {
           <BottomBar />
         </div>
       )}
+      <CallLayer />
     </div>
   );
 };

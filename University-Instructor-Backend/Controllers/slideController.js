@@ -1,4 +1,7 @@
 const { Slides, KINDS } = require("../Models/slideModel");
+const { Media } = require("../Models/mediaModel");
+const { usePhoto, removePhoto } = require("../Utils/photos");
+const cloudinary = require("../Utils/storage/cloudinary");
 const { httpError } = require("../middleware/errors");
 const { pick, checkId, checkDepartment } = require("../Utils/validate");
 const { notifyAll } = require("../Utils/notify");
@@ -85,6 +88,45 @@ const readSlide = async (body, user) => {
   return data;
 };
 
+// The picture or video of a slide. mediaType: "photo", "video" or "none";
+// without it the slide keeps what it has.
+const readMedia = async (body, user, current) => {
+  const type = body?.mediaType;
+  if (type === undefined) return {};
+  if (type === "video") {
+    if (user.role !== "admin") throw httpError(403, "Only the admin can add videos");
+    const media = await Media.findOne({
+      url: String(body.video || ""),
+      kind: "video",
+      status: "ready",
+    }).lean();
+    if (!media) throw httpError(400, "Please choose a video from the Media library");
+    return {
+      photoURL: undefined,
+      video: {
+        url: media.url,
+        thumb: cloudinary.thumbOf(media.url, "video"),
+        filename: media.filename,
+        name: media.originalname,
+      },
+    };
+  }
+  if (type === "photo") {
+    const fresh = body.photoURL
+      ? await usePhoto(body.photoURL, user, current?.photoURL, "slides")
+      : undefined;
+    const photo = fresh || current?.photoURL;
+    if (!photo?.filename) throw httpError(400, "Please choose a picture");
+    return { photoURL: photo, video: undefined };
+  }
+  if (type !== "none") throw httpError(400, "Please choose picture, video or none");
+  return { photoURL: undefined, video: undefined };
+};
+
+// An uploaded picture that the slide does not use any more is deleted.
+const dropOldPhoto = (before, after) =>
+  before?.filename && before.filename !== after?.filename ? removePhoto(before) : null;
+
 // An emergency notice also goes to the students' notifications.
 const tellStudents = (slide) =>
   slide.kind === "emergency" && slide.isOn
@@ -94,6 +136,7 @@ const tellStudents = (slide) =>
 module.exports.addSlide = async (req, res) => {
   const slide = await Slides.create({
     ...(await readSlide(req.body, req.user)),
+    ...(await readMedia(req.body, req.user, null)),
     createdBy: req.user.id,
     createdByName: req.user.name,
   });
@@ -111,8 +154,13 @@ module.exports.updateSlide = async (req, res) => {
   const slide = await Slides.findOne(ownSlide(req));
   if (!slide) throw httpError(404, "Slide not found");
   const wasOn = slide.isOn && slide.kind === "emergency";
-  slide.set(await readSlide(req.body, req.user));
+  const oldPhoto = slide.photoURL?.filename ? { ...slide.toObject().photoURL } : null;
+  slide.set({
+    ...(await readSlide(req.body, req.user)),
+    ...(await readMedia(req.body, req.user, oldPhoto && { photoURL: oldPhoto })),
+  });
   await slide.save();
+  await dropOldPhoto(oldPhoto, slide.photoURL);
   if (!wasOn) await tellStudents(slide);
   tellPhones(slide);
   res.status(200).json({ status: true, message: "Slide saved", data: slide });
@@ -137,6 +185,7 @@ module.exports.switchSlide = async (req, res) => {
 module.exports.removeSlide = async (req, res) => {
   const slide = await Slides.findOneAndDelete(ownSlide(req)).lean();
   if (!slide) throw httpError(404, "Slide not found");
+  await dropOldPhoto(slide.photoURL, null);
   tellPhones(slide);
   res.status(200).json({ status: true, message: "Deleted", data: { _id: slide._id } });
 };

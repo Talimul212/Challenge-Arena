@@ -134,6 +134,8 @@ export const useRealtime = () => {
           (now.notification !== last.notification || now.chat !== last.chat);
         // The home slider changed in the dashboard.
         if (last && now.slides !== last.slides) announce("slides");
+        // Someone is calling (when the live connection did not say so).
+        if (now.call) announce("call", { type: "ring", _id: now.call });
         last = now;
         if (isNew) refresh();
       } catch {

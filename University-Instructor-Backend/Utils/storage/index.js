@@ -11,7 +11,7 @@ const imgbb = require("./imgbb");
 const ORDER = ["cloudinary", "imgbb", "mongodb"];
 const NAMES = { cloudinary: "Cloudinary", imgbb: "ImgBB", mongodb: "Our database" };
 const ROOT = "university-instructor";
-const PLACES = ["gallery", "posts", "ads", "teachers", "profiles", "faculties", "library"];
+const PLACES = ["gallery", "posts", "ads", "teachers", "profiles", "faculties", "slides", "library"];
 const SWITCH = { min: 50, max: 100, standard: 90 };
 
 const TYPES = {

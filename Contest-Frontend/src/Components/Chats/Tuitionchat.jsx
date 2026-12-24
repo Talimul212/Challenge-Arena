@@ -11,10 +11,13 @@ import {
   LuFlag,
   LuMoreVertical,
   LuPencil,
+  LuPhone,
   LuSendHorizonal,
   LuTrash2,
+  LuVideo,
   LuX,
 } from "react-icons/lu";
+import { startCall } from "../../helpers/callEngine";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { publicRequest } from "../../requestMethod";
 import { getErrorMessage } from "../../helpers/errorMessage";
@@ -411,6 +414,35 @@ const Tuitionchat = ({ id }) => {
           </h1>
           <p className="text-[12px] text-[#00703B] font-medium">{subtitle}</p>
         </div>
+        {chat?.kind === "direct" && !chat.isBlocked && (
+          <>
+            {[
+              ["audio", "Audio call", LuPhone],
+              ["video", "Video call", LuVideo],
+            ].map(([kind, label, Icon]) => (
+              <button
+                key={kind}
+                type="button"
+                aria-label={label}
+                title={label}
+                onClick={() =>
+                  startCall({
+                    chatId: chat._id,
+                    kind,
+                    peer: {
+                      name: chat.title,
+                      photoURL: chat.photoURL,
+                      gender: chat.gender,
+                    },
+                  })
+                }
+                className="w-11 h-11 rounded-full flex items-center justify-center text-[#0F7A47] shrink-0 hover:bg-[#F4F7F5]"
+              >
+                <Icon size={21} aria-hidden="true" />
+              </button>
+            ))}
+          </>
+        )}
         <button
           type="button"
           aria-label="Chat options"

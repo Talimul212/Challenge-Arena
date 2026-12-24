@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import {
   LuEye,
   LuEyeOff,
+  LuPlay,
   LuGalleryHorizontal,
   LuLink,
   LuPlus,
@@ -26,6 +27,13 @@ import { useData } from "../../../../hooks/useData";
 import { useSession } from "../../../../hooks/useSession";
 import { publicRequest } from "../../../../requestMethod";
 import { getErrorMessage } from "../../../../helpers/errorMessage";
+import { vercel } from "../../../../helpers/api";
+
+// The picture of a slide, or the first frame of its video.
+const pictureOf = (slide) =>
+  slide.photoURL?.filename
+    ? `${vercel}/images/${slide.photoURL.filename}`
+    : slide.video?.thumb || null;
 
 // The slides at the top of the student app's home page, the same look as
 // in the app: [emoji, label, card, label color].
@@ -85,47 +93,66 @@ const isShown = (slide) => stateOf(slide)[0] === "Shown now";
 const PhoneSlide = ({ slide }) => {
   const [emoji, label, card, ink] = KINDS[slide.kind] || KINDS.quote;
   const isQuote = slide.kind === "quote";
+  const picture = pictureOf(slide);
   return (
-    <div className={`flex gap-3 rounded-[22px] p-4 ${card}`}>
-      <span
-        aria-hidden="true"
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-xl shadow-sm"
-      >
-        {emoji}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-1.5">
-          <span className={`text-[11px] font-bold ${ink}`}>{label}</span>
-          {slide.date && (
-            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-              {new Date(slide.date).toLocaleDateString("en-GB", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}
+    <div className={`rounded-[22px] p-4 ${card}`}>
+      {picture && (
+        <div className="relative mb-3 overflow-hidden rounded-[16px] bg-white/60">
+          <img
+            src={picture}
+            alt=""
+            className="aspect-[16/9] w-full object-cover"
+          />
+          {slide.video && (
+            <span className="absolute inset-0 grid place-items-center">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-black/55 text-white">
+                <LuPlay size={18} aria-hidden="true" />
+              </span>
             </span>
           )}
-        </p>
-        {slide.title && (
-          <p className="mt-0.5 break-words text-[15px] font-bold leading-5 text-[#13201A]">
-            {slide.title}
-          </p>
-        )}
-        <p
-          className={`mt-0.5 break-words leading-5 text-[#2B3A33] ${
-            isQuote ? "text-sm" : "line-clamp-3 text-[13px]"
-          }`}
+        </div>
+      )}
+      <div className="flex gap-3">
+        <span
+          aria-hidden="true"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-xl shadow-sm"
         >
-          {isQuote ? `“${slide.text}”` : slide.text}
-        </p>
-        {(slide.author || slide.link) && (
-          <p
-            className={`mt-1 text-xs font-semibold ${isQuote ? "text-[#00703B]" : ink}`}
-          >
-            {slide.author || "Open"}
-            {slide.link && " ›"}
+          {emoji}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-1.5">
+            <span className={`text-[11px] font-bold ${ink}`}>{label}</span>
+            {slide.date && (
+              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                {new Date(slide.date).toLocaleDateString("en-GB", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                })}
+              </span>
+            )}
           </p>
-        )}
+          {slide.title && (
+            <p className="mt-0.5 break-words text-[15px] font-bold leading-5 text-[#13201A]">
+              {slide.title}
+            </p>
+          )}
+          <p
+            className={`mt-0.5 break-words leading-5 text-[#2B3A33] ${
+              isQuote ? "text-sm" : "line-clamp-3 text-[13px]"
+            }`}
+          >
+            {isQuote ? `“${slide.text}”` : slide.text}
+          </p>
+          {(slide.author || slide.link) && (
+            <p
+              className={`mt-1 text-xs font-semibold ${isQuote ? "text-[#00703B]" : ink}`}
+            >
+              {slide.author || "Open"}
+              {slide.link && " ›"}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -195,14 +222,26 @@ const Preview = ({ slides }) => {
 const Item = ({ slide, canChange, onEdit, onDelete, onSwitch }) => {
   const [stateName, stateColor] = stateOf(slide);
   const [emoji] = KINDS[slide.kind] || KINDS.quote;
+  const picture = pictureOf(slide);
   return (
     <li data-card className={`${PANEL} flex gap-4 p-5`}>
-      <span
-        aria-hidden="true"
-        className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-50 text-2xl"
-      >
-        {emoji}
-      </span>
+      {picture ? (
+        <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-2xl bg-slate-50">
+          <img src={picture} alt="" className="h-full w-full object-cover" />
+          {slide.video && (
+            <span className="absolute inset-0 grid place-items-center bg-black/25 text-white">
+              <LuPlay size={14} aria-hidden="true" />
+            </span>
+          )}
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-50 text-2xl"
+        >
+          {emoji}
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
@@ -223,6 +262,11 @@ const Item = ({ slide, canChange, onEdit, onDelete, onSwitch }) => {
                   ? facultyShort(slide.department)
                   : "All departments"}
               </span>
+              {(slide.photoURL?.filename || slide.video) && (
+                <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-700">
+                  {slide.video ? "🎬 Video" : "📷 Picture"}
+                </span>
+              )}
             </p>
             {slide.title && (
               <h3 className="mt-1.5 break-words text-base font-bold text-[#0B1F14]">
@@ -286,6 +330,11 @@ const HomeSlider = () => {
   const { totalFaculty } = useSelector((state) => state?.facultyList);
   const [form, setForm] = useState(null);
   const [show, setShow] = useState("all");
+  // Videos come from the Media page (admin only), loaded when the form opens.
+  const library = useData(isAdmin && form ? "/media" : "");
+  const videos = (library.data || []).filter(
+    (item) => item.kind === "video" && item.url,
+  );
   const canChange = (slide) =>
     isAdmin || (canWrite && slide.department === department);
 
@@ -335,6 +384,41 @@ const HomeSlider = () => {
       label: "Link (a page of the app like /buI/news, or https://...)",
       required: false,
       maxLength: 300,
+    },
+    {
+      name: "mediaType",
+      label: "Picture or video",
+      type: "select",
+      options: [
+        { value: "none", label: "None" },
+        { value: "photo", label: "A picture" },
+        ...(isAdmin
+          ? [{ value: "video", label: "A video from the Media page" }]
+          : []),
+      ],
+    },
+    {
+      name: "photoURL",
+      label: "Picture (wide pictures look best)",
+      type: "photo",
+      wide: true,
+      showIf: ({ mediaType }) => mediaType === "photo",
+    },
+    {
+      name: "video",
+      label: "Video",
+      type: "select",
+      wide: true,
+      placeholder: library.data
+        ? videos.length
+          ? "Choose a video"
+          : "No videos yet: upload one on the Media page"
+        : "Loading the videos...",
+      options: videos.map((item) => ({
+        value: item.url,
+        label: item.originalname || "A video",
+      })),
+      showIf: ({ mediaType }) => mediaType === "video",
     },
     {
       name: "startsAt",
@@ -418,6 +502,12 @@ const HomeSlider = () => {
       startsAt: toInputTime(slide.startsAt),
       endsAt: toInputTime(slide.endsAt),
       isOn: slide.isOn ? "on" : "off",
+      mediaType: slide.photoURL?.filename
+        ? "photo"
+        : slide.video?.url
+          ? "video"
+          : "none",
+      video: slide.video?.url || "",
     });
 
   const all = data || [];
@@ -460,7 +550,9 @@ const HomeSlider = () => {
           <button
             type="button"
             title="Add"
-            onClick={() => setForm({ kind: "quote", isOn: "on" })}
+            onClick={() =>
+              setForm({ kind: "quote", isOn: "on", mediaType: "none" })
+            }
             className={BTN_DARK}
           >
             <LuPlus size={16} aria-hidden="true" />
@@ -506,7 +598,13 @@ const HomeSlider = () => {
                 <div className="pb-8 text-center">
                   <button
                     type="button"
-                    onClick={() => setForm({ kind: "emergency", isOn: "on" })}
+                    onClick={() =>
+                      setForm({
+                        kind: "emergency",
+                        isOn: "on",
+                        mediaType: "none",
+                      })
+                    }
                     className={BTN_LIGHT}
                   >
                     🚨 Add an emergency notice

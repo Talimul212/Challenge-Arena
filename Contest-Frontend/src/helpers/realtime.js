@@ -11,6 +11,7 @@ const listeners = {
   slides: new Set(), // the home slider changed in the dashboard
   game: new Set(), // an online match changed
   gameInvite: new Set(), // someone wants to play
+  call: new Set(), // a call rings, was answered or ended
 };
 let socket = null;
 let isWanted = false;

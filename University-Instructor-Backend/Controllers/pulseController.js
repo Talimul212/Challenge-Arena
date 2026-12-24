@@ -5,6 +5,7 @@
 const { Notifications, Inbox } = require("../Models/campusModel");
 const { Conversations } = require("../Models/chatModel");
 const { Slides } = require("../Models/slideModel");
+const { ringingFor } = require("./callController");
 const { can } = require("../Utils/permissions");
 const { rooms } = require("../config/realtime");
 
@@ -20,7 +21,7 @@ const newest = (list, path) =>
 // home slider (its count and last change, so a removed slide counts too).
 module.exports.getPulse = async (req, res) => {
   const me = req.user;
-  const [notification, chats, slideCount, lastSlide] = await Promise.all([
+  const [notification, chats, slideCount, lastSlide, call] = await Promise.all([
     Notifications.findOne({
       $or: [
         { user: me.id },
@@ -44,6 +45,7 @@ module.exports.getPulse = async (req, res) => {
     ]),
     Slides.estimatedDocumentCount(),
     Slides.findOne().sort({ updatedAt: -1 }).select("updatedAt").lean(),
+    ringingFor(me.id),
   ]);
   res.status(200).json({
     status: true,
@@ -51,6 +53,8 @@ module.exports.getPulse = async (req, res) => {
       notification: notification ? String(notification._id) : null,
       chat: newest(chats.filter(Boolean), "lastMessage.createdAt"),
       slides: `${slideCount}:${timeOf(lastSlide, "updatedAt") || ""}`,
+      call, // a call ringing for this student now
+
     },
   });
 };

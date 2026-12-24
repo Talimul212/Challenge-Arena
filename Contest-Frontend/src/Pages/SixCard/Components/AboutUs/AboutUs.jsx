@@ -16,6 +16,11 @@ const UPDATED = "December 2026";
 
 const NEWS = [
   [
+    "📞",
+    "Audio and video calls",
+    "Call a classmate from any private chat: tap 📞 or 🎥 at the top.",
+  ],
+  [
     "🎮",
     "Online games",
     "Play with other students, invite a classmate, and climb the leaderboard.",
@@ -60,6 +65,7 @@ const FEATURES = [
     color: "from-[#E8F5FF] to-[#F7FBFF]",
     items: [
       ["💬", "Messages", "Private and class chats", "/buI/messages"],
+      ["📞", "Calls", "Audio and video, from a chat", "/buI/messages"],
       ["👥", "Classmates", "Find and message them", "/buI/classmate"],
       ["📰", "Newsfeed", "Posts, polls and reactions", "/buI/newsfeed"],
       ["🔔", "Notifications", "Everything new for you", "/buI/notifications"],
@@ -88,23 +94,18 @@ const FEATURES = [
   },
 ];
 
-// Calls come first: an audio call right from a chat.
+// Audio and video calls between two students are here; group calls next.
 const CALLS = [
-  [
-    "📞",
-    "Audio calls in chat",
-    "Call a classmate, your class or the university with one tap from the chat. Clear sound, and it works on slow internet too.",
-    "Coming first",
-  ],
-  [
-    "🎥",
-    "Video calls",
-    "See each other face to face, from any private chat, to explain a problem or plan a project.",
-  ],
   [
     "👥",
     "Group calls",
     "Talk with your whole class or your project group at the same time, for study sessions and quick meetings.",
+    "Coming next",
+  ],
+  [
+    "🏫",
+    "Calls with teachers and staff",
+    "Call your teacher or the university office right from their chat.",
   ],
 ];
 const LATER = ["☁️ Cloud storage", "✍️ Blogging", "🤖 AI study helper"];
