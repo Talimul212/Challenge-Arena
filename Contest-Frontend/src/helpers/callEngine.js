@@ -328,11 +328,18 @@ const waitToConnect = () => {
   }, 25000);
 };
 
+// Inside the Android app (a web view) the phone app itself must have the
+// permission; a website can't ask for it there.
+const isInApp = () => /; wv\)|appilix/i.test(navigator.userAgent || "");
+
 const askForDevices = (kind) =>
   toast.error(
-    kind === "video"
-      ? "Please allow the camera and the microphone to call."
-      : "Please allow the microphone to call.",
+    isInApp()
+      ? "This app can't use the camera or microphone yet. Please update the app, or open the website in Chrome to call."
+      : kind === "video"
+        ? "Please allow the camera and the microphone to call."
+        : "Please allow the microphone to call.",
+    { autoClose: 9000 },
   );
 
 // ---- what the screens use

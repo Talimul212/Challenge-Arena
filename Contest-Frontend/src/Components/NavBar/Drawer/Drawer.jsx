@@ -18,6 +18,7 @@ import {
   LuLineChart,
   LuLogOut,
   LuMail,
+  LuStar,
   LuMessageSquare,
   LuNewspaper,
   LuShieldCheck,
@@ -63,6 +64,7 @@ const groups = [
   {
     title: "Help",
     items: [
+      { to: "/buI/feedback", title: "Feedback", Icon: LuStar },
       { to: "/buI/contact", title: "Contact us", Icon: LuMail },
       {
         to: "/buI/privacyPolicy",

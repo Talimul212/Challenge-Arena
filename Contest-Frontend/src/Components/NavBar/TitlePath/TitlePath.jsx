@@ -23,6 +23,7 @@ const titles = {
   "/buI/gellary": "Gallery",
   "/buI/about": "About us",
   "/buI/contact": "Contact us",
+  "/buI/feedback": "Feedback",
   "/buI/privacyPolicy": "Privacy Policy",
   "/buI/termsConditions": "Terms & Conditions",
   "/buI/bloodBank": "Blood bank",

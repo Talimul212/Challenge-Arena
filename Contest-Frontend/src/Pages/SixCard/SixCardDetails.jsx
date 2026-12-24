@@ -26,6 +26,7 @@ const NotificationList = lazy(
 );
 const InfoPage = lazy(() => import("./Components/Info/InfoPage"));
 const ContactUs = lazy(() => import("../Contact/ContactUs"));
+const Feedback = lazy(() => import("../Feedback/Feedback"));
 const AboutUs = lazy(() => import("./Components/AboutUs/AboutUs"));
 const Games = lazy(() => import("./Components/Games/Games"));
 const News = lazy(() => import("./Components/News/News"));
@@ -80,6 +81,8 @@ const SixCardDetails = () => {
           <NotificationList />
         ) : item === "contact" ? (
           <ContactUs />
+        ) : item === "feedback" ? (
+          <Feedback />
         ) : item === "privacyPolicy" || item === "termsConditions" ? (
           <InfoPage page={item} />
         ) : item === "tuition" ? (

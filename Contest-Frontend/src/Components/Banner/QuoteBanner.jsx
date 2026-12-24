@@ -126,7 +126,12 @@ const QuoteBanner = () => {
       const res = await publicRequest.get("/slides");
       const list = res.data.data || [];
       localStorage.setItem(CACHE, JSON.stringify(list));
-      setSlides(withQuotes(list));
+      const fresh = withQuotes(list);
+      // A new first slide (like a new emergency notice) shows at once.
+      setSlides((old) => {
+        if (old[0]?._id !== fresh[0]?._id) setCurrent(0);
+        return fresh;
+      });
     } catch {
       // Offline: the saved slides stay.
     }
@@ -205,10 +210,19 @@ const QuoteBanner = () => {
             key={`p-${slide._id}`}
             className="relative block mb-3 overflow-hidden rounded-[18px] bg-white/60 ui-fade"
           >
+            {slide.fit === "fit" && (
+              <img
+                src={picture}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover scale-110 blur-xl opacity-60"
+              />
+            )}
             <img
               src={picture}
               alt=""
-              className="block w-full aspect-[16/9] object-cover"
+              className={`relative block w-full aspect-[16/9] ${
+                slide.fit === "fit" ? "object-contain" : "object-cover"
+              }`}
             />
             {slide.video?.url && (
               <span className="absolute inset-0 grid place-items-center">

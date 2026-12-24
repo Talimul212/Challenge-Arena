@@ -6,6 +6,7 @@ import {
   LuLogIn,
   LuLogOut,
   LuMail,
+  LuStar,
   LuMoreVertical,
   LuUser,
 } from "react-icons/lu";
@@ -77,6 +78,15 @@ const OptionsMenu = ({ currentUser, onLogout, buttonClass }) => {
               >
                 <LuBell {...icon} className="text-[#66766E]" />
                 Notifications
+              </Link>
+              <Link
+                to="/buI/feedback"
+                role="menuitem"
+                onClick={close}
+                className={item}
+              >
+                <LuStar {...icon} className="text-[#66766E]" />
+                Feedback
               </Link>
               <Link
                 to="/buI/contact"
