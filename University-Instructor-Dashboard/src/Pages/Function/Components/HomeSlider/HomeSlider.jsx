@@ -10,6 +10,7 @@ import {
   LuLink,
   LuPlus,
   LuSiren,
+  LuSmartphone,
   LuUser,
 } from "react-icons/lu";
 import EmptyState from "../../../../Components/Common/EmptyState";
@@ -28,6 +29,8 @@ import { useSession } from "../../../../hooks/useSession";
 import { publicRequest } from "../../../../requestMethod";
 import { getErrorMessage } from "../../../../helpers/errorMessage";
 import { vercel } from "../../../../helpers/api";
+import { uploadImage } from "../../../../helpers/uploadImage";
+import SlideMedia, { chosenPicture } from "./SlideMedia";
 
 // The picture of a slide, or the first frame of its video.
 const pictureOf = (slide) =>
@@ -93,15 +96,27 @@ const isShown = (slide) => stateOf(slide)[0] === "Shown now";
 const PhoneSlide = ({ slide }) => {
   const [emoji, label, card, ink] = KINDS[slide.kind] || KINDS.quote;
   const isQuote = slide.kind === "quote";
-  const picture = pictureOf(slide);
+  // slide.picture: set by the form preview, before the slide is saved.
+  const picture =
+    slide.picture !== undefined ? slide.picture : pictureOf(slide);
+  const isFit = slide.fit === "fit";
   return (
     <div className={`rounded-[22px] p-4 ${card}`}>
       {picture && (
         <div className="relative mb-3 overflow-hidden rounded-[16px] bg-white/60">
+          {isFit && (
+            <img
+              src={picture}
+              alt=""
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl"
+            />
+          )}
           <img
             src={picture}
             alt=""
-            className="aspect-[16/9] w-full object-cover"
+            className={`relative aspect-[16/9] w-full ${
+              isFit ? "object-contain" : "object-cover"
+            }`}
           />
           {slide.video && (
             <span className="absolute inset-0 grid place-items-center">
@@ -158,9 +173,43 @@ const PhoneSlide = ({ slide }) => {
   );
 };
 
+// The slide in the form, as it will look on the phone.
+const FormPreview = ({ values, pictures, videos }) => {
+  const chosen = chosenPicture(values.media, pictures, videos);
+  const [fileUrl, setFileUrl] = useState(null);
+  useEffect(() => {
+    if (!(chosen instanceof File)) {
+      setFileUrl(null);
+      return undefined;
+    }
+    const url = URL.createObjectURL(chosen);
+    setFileUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [chosen]);
+  return (
+    <div className="mx-auto w-full max-w-[340px] rounded-[26px] bg-[#F3F6F4] p-3">
+      <PhoneSlide
+        slide={{
+          kind: values.kind || "quote",
+          title: values.title,
+          text: values.text || "Your text shows here.",
+          author: values.author,
+          link: values.link,
+          date: values.date || null,
+          video: values.media?.type === "video" ? {} : undefined,
+          picture: (chosen instanceof File ? fileUrl : chosen) || null,
+          fit: values.media?.fit,
+        }}
+      />
+    </div>
+  );
+};
+
 // A phone that shows the slides that are on now, one after the other.
-const Preview = ({ slides }) => {
+// one: a single slide to look at (also a hidden one), with a way back.
+const Preview = ({ slides: onNow, one, onBack }) => {
   const [index, setIndex] = useState(0);
+  const slides = one ? [one] : onNow;
   const count = slides.length;
   useEffect(() => {
     if (count < 2) return undefined;
@@ -173,9 +222,18 @@ const Preview = ({ slides }) => {
       aria-label="Preview in the app"
       className={`${PANEL} flex flex-col items-center gap-3 p-5`}
     >
-      <p className="self-start text-sm font-bold text-[#0B1F14]">
-        Preview in the app
-      </p>
+      <div className="flex w-full items-center justify-between gap-2">
+        <p className="text-sm font-bold text-[#0B1F14]">Preview in the app</p>
+        {one && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#0F7A47] ring-1 ring-[#CBEBD8] transition hover:bg-[#F3FAF5]"
+          >
+            Show the live slides
+          </button>
+        )}
+      </div>
       <div className="w-full max-w-[330px] rounded-[34px] bg-[#0B1F14] p-2.5 shadow-[0_24px_50px_-24px_rgba(5,20,12,0.7)]">
         <div className="rounded-[26px] bg-[#F3F6F4] p-3">
           <p className="mb-2 px-1 text-[11px] font-semibold text-slate-500">
@@ -211,15 +269,27 @@ const Preview = ({ slides }) => {
         </div>
       </div>
       <p className="text-center text-xs text-slate-500">
-        {count
-          ? `${count} slide${count > 1 ? "s" : ""} on the phones now. Emergency notices come first.`
-          : "No slides on now: the app shows its own quotes."}
+        {one
+          ? isShown(one)
+            ? "This slide is on the phones now."
+            : `Only a preview: this slide is not on the phones now (${stateOf(one)[0].toLowerCase()}).`
+          : count
+            ? `${count} slide${count > 1 ? "s" : ""} on the phones now. Emergency notices come first.`
+            : "No slides on now: the app shows its own quotes."}
       </p>
     </section>
   );
 };
 
-const Item = ({ slide, canChange, onEdit, onDelete, onSwitch }) => {
+const Item = ({
+  slide,
+  canChange,
+  isPreviewing,
+  onEdit,
+  onDelete,
+  onSwitch,
+  onPreview,
+}) => {
   const [stateName, stateColor] = stateOf(slide);
   const [emoji] = KINDS[slide.kind] || KINDS.quote;
   const picture = pictureOf(slide);
@@ -277,26 +347,47 @@ const Item = ({ slide, canChange, onEdit, onDelete, onSwitch }) => {
               {slide.text}
             </p>
           </div>
-          {canChange && (
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={onSwitch}
-                title={slide.isOn ? "Hide from the app" : "Show in the app"}
-                aria-label={
-                  slide.isOn ? "Hide from the app" : "Show in the app"
-                }
-                className="grid h-9 w-9 place-items-center rounded-full text-slate-600 transition hover:bg-slate-100"
-              >
-                {slide.isOn ? (
-                  <LuEye size={17} aria-hidden="true" />
-                ) : (
-                  <LuEyeOff size={17} aria-hidden="true" />
-                )}
-              </button>
-              <RowActions className="" onEdit={onEdit} onDelete={onDelete} />
-            </div>
-          )}
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+            <button
+              type="button"
+              onClick={onPreview}
+              aria-pressed={isPreviewing}
+              title="Preview on the phone"
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
+                isPreviewing
+                  ? "bg-[#0F7A47] text-white"
+                  : "text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              <LuSmartphone size={15} aria-hidden="true" />
+              Preview
+            </button>
+            {canChange && (
+              <>
+                <button
+                  type="button"
+                  onClick={onSwitch}
+                  title={slide.isOn ? "Hide from the app" : "Show in the app"}
+                  aria-label={
+                    slide.isOn ? "Hide from the app" : "Show in the app"
+                  }
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
+                    slide.isOn
+                      ? "text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                      : "bg-[#E3F6EB] text-[#0F6B40] hover:bg-[#d3efdf]"
+                  }`}
+                >
+                  {slide.isOn ? (
+                    <LuEyeOff size={15} aria-hidden="true" />
+                  ) : (
+                    <LuEye size={15} aria-hidden="true" />
+                  )}
+                  {slide.isOn ? "Hide" : "Show"}
+                </button>
+                <RowActions className="" onEdit={onEdit} onDelete={onDelete} />
+              </>
+            )}
+          </div>
         </div>
         <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
           {slide.date && <span>📅 {dateTime(slide.date)}</span>}
@@ -330,10 +421,15 @@ const HomeSlider = () => {
   const { totalFaculty } = useSelector((state) => state?.facultyList);
   const [form, setForm] = useState(null);
   const [show, setShow] = useState("all");
-  // Videos come from the Media page (admin only), loaded when the form opens.
+  const [previewId, setPreviewId] = useState(null);
+  // Pictures and videos of the Media page (admin only), loaded when the
+  // form opens.
   const library = useData(isAdmin && form ? "/media" : "");
   const videos = (library.data || []).filter(
     (item) => item.kind === "video" && item.url,
+  );
+  const pictures = (library.data || []).filter(
+    (item) => item.kind === "image" && item.filename,
   );
   const canChange = (slide) =>
     isAdmin || (canWrite && slide.department === department);
@@ -386,39 +482,17 @@ const HomeSlider = () => {
       maxLength: 300,
     },
     {
-      name: "mediaType",
-      label: "Picture or video",
-      type: "select",
-      options: [
-        { value: "none", label: "None" },
-        { value: "photo", label: "A picture" },
-        ...(isAdmin
-          ? [{ value: "video", label: "A video from the Media page" }]
-          : []),
-      ],
-    },
-    {
-      name: "photoURL",
-      label: "Picture (wide pictures look best)",
-      type: "photo",
+      name: "media",
+      label: "Picture or video (wide ones look best)",
       wide: true,
-      showIf: ({ mediaType }) => mediaType === "photo",
-    },
-    {
-      name: "video",
-      label: "Video",
-      type: "select",
-      wide: true,
-      placeholder: library.data
-        ? videos.length
-          ? "Choose a video"
-          : "No videos yet: upload one on the Media page"
-        : "Loading the videos...",
-      options: videos.map((item) => ({
-        value: item.url,
-        label: item.originalname || "A video",
-      })),
-      showIf: ({ mediaType }) => mediaType === "video",
+      render: ({ value, onChange }) => (
+        <SlideMedia
+          value={value}
+          onChange={onChange}
+          isAdmin={isAdmin}
+          library={library}
+        />
+      ),
     },
     {
       name: "startsAt",
@@ -459,12 +533,50 @@ const HomeSlider = () => {
       max: 99,
       step: 1,
     },
+    {
+      name: "preview",
+      label: "How it looks on the phone",
+      wide: true,
+      render: ({ values }) => (
+        <FormPreview values={values} pictures={pictures} videos={videos} />
+      ),
+    },
   ];
 
   const iso = (value) => (value ? new Date(value).toISOString() : null);
+  // The picture or video part of the form, as the server wants it.
+  const mediaOf = async (media) => {
+    const fit = media?.fit === "fit" ? "fit" : "fill";
+    if (media?.type === "video") {
+      if (!media.video) throw new Error("Please choose a video");
+      return { mediaType: "video", video: media.video, fit };
+    }
+    if (media?.type !== "picture") return { mediaType: "none" };
+    if (media.picked && media.picked !== "current")
+      return { mediaType: "library", libraryPhoto: media.picked, fit };
+    if (media.file instanceof File) {
+      const photoURL = await uploadImage(media.file);
+      if (!photoURL) return null; // the reason is already shown
+      return { mediaType: "photo", photoURL, fit };
+    }
+    if (media.current?.filename) return { mediaType: "photo", fit };
+    throw new Error("Please choose a picture");
+  };
   const handleSave = async (values) => {
+    let media;
+    try {
+      media = await mediaOf(values.media);
+    } catch (err) {
+      toast.error(err.message);
+      return false;
+    }
+    if (!media) return false;
+    const rest = { ...values };
+    delete rest.media;
+    delete rest.preview;
     const payload = {
-      ...values,
+      ...rest,
+      ...media,
       date: iso(values.date),
       startsAt: iso(values.startsAt),
       endsAt: iso(values.endsAt),
@@ -502,12 +614,25 @@ const HomeSlider = () => {
       startsAt: toInputTime(slide.startsAt),
       endsAt: toInputTime(slide.endsAt),
       isOn: slide.isOn ? "on" : "off",
-      mediaType: slide.photoURL?.filename
-        ? "photo"
-        : slide.video?.url
+      media: {
+        type: slide.video?.url
           ? "video"
-          : "none",
-      video: slide.video?.url || "",
+          : slide.photoURL?.filename
+            ? "picture"
+            : "none",
+        picked: slide.photoURL?.isLibrary
+          ? slide.photoURL.filename
+          : slide.photoURL?.filename
+            ? "current"
+            : "",
+        current:
+          slide.photoURL?.filename && !slide.photoURL.isLibrary
+            ? slide.photoURL
+            : null,
+        video: slide.video?.url || "",
+        fit: slide.fit || "fill",
+        file: null,
+      },
     });
 
   const all = data || [];
@@ -551,7 +676,11 @@ const HomeSlider = () => {
             type="button"
             title="Add"
             onClick={() =>
-              setForm({ kind: "quote", isOn: "on", mediaType: "none" })
+              setForm({
+                kind: "quote",
+                isOn: "on",
+                media: { type: "none", fit: "fill" },
+              })
             }
             className={BTN_DARK}
           >
@@ -602,7 +731,7 @@ const HomeSlider = () => {
                       setForm({
                         kind: "emergency",
                         isOn: "on",
-                        mediaType: "none",
+                        media: { type: "none", fit: "fill" },
                       })
                     }
                     className={BTN_LIGHT}
@@ -622,13 +751,25 @@ const HomeSlider = () => {
                   onEdit={() => edit(slide)}
                   onDelete={() => handleDelete(slide)}
                   onSwitch={() => handleSwitch(slide)}
+                  isPreviewing={previewId === slide._id}
+                  onPreview={() => {
+                    setPreviewId(slide._id);
+                    document.getElementById("slide-preview")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "nearest",
+                    });
+                  }}
                 />
               ))}
             </ul>
           )}
         </div>
-        <div className="xl:sticky xl:top-4 xl:self-start">
-          <Preview slides={live} />
+        <div id="slide-preview" className="xl:sticky xl:top-4 xl:self-start">
+          <Preview
+            slides={live}
+            one={all.find((slide) => slide._id === previewId)}
+            onBack={() => setPreviewId(null)}
+          />
         </div>
       </div>
 

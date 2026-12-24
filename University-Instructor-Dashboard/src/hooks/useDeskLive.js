@@ -91,7 +91,11 @@ export const useDeskLive = (me, inbox) => {
           toast(
             item.kind === "report"
               ? `🚩 New report from ${item.name || "a student"}`
-              : `✉️ New message from ${item.name || "a student"}`,
+              : item.kind === "feedback"
+                ? `⭐ New feedback from ${item.name || "a student"}${
+                    item.rating ? ` (${item.rating} of 5)` : ""
+                  }`
+                : `✉️ New message from ${item.name || "a student"}`,
             {
               toastId: `inbox-${item._id}`,
               autoClose: 6000,

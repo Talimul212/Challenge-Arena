@@ -8,6 +8,7 @@ import {
   LuMail,
   LuMessageCircle,
   LuReply,
+  LuStar,
   LuTrash2,
 } from "react-icons/lu";
 import EmptyState from "../../../../Components/Common/EmptyState";
@@ -20,12 +21,25 @@ import { BTN_DARK, BTN_LIGHT, PANEL, plural } from "../../../../helpers/ui";
 import { useSession } from "../../../../hooks/useSession";
 
 const isReport = (item) => item.kind === "report";
+const isFeedback = (item) => item.kind === "feedback";
+const TOPICS = {
+  idea: "💡 Idea",
+  problem: "🐞 Problem",
+  praise: "💚 Praise",
+  other: "💬 Other",
+};
+const starsOf = (rating) =>
+  "★".repeat(rating || 0) + "☆".repeat(5 - (rating || 0));
 
 const Initial = ({ item, className = "h-10 w-10 text-sm" }) => (
   <span
     aria-hidden="true"
     className={`grid shrink-0 place-items-center rounded-full font-bold ${
-      isReport(item) ? "bg-red-50 text-red-700" : "bg-[#E3F6EB] text-[#0F7A47]"
+      isReport(item)
+        ? "bg-red-50 text-red-700"
+        : isFeedback(item)
+          ? "bg-amber-50 text-amber-700"
+          : "bg-[#E3F6EB] text-[#0F7A47]"
     } ${className}`}
   >
     {item.name?.charAt(0)?.toUpperCase() || "?"}
@@ -33,7 +47,12 @@ const Initial = ({ item, className = "h-10 w-10 text-sm" }) => (
 );
 
 const KindChip = ({ item }) =>
-  isReport(item) ? (
+  isFeedback(item) ? (
+    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+      <LuStar size={11} aria-hidden="true" />
+      Feedback
+    </span>
+  ) : isReport(item) ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
       <LuFlag size={11} aria-hidden="true" />
       Report
@@ -50,7 +69,9 @@ const KindChip = ({ item }) =>
 const Reader = ({ item, onDelete }) => {
   const subject = isReport(item)
     ? "About your report in University Instructor"
-    : "Re: your message to University Instructor";
+    : isFeedback(item)
+      ? "Thank you for your feedback on University Instructor"
+      : "Re: your message to University Instructor";
   return (
     <article
       data-card
@@ -80,6 +101,18 @@ const Reader = ({ item, onDelete }) => {
         </div>
       </header>
 
+      {isFeedback(item) && (
+        <p className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span
+            className="text-lg tracking-wider text-amber-500"
+            aria-label={`${item.rating} of 5 stars`}
+          >
+            {starsOf(item.rating)}
+          </span>
+          <b>{item.rating} of 5</b>
+          {item.topic && <span>· {TOPICS[item.topic] || item.topic}</span>}
+        </p>
+      )}
       {item.aboutName && (
         <p className="mt-5 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
           Reported a chat with <b>{item.aboutName}</b>
@@ -176,6 +209,13 @@ const Inbox = () => {
 
   const all = data || [];
   const reports = all.filter(isReport).length;
+  const feedback = all.filter(isFeedback);
+  const average = feedback.length
+    ? (
+        feedback.reduce((sum, item) => sum + (item.rating || 0), 0) /
+        feedback.length
+      ).toFixed(1)
+    : null;
   const text = query.trim().toLowerCase();
   const shown = all.filter(
     (item) =>
@@ -209,10 +249,16 @@ const Inbox = () => {
     <div className="space-y-5">
       <PageHead
         title="Messages"
-        note="Messages from the Contact page of the app, and chats that students reported."
+        note="Messages from the Contact page of the app, chats that students reported, and feedback from the app."
         chips={[
           { label: plural(all.length, "message"), Icon: LuInbox },
           { label: plural(reports, "report"), Icon: LuFlag },
+          {
+            label: average
+              ? `${average} ★ · ${feedback.length} feedback`
+              : "No feedback yet",
+            Icon: LuStar,
+          },
           { label: `${newInbox} new`, Icon: LuBellDot },
         ]}
       >
@@ -229,8 +275,13 @@ const Inbox = () => {
           label="Show"
           items={[
             { key: "all", label: "All", count: all.length },
-            { key: "contact", label: "Contact", count: all.length - reports },
+            {
+              key: "contact",
+              label: "Contact",
+              count: all.length - reports - feedback.length,
+            },
             { key: "report", label: "Reports", count: reports },
+            { key: "feedback", label: "Feedback", count: feedback.length },
           ]}
           value={kind}
           onChange={setKind}
@@ -272,7 +323,7 @@ const Inbox = () => {
               const isOn = item === open;
               const isNew = isNewInbox(item);
               return (
-                <li key={item._id}>
+                <li key={item._id} className="flex items-start gap-1">
                   <button
                     type="button"
                     aria-current={isOn}
@@ -323,10 +374,16 @@ const Inbox = () => {
                             ? "text-[#9BE15D]"
                             : isReport(item)
                               ? "text-red-700"
-                              : "text-[#0F7A47]"
+                              : isFeedback(item)
+                                ? "text-amber-700"
+                                : "text-[#0F7A47]"
                         }`}
                       >
-                        {isReport(item) ? "Report" : "Contact"}
+                        {isReport(item)
+                          ? "Report"
+                          : isFeedback(item)
+                            ? `Feedback · ${item.rating}★${item.topic ? ` · ${TOPICS[item.topic] || item.topic}` : ""}`
+                            : "Contact"}
                         {item.aboutName && ` · about ${item.aboutName}`}
                       </span>
                       <span
@@ -335,6 +392,15 @@ const Inbox = () => {
                         {item.message}
                       </span>
                     </span>
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete"
+                    aria-label={`Delete the message of ${item.name}`}
+                    onClick={() => handleDelete(item)}
+                    className="mt-2 grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                  >
+                    <LuTrash2 size={15} aria-hidden="true" />
                   </button>
                 </li>
               );
