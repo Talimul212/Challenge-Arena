@@ -29,13 +29,23 @@ const slideSchema = mongoose.Schema(
     // A picture (uploaded like other photos) or a video from the Media
     // library. A slide has one of them, or neither.
     photoURL: {
-      type: { _id: false, originalname: String, mimetype: String, filename: String, size: Number },
+      type: {
+        _id: false,
+        originalname: String,
+        mimetype: String,
+        filename: String,
+        size: Number,
+        isLibrary: Boolean, // picked from the Media page: never deleted with the slide
+      },
       default: undefined,
     },
     video: {
       type: { _id: false, url: String, thumb: String, filename: String, name: String },
       default: undefined,
     },
+    // How the picture or video sits in its box: "fill" (fills it, the edges
+    // may be cut) or "fit" (the whole picture shows).
+    fit: { type: String, enum: ["fill", "fit"], default: undefined },
     isOn: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
     createdBy: { type: mongoose.Schema.Types.ObjectId, required: true },

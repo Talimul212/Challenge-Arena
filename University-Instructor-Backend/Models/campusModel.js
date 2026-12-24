@@ -201,9 +201,13 @@ const Notifications = define(
   ]
 );
 
-// Contact messages and chat reports, read by the admin.
+// Contact messages, chat reports and feedback, read by the admin.
+const FEEDBACK_TOPICS = ["idea", "problem", "praise", "other"];
 const Inbox = define("UniversityInbox", "universityinbox", {
-  kind: { type: String, enum: ["contact", "report"], required: true },
+  kind: { type: String, enum: ["contact", "report", "feedback"], required: true },
+  // Feedback only: 1 to 5 stars and what it is about.
+  rating: { type: Number, min: 1, max: 5, default: undefined },
+  topic: { type: String, enum: FEEDBACK_TOPICS, default: undefined },
   from: student,
   name: text("Name", 80),
   email: text("Email", 120, false),
@@ -216,6 +220,7 @@ const Inbox = define("UniversityInbox", "universityinbox", {
 });
 
 module.exports = {
+  FEEDBACK_TOPICS,
   Tuitions,
   BloodRequests,
   Donors,

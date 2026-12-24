@@ -8,6 +8,7 @@ const {
   Notices,
   Notifications,
   Inbox,
+  FEEDBACK_TOPICS,
 } = require("../Models/campusModel");
 const { httpError } = require("../middleware/errors");
 const { pick, checkId, checkDepartment } = require("../Utils/validate");
@@ -319,6 +320,51 @@ module.exports.addContact = async (req, res) => {
   // The dashboard shows it at once.
   send(rooms.area("inbox"), "inbox", { _id: item._id, kind: item.kind, name: item.name });
   ok(res, null, "Thank you. Your message is sent.", 201);
+};
+
+// ---- Feedback from the app: 1 to 5 stars, a topic and a few words.
+const FEEDBACK_PER_DAY = 5;
+
+module.exports.addFeedback = async (req, res) => {
+  const rating = Number(req.body?.rating);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw httpError(400, "Please choose 1 to 5 stars");
+  }
+  const topic = FEEDBACK_TOPICS.includes(req.body?.topic) ? req.body.topic : "other";
+  const message = String(req.body?.message || "").trim();
+  if (message.length > 2000) throw httpError(400, "The feedback is too long");
+  const today = await Inbox.countDocuments({
+    kind: "feedback",
+    from: req.user.id,
+    createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+  });
+  if (today >= FEEDBACK_PER_DAY) {
+    throw httpError(429, "You sent a lot of feedback today. Please try again tomorrow.");
+  }
+  const item = await Inbox.create({
+    kind: "feedback",
+    from: req.user.id,
+    name: req.user.name,
+    email: req.user.email,
+    rating,
+    topic,
+    message: message || "Only the stars, no words.",
+  });
+  send(rooms.area("inbox"), "inbox", { _id: item._id, kind: item.kind, name: item.name });
+  ok(res, null, "Thank you for your feedback!", 201);
+};
+
+// The student's own feedback, and whether the team has read it.
+module.exports.getMyFeedback = async (req, res) => {
+  const items = await Inbox.find({ kind: "feedback", from: req.user.id })
+    .select("rating topic message seenBy createdAt")
+    .sort({ createdAt: -1 })
+    .limit(20)
+    .lean();
+  ok(
+    res,
+    items.map(({ seenBy, ...item }) => ({ ...item, isSeen: (seenBy || []).length > 0 }))
+  );
 };
 
 // Each person has their own "new" messages: the ones they have not opened.

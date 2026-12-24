@@ -1,5 +1,6 @@
 const { Slides, KINDS } = require("../Models/slideModel");
 const { Media } = require("../Models/mediaModel");
+const { Images } = require("../Models/imageModel");
 const { usePhoto, removePhoto } = require("../Utils/photos");
 const cloudinary = require("../Utils/storage/cloudinary");
 const { httpError } = require("../middleware/errors");
@@ -88,11 +89,14 @@ const readSlide = async (body, user) => {
   return data;
 };
 
-// The picture or video of a slide. mediaType: "photo", "video" or "none";
+// The picture or video of a slide. mediaType: "photo" (uploaded now),
+// "library" (a picture of the Media page), "video" (a video of the Media
+// page) or "none";
 // without it the slide keeps what it has.
 const readMedia = async (body, user, current) => {
   const type = body?.mediaType;
   if (type === undefined) return {};
+  const fit = body.fit === "fit" ? "fit" : "fill";
   if (type === "video") {
     if (user.role !== "admin") throw httpError(403, "Only the admin can add videos");
     const media = await Media.findOne({
@@ -109,6 +113,30 @@ const readMedia = async (body, user, current) => {
         filename: media.filename,
         name: media.originalname,
       },
+      fit,
+    };
+  }
+  if (type === "library") {
+    if (user.role !== "admin") throw httpError(403, "Only the admin can use the Media page");
+    const filename = String(body.libraryPhoto || "");
+    const media =
+      filename &&
+      (await Media.findOne({ filename, kind: "image", status: "ready" }).lean());
+    const old =
+      filename && !media
+        ? await Images.findOne({ filename, inUse: true }).select("filename contentType").lean()
+        : null;
+    if (!media && !old) throw httpError(400, "Please choose a picture from the Media library");
+    return {
+      photoURL: {
+        originalname: media?.originalname || "",
+        mimetype: media?.contentType || old.contentType,
+        filename,
+        size: media?.size,
+        isLibrary: true,
+      },
+      video: undefined,
+      fit,
     };
   }
   if (type === "photo") {
@@ -117,15 +145,23 @@ const readMedia = async (body, user, current) => {
       : undefined;
     const photo = fresh || current?.photoURL;
     if (!photo?.filename) throw httpError(400, "Please choose a picture");
-    return { photoURL: photo, video: undefined };
+    return { photoURL: photo, video: undefined, fit };
   }
   if (type !== "none") throw httpError(400, "Please choose picture, video or none");
-  return { photoURL: undefined, video: undefined };
+  return { photoURL: undefined, video: undefined, fit: undefined };
 };
 
 // An uploaded picture that the slide does not use any more is deleted.
-const dropOldPhoto = (before, after) =>
-  before?.filename && before.filename !== after?.filename ? removePhoto(before) : null;
+// A picture of the Media page stays there. The slide is already saved or
+// deleted, so a problem here is only written to the log.
+const dropOldPhoto = async (before, after) => {
+  if (!before?.filename || before.isLibrary || before.filename === after?.filename) return;
+  try {
+    await removePhoto(before);
+  } catch (error) {
+    console.error("Could not delete the old slide picture:", error.message);
+  }
+};
 
 // An emergency notice also goes to the students' notifications.
 const tellStudents = (slide) =>

@@ -48,6 +48,8 @@ add("delete", "/notices/:id", canChange("notices"), campus.removeNotice);
 add("get", "/notifications", requireStudent, campus.getNotifications);
 
 add("post", "/contact", requireStudent, campus.addContact);
+add("get", "/feedback", requireStudent, campus.getMyFeedback);
+add("post", "/feedback", requireStudent, campus.addFeedback);
 add("get", "/inbox", requireAccess("inbox"), campus.getInbox);
 add("put", "/inbox/seen", requireAccess("inbox"), campus.seeAllInbox);
 add("put", "/inbox/:id/seen", requireAccess("inbox"), campus.seeInbox);
