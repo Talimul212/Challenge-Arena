@@ -1,4 +1,6 @@
 import Swal from "sweetalert2";
+// The production build takes the version without styles, so add them here.
+import "sweetalert2/dist/sweetalert2.min.css";
 import { toast } from "react-toastify";
 import { publicRequest } from "../requestMethod";
 import { getErrorMessage } from "./errorMessage";

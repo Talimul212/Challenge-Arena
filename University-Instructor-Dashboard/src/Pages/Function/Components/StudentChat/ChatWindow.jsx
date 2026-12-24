@@ -10,6 +10,8 @@ import {
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
+// The production build takes the version without styles, so add them here.
+import "sweetalert2/dist/sweetalert2.min.css";
 import {
   LuArrowLeft,
   LuCheck,
